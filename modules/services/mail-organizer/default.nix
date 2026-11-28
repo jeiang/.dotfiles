@@ -5,6 +5,9 @@
 }: let
   stateDir = "/var/lib/mail-organizer";
   metricsPort = 9490;
+  llmName = "mail-organizer-llm";
+  llmStateDir = "/var/lib/${llmName}";
+  llmPort = 8491;
   # Grafana Explore on a Jaeger trace id; `{trace_id}` is filled in by mail-organizer.
   traceUrl = "${self.lib.grafanaPublicUrl}/explore?schemaVersion=1&panes=%7B%22t%22:%7B%22datasource%22:%22victoriatraces%22,%22queries%22:%5B%7B%22refId%22:%22A%22,%22datasource%22:%7B%22type%22:%22jaeger%22,%22uid%22:%22victoriatraces%22%7D,%22query%22:%22{trace_id}%22%7D%5D,%22range%22:%7B%22from%22:%22now-30d%22,%22to%22:%22now%22%7D%7D%7D";
 in {
@@ -21,9 +24,22 @@ in {
   nixos.modules.media = {
     config,
     lib,
+    pkgs,
     ...
   }: let
     secret = name: config.sops.secrets."mail-organizer/${name}".path;
+    llm = self.lib.llamaServer {
+      inherit lib pkgs;
+      name = llmName;
+      modelsDir = "${llmStateDir}/models";
+      servers.chat = {
+        description = "Qwen3 4B Instruct, placing mail mail-organizer could not";
+        model = self.lib.llamaModels.qwen3Instruct;
+        port = llmPort;
+        # Room for the folder list with examples of the largest account.
+        args = ["--ctx-size" "16384" "--jinja"];
+      };
+    };
   in {
     imports = [inputs.mail-organizer.nixosModules.default];
 
@@ -31,6 +47,10 @@ in {
       enable = true;
       metricsListen = "${self.lib.netbirdPeers.artemis}:${toString metricsPort}";
       traceUrlTemplate = traceUrl;
+      llm = {
+        url = "http://127.0.0.1:${toString llmPort}";
+        model = "qwen3-4b-instruct-2507";
+      };
       accounts = {
         icloud = {
           preset = "icloud";
@@ -50,7 +70,18 @@ in {
       };
     };
 
-    monitoredUnits = ["mail-organizer.service"];
+    monitoredUnits = ["mail-organizer.service"] ++ llm.units;
+
+    users = {
+      users.${llmName} = {
+        isSystemUser = true;
+        group = llmName;
+      };
+      groups.${llmName} = {};
+    };
+    systemd.services = llm.services;
+    # mail-organizer leaves mail for later passes while the model is stopped.
+    gaming.pauseUnits = llm.units;
 
     persistence.directories = [
       {
@@ -58,6 +89,12 @@ in {
         user = "mail-organizer";
         group = "mail-organizer";
         mode = "0700";
+      }
+      {
+        directory = llmStateDir;
+        user = llmName;
+        group = llmName;
+        mode = "0750";
       }
     ];
     backups.persist.paths = [stateDir];

@@ -1,5 +1,6 @@
 {self, ...}: let
   embeddinggemma = self.lib.huggingface "ggml-org/embeddinggemma-2-GGUF" "bfcd298762cc34d0357ece5ebdd31791a3a374d8";
+  qwen3 = self.lib.huggingface "unsloth/Qwen3-4B-Instruct-2507-GGUF" "a06e946bb6b655725eafa393f4a9745d460374c9";
 in {
   flake.lib = {
     huggingface = repo: rev: path: sha256: {
@@ -27,6 +28,7 @@ in {
 
     llamaModels = {
       embeddinggemma = embeddinggemma "embeddinggemma-2-Q8_0.gguf" "2188ac1deca4b77dffefd603c2776a9d76d9d74ec01841392982ebb840b09135";
+      qwen3Instruct = qwen3 "Qwen3-4B-Instruct-2507-Q4_K_M.gguf" "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597";
     };
 
     # A set of llama-server units `<name>-<server>`, plus the `<name>-models-fetch`
