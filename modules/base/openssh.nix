@@ -42,9 +42,11 @@
       };
 
       # Rex sessions never satisfy the rule above, so one password covers every session of the user on the host for two hours.
+      # noninteractive_auth: `sudo -n`, as agent commands over ssh run it, still tries the rule above; a password prompt still fails.
       sudo.extraConfig = ''
         Defaults timestamp_type=global
         Defaults timestamp_timeout=120
+        Defaults noninteractive_auth
       '';
     };
   };
