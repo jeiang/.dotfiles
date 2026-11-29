@@ -288,9 +288,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "mail-organizer",
-    "rev": "86a7f510014c988f8551141e4534f41356f06a1a",
-    "narHash": "sha256-z8hHagYWjNVKQkJ9I/FRaKkat0krMmJGMl9bLUPXSbs=",
-    "lastModified": 1795985987,
+    "rev": "609c7fef821f5f868a9101d10fae84b4e19fa9c4",
+    "narHash": "sha256-MUBewBcn+u699CwBSQ2Sl7zeCaQrT0M33mSTpM1mWmQ=",
+    "lastModified": 1795987928,
     "public": true,
     "signedBy": {
       "signer": "github",
