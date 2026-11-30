@@ -46,7 +46,7 @@
 
     # The dashboard's browser RDP client needs /ironrdp-pkg/{ironrdp_web.js,ironrdp_web_bg.wasm}, which only the dashboard's release CI downloads -- nixpkgs' netbird-dashboard ships without them.
     # The IronRDP tag is the one that CI pins for this dashboard version; re-check the workflow when the dashboard moves.
-    dashboardVersion = "2.95.0";
+    dashboardVersion = "2.100.0";
     ironrdpVersion = "0.0.2";
 
     ironrdpAsset = {
@@ -83,14 +83,16 @@
           owner = "netbirdio";
           repo = "dashboard";
           rev = "v${version}";
-          hash = "sha256-ZIX8YzRFw6aXZuQ4Vc1EH53IO8M0RjFGkxkEso4HAxs=";
+          hash = "sha256-Z69uw1WaLyf909xlqqHILC+dlCbgb8WYkRia/YjMusw=";
         };
         # nixpkgs builds npmDeps from its own rec-bound src, so the override must rebuild it.
         npmDeps = pkgs.fetchNpmDeps {
           inherit src;
           name = "netbird-dashboard-${version}-npm-deps";
-          hash = "sha256-icFdukw9X2XJUkREHWbwwbR4jVeVurgX2GJyphrAmoc=";
+          hash = "sha256-eDitxGn7HprY5TMHtjHwweTruuxMXtbj3tq4d/k6j24=";
         };
+        # nixpkgs' --legacy-peer-deps skips peers the lockfile requires, such as eve's `ai`.
+        npmFlags = [];
         env = old.env // {NEXT_PUBLIC_DASHBOARD_VERSION = version;};
       });
     };
