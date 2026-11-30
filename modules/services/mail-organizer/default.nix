@@ -48,8 +48,10 @@ in {
 
     services.mail-organizer = {
       enable = true;
-      listen = "${self.lib.netbirdPeers.artemis}:${toString port}";
-      metricsListen = "${self.lib.netbirdPeers.artemis}:${toString metricsPort}";
+      # Every interface but in no allowedTCPPorts: only the trusted NetBird interface reaches them,
+      # and binding the NetBird address fails while netbird restarts.
+      listen = "[::]:${toString port}";
+      metricsListen = "[::]:${toString metricsPort}";
       traceUrlTemplate = traceUrl;
       llm = {
         url = "http://127.0.0.1:${toString llmPort}";
