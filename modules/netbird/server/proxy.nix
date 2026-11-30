@@ -25,7 +25,7 @@
 
   serverNode = config.legion.services.netbird-server.node;
 in {
-  flake.lib.netbirdProxyDomain = domain;
+  flake.lib.netbirdProxyHost = name: "${name}.${domain}";
 
   crowdsec.bouncers = builtins.mapAttrs (_: replica: replica.node) replicas;
 
