@@ -102,7 +102,7 @@ exclude_follow = ["nixpkgs"]
 [inputs.pi-extensions]
 url = "jeiang:pi-extensions"
 signers = ["aidan", "github"]
-frozen = "52f68e0f82db55d37f5cf9adee336167232b330d"
+frozen = "e01d8162bb86334c917d38df0732765737564f4a"
 
 [inputs.mcp-servers-nix]
 url = "github:natsukium/mcp-servers-nix"
