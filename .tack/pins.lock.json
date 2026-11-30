@@ -450,9 +450,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "pi-extensions",
-    "rev": "e01d8162bb86334c917d38df0732765737564f4a",
-    "narHash": "sha256-eml5J/Y+rEYrWDLgPbjmM6bfyCwupk/m1zUb4AQFvH4=",
-    "lastModified": 1796026245,
+    "rev": "46b97a2233f3e6dc65b93f9fe3c1ecad35cd17da",
+    "narHash": "sha256-sSWEYuF5bVLF2dslpZB4LhmfuYPzq0EV/TV/aOwNco0=",
+    "lastModified": 1796056524,
     "public": true,
     "signedBy": {
       "signer": "github",
