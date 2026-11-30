@@ -4,6 +4,7 @@
   ...
 }: let
   stateDir = "/var/lib/mail-organizer";
+  port = 8490;
   metricsPort = 9490;
   llmName = "mail-organizer-llm";
   llmStateDir = "/var/lib/${llmName}";
@@ -11,6 +12,8 @@
   # Grafana Explore on a Jaeger trace id; `{trace_id}` is filled in by mail-organizer.
   traceUrl = "${self.lib.grafanaPublicUrl}/explore?schemaVersion=1&panes=%7B%22t%22:%7B%22datasource%22:%22victoriatraces%22,%22queries%22:%5B%7B%22refId%22:%22A%22,%22datasource%22:%7B%22type%22:%22jaeger%22,%22uid%22:%22victoriatraces%22%7D,%22query%22:%22{trace_id}%22%7D%5D,%22range%22:%7B%22from%22:%22now-30d%22,%22to%22:%22now%22%7D%7D%7D";
 in {
+  flake.lib.mailOrganizerPort = port;
+
   netbird.meshFlows.mail-organizer = [{port = metricsPort;}];
 
   monitoring.scrape.mail-organizer = {
@@ -45,6 +48,7 @@ in {
 
     services.mail-organizer = {
       enable = true;
+      listen = "${self.lib.netbirdPeers.artemis}:${toString port}";
       metricsListen = "${self.lib.netbirdPeers.artemis}:${toString metricsPort}";
       traceUrlTemplate = traceUrl;
       llm = {

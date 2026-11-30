@@ -109,6 +109,7 @@
           blocky.peers = blockyNodes;
           # Assigned through users' auto_groups; members are not declared.
           infra_admin = {};
+          artemis_services = {};
           vpn = {};
           members = {};
         }
@@ -127,7 +128,7 @@
       users = {
         aidan = {
           id = "CiRkNjc3ZmNlYS1jZTgxLTRmYjUtYmQyNC03OWMzZmIyOTkwZjISHXBvY2tldGlkLWQ4dDljY21qa202MDAwOGJhaW4w";
-          auto_groups = ["infra_admin" "vpn" "members"];
+          auto_groups = ["infra_admin" "artemis_services" "vpn" "members"];
         };
         archange = {
           id = "CiRlMWM3MzY4OS04MWRhLTRjZGEtOGRjOS00ZDY0NWVkMDU4ZmESHXBvY2tldGlkLWQ4dDljY21qa202MDAwOGJhaW4w";
@@ -245,6 +246,33 @@
           nameservers = map (ip: nameserver ip 53) self.lib.quad9;
         };
       };
+
+      # NetBird-only: management resolves these domains to the proxies' tunnel
+      # addresses only for peers in access_groups, and denies everyone else.
+      services =
+        lib.mapAttrs (name: s: {
+          domain = "${name}.${self.lib.netbirdProxyDomain}";
+          mode = "http";
+          private = true;
+          access_groups = ["artemis_services"];
+          targets = [
+            {
+              target_id = "artemis";
+              target_type = "peer";
+              protocol = "http";
+              inherit (s) port;
+            }
+          ];
+          pass_host_header = s.passHost or false;
+        }) {
+          media-organizer.port = self.lib.mediaOrganizerPort;
+          mail-organizer.port = self.lib.mailOrganizerPort;
+          qbittorrent = {
+            port = self.lib.qbittorrentWebuiPort;
+            # qBittorrent rejects a POST whose Origin does not match its Host.
+            passHost = true;
+          };
+        };
 
       policies =
         {

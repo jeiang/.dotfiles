@@ -9,14 +9,14 @@
     # Pinned ahead of nixpkgs; one shared override for every component built from the netbird monorepo.
     pin = old:
       rec {
-        version = "0.81.4";
+        version = "0.84.0";
         src = pkgs.fetchFromGitHub {
           owner = "netbirdio";
           repo = "netbird";
           tag = "v${version}";
-          hash = "sha256-TeogciNE+STwCaE99smcWXrgKwAkkg79LcrkSDWLpWA=";
+          hash = "sha256-lzusWIC9d1yyQ994ZdbPrB5+bp3iW3RjxlN4hBJchCY=";
         };
-        vendorHash = "sha256-e6gG99OhfYcygQIqKyC9M4TajbH/6+L/IoMa3lzoq5k=";
+        vendorHash = "sha256-PVwfCc3U3Px1IYafpkoC9GRdurwFlysmokO7IQWxbiE=";
         # Management sends the peer zone as a search domain with no setting to turn it off; keep it a match domain only.
         postPatch =
           (old.postPatch or "")
@@ -110,7 +110,7 @@
             sourceRoot = "${(pin old).src.name}/client/ui/frontend";
             pnpm = pkgs.pnpm_11;
             fetcherVersion = 4;
-            hash = "sha256-T4E4GJgsoMZnLokJRuDm1L43OrYF99PLF4x/4HRIB4E=";
+            hash = "sha256-fcV0AeT1TZRtm/sTqZSYPE88Eh0tS/PHckN8Ef11RjM=";
           };
           # Same bundle layout as client/ui/build/darwin/Taskfile.yml's create:app:bundle.
           postInstall =
