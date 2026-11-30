@@ -3,6 +3,8 @@
     systemd.services.boot-health = {
       description = "Bless this boot only once NetBird and sshd are reachable";
       requiredBy = ["boot-complete.target"];
+      # A restart on switch also restarts systemd-bless-boot, which fails once the entry is blessed.
+      restartIfChanged = false;
       before = ["boot-complete.target"];
       wants = ["network-online.target"];
       after = [
