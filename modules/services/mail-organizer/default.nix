@@ -32,12 +32,12 @@ in {
       inherit lib pkgs;
       name = llmName;
       modelsDir = "${llmStateDir}/models";
-      servers.chat = {
-        description = "Qwen3 4B Instruct, placing mail mail-organizer could not";
-        model = self.lib.llamaModels.qwen3Instruct;
+      servers.route = {
+        description = "d1-2B, routing mail down mail-organizer's routing tree";
+        model = self.lib.llamaModels.d1;
         port = llmPort;
-        # Room for the folder list with examples of the largest account.
-        args = ["--ctx-size" "16384" "--jinja"];
+        # One batch holds a whole question: the email plus every choice with examples.
+        args = ["--ctx-size" "16384" "--batch-size" "8192" "--ubatch-size" "8192" "--cache-ram" "0"];
       };
     };
   in {
@@ -49,7 +49,9 @@ in {
       traceUrlTemplate = traceUrl;
       llm = {
         url = "http://127.0.0.1:${toString llmPort}";
-        model = "qwen3-4b-instruct-2507";
+        model = "d1-2b-q8";
+        # Confident verdicts file mail; each is recorded for the review page.
+        autoFile = true;
       };
       accounts = {
         icloud = {
