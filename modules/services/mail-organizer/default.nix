@@ -52,6 +52,7 @@ in {
       # and binding the NetBird address fails while netbird restarts.
       listen = "[::]:${toString port}";
       metricsListen = "[::]:${toString metricsPort}";
+      allowedHosts = [(self.lib.netbirdProxyHost "mail-organizer")];
       traceUrlTemplate = traceUrl;
       llm = {
         url = "http://127.0.0.1:${toString llmPort}";

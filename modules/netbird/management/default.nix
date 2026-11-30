@@ -251,7 +251,7 @@
       # addresses only for peers in access_groups, and denies everyone else.
       services =
         lib.mapAttrs (name: s: {
-          domain = "${name}.${self.lib.netbirdProxyDomain}";
+          domain = self.lib.netbirdProxyHost name;
           mode = "http";
           private = true;
           access_groups = ["artemis_services"];
@@ -266,7 +266,11 @@
           pass_host_header = s.passHost or false;
         }) {
           media-organizer.port = self.lib.mediaOrganizerPort;
-          mail-organizer.port = self.lib.mailOrganizerPort;
+          mail-organizer = {
+            port = self.lib.mailOrganizerPort;
+            # Its DNS-rebinding check trusts only allowedHosts, and its CSRF check wants Origin to match Host.
+            passHost = true;
+          };
           qbittorrent = {
             port = self.lib.qbittorrentWebuiPort;
             # qBittorrent rejects a POST whose Origin does not match its Host.
