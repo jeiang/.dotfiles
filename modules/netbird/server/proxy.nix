@@ -25,6 +25,8 @@
 
   serverNode = config.legion.services.netbird-server.node;
 in {
+  flake.lib.netbirdProxyDomain = domain;
+
   crowdsec.bouncers = builtins.mapAttrs (_: replica: replica.node) replicas;
 
   netbird.meshFlows.netbird-proxy = [{port = healthPort;}];
