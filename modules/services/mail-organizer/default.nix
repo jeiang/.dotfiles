@@ -63,6 +63,8 @@ in {
           preset = "gmail";
           login = "otakuman86@gmail.com";
           passwordFile = secret "gmail";
+          # The email card routes this mail more accurately than plain text.
+          card = true;
         };
       };
       telemetry = {
