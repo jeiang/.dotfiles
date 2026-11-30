@@ -58,6 +58,7 @@ in {
           preset = "icloud";
           login = "aidan@aidanpinard.co";
           passwordFile = secret "icloud";
+          threshold = 0.8;
         };
         gmail = {
           preset = "gmail";
@@ -65,6 +66,7 @@ in {
           passwordFile = secret "gmail";
           # The email card routes this mail more accurately than plain text.
           card = true;
+          threshold = 0.85;
         };
       };
       telemetry = {
