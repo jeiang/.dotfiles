@@ -34,6 +34,8 @@
       "anthropic/claude-haiku-5-5"
       "anthropic/claude-fable-5-2"
       "mistral/deepseek-v4-1-flash-1017"
+      "mistral/mistral-large-4"
+      "mistral/zai-glm-5-3"
       "openai-codex/*"
     ];
     # pi's own bash stays off; scripts run commands with run(). pi starts grep inactive.
@@ -53,6 +55,8 @@
       "anthropic/claude-haiku-5-5"
       "anthropic/claude-fable-5-2"
       "mistral/deepseek-v4-1-flash-1017"
+      "mistral/mistral-large-4"
+      "mistral/zai-glm-5-3"
     ] (_: {reserveTokens = 300000;});
     lsp = {
       # The first start of a catalog server can fetch it from the binary cache.
