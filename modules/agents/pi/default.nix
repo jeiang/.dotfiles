@@ -7,24 +7,6 @@
   home = self.lib.agentHomes.pi;
   json = pkgs: name: value: (pkgs.formats.json {}).generate name value;
 
-  chains = {
-    compactRatio = 0.75;
-    chains = {
-      strong = {
-        targets = ["anthropic/claude-opus-5-5:medium" "openai-codex/gpt-6.1-sol:high"];
-        compactAt = 400000;
-      };
-      light = {
-        targets = ["openai-codex/gpt-6-luna:xhigh" "anthropic/claude-haiku-5-5:xhigh"];
-        compactAt = 200000;
-      };
-      task = {
-        targets = ["openai-codex/gpt-6.1-sol:high" "mistral/deepseek-v4-1-flash-1017:high" "anthropic/claude-sonnet-5-5:high"];
-        compactAt = 200000;
-      };
-    };
-  };
-
   # Off until `/advisor on` in a session; the flag is the default for new sessions.
   advisor = {
     enabled = false;
@@ -43,8 +25,19 @@
 
   # pi rewrites settings.json when a session changes a setting, so it is a copy.
   settings = pkgs: {
-    defaultProvider = "chain";
-    defaultModel = "strong";
+    defaultProvider = "mistral";
+    defaultModel = "deepseek-v4-1-flash-1017";
+    # /model opens on these; Tab there shows every model.
+    enabledModels = [
+      "anthropic/claude-opus-5-5"
+      "anthropic/claude-sonnet-5-5"
+      "anthropic/claude-haiku-5-5"
+      "anthropic/claude-fable-5-2"
+      "mistral/deepseek-v4-1-flash-1017"
+      "mistral/mistral-large-4"
+      "mistral/zai-glm-5-3"
+      "openai-codex/*"
+    ];
     # pi's own bash stays off; scripts run commands with run(). pi starts grep inactive.
     defaultTools = ["-bash" "+codemode" "+grep"];
     # The codemode extension in pi-extensions wraps the built-in one.
@@ -54,18 +47,17 @@
       mode = "on";
       inlineBudget = 3000;
     };
-    # Mid-run compaction, which does not stop the run (the chains' compactAt waits for the run to
-    # end). pi keys this by the session model and compacts at the answering target's window minus
-    # the reserve, so a reserve must stay below the smallest window of its chain: 500k for
-    # gpt-6.1-sol, 272k for gpt-6-luna. That gives 200k on those and 700k to 928k on the 1M models.
-    # A model selected directly has no chain compactAt, so it needs its own reserve; deepseek's 1M
-    # window would otherwise wait for pi's 16k default and compact at 98.4%.
-    compaction.modelOverrides = {
-      "chain/strong".reserveTokens = 300000;
-      "chain/light".reserveTokens = 72000;
-      "chain/task".reserveTokens = 300000;
-      "mistral/deepseek-v4-1-flash-1017".reserveTokens = 300000;
-    };
+    # pi compacts mid-run at the window minus the reserve: 700k on these 1M models. Without one it
+    # waits for pi's 16k default and compacts at 98.4%.
+    compaction.modelOverrides = lib.genAttrs [
+      "anthropic/claude-opus-5-5"
+      "anthropic/claude-sonnet-5-5"
+      "anthropic/claude-haiku-5-5"
+      "anthropic/claude-fable-5-2"
+      "mistral/deepseek-v4-1-flash-1017"
+      "mistral/mistral-large-4"
+      "mistral/zai-glm-5-3"
+    ] (_: {reserveTokens = 300000;});
     lsp = {
       # The first start of a catalog server can fetch it from the binary cache.
       timeouts.initializeMs = 180000;
@@ -175,7 +167,7 @@
   };
 
   # The agents in pi-extensions load their extensions by these names.
-  ownExtensions = ["advisor" "browser" "chains" "codemode" "emphasis" "footer" "github" "goal" "guards" "images" "lint" "loadout" "lsp" "nix" "papercuts" "plan" "server-compaction" "skill-mentions" "tool-docs" "turn-time" "usage" "workspace"];
+  ownExtensions = ["advisor" "browser" "codemode" "emphasis" "footer" "github" "goal" "guards" "images" "lint" "loadout" "lsp" "nix" "papercuts" "plan" "server-compaction" "skill-mentions" "tool-docs" "turn-time" "usage" "workspace"];
 
   # Direct in the tool list: file tools, job, github, nix, todo, tool_docs, questionnaire, subagent, advise, and lsp.
   loadout.hidden = [
@@ -209,7 +201,6 @@ in {
           type = "copy";
           permissions = "0600";
         };
-        "${home}/chains.json".source = json pkgs "chains.json" chains;
         "${home}/advisor.json".source = json pkgs "advisor.json" advisor;
         "${home}/loadout.json".source = json pkgs "loadout.json" loadout;
         "${home}/subagent.json".source = json pkgs "subagent.json" {maxConcurrent = 3;};
