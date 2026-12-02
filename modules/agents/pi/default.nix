@@ -38,6 +38,8 @@
       "mistral/zai-glm-5-3"
       "openai-codex/*"
     ];
+    # DeepSeek's thinkingLevelMap offers off, low, high, and max only.
+    modelThinkingLevels."mistral/deepseek-v4-1-flash-1017" = "max";
     # pi's own bash stays off; scripts run commands with run(). pi starts grep inactive.
     defaultTools = ["-bash" "+codemode" "+grep"];
     # The codemode extension in pi-extensions wraps the built-in one.
