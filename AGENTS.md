@@ -52,9 +52,10 @@ on its `legion.services.<name>.node`.
     `darwin.modules.base`;
   - artemis and zakkart: `shared.modules.workstation`,
     `nixos.modules.workstation`, `darwin.modules.workstation`;
-  - artemis: `nixos.modules.desktop`, `gaming`, `media`, and
-    `impermanence`; `nixos.modules.artemis` holds only artemis's own
-    hardware, persist backup, and pairings;
+  - artemis: `gaming`, `media`, and `impermanence`; no host imports
+    `nixos.modules.desktop`, so its features stay off until one does;
+    `nixos.modules.artemis` holds only artemis's own hardware, persist
+    backup, and pairings;
   - Legion: `nixos.modules.legion` and `nixos.modules.<service>`.
 - A registration option (`persistence.*`, `backups.persist.*`,
   `gaming.pauseUnits`, `monitoredUnits`) is declared in

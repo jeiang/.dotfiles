@@ -2,7 +2,7 @@
 keys:
   - &user_aidanp age1yy2uxasknys578edlnepcxug2j37ntep0tudfv9nr7qqx6d9ws3sack68y
   - &user_aidanp_yubikey_a age1yubikey1q2kwazjvk2nahlsjmkqya7mng9x3lj7qjl3pzrdwyh76nfjy5tx9yh28r5k
-  - &user_aidanp_yubikey_b age1yubikey1qtdc4zk5vh49smwk40q4229mqxaywuz7qwutwfm7pww6z9zxjpa2utzw4aw
+  - &user_aidanp_yubikey_b age1yubikey1q2v5mhxavvtd9wr2rcdn38y3j0wsh5875naf37rexffmtvu448q9ymuuxe7
   - &user_aidanp_se age1se1qtaeyd7cgq6czap5vgy6uj7nqjaefvvjsl73e9cej2865q6ddq56k83mkz3
   - &server_alda age1fexn9r8huh294w3hmyst605fndjagyg7e3s23aqfedlqrqnn24rq5lvgr7
   - &server_artemis age1fm8meecmpus97y9ra9gjdk08g8njran6fv4jxnr0zegpfd89a9esayj39c
@@ -64,6 +64,14 @@ creation_rules:
       - *server_ricklent
       - *server_vida
       - *server_zantark
+
+  - path_regex: modules/desktop/hypr-rdp/secrets\.yaml$
+    key_groups:
+    - age:
+      - *user_aidanp
+      - *user_aidanp_yubikey_a
+      - *user_aidanp_yubikey_b
+      - *user_aidanp_se
 
   - path_regex: modules/edge/cloudflare/secrets\.yaml$
     key_groups:

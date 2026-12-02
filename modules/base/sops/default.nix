@@ -18,7 +18,7 @@
     }
     {
       name = "aidanp_yubikey_b";
-      key = "age1yubikey1qtdc4zk5vh49smwk40q4229mqxaywuz7qwutwfm7pww6z9zxjpa2utzw4aw";
+      key = "age1yubikey1q2v5mhxavvtd9wr2rcdn38y3j0wsh5875naf37rexffmtvu448q9ymuuxe7";
     }
     {
       name = "aidanp_se";
@@ -39,6 +39,9 @@
 
   # Stored data only; no host reads them.
   adminShards = ["modules/base/sops/secrets.admin.yaml"];
+
+  # Features no host enables; their shards keep a rule so a re-key still reaches them.
+  disabledShards = ["modules/desktop/hypr-rdp/secrets.yaml"];
 
   root = "${toString self}/";
   shardPath = host: file: let
@@ -78,7 +81,7 @@
     ++ map (k: "  - &user_${k.name} ${k.key}") adminKeys
     ++ lib.mapAttrsToList (host: key: "  - &server_${host} ${key}") hostKeys
     ++ ["" "creation_rules:"]
-    ++ lib.init (lib.concatMap rule (lib.sort lib.lessThan (adminShards ++ lib.attrNames readers)))
+    ++ lib.init (lib.concatMap rule (lib.sort lib.lessThan (adminShards ++ disabledShards ++ lib.attrNames readers)))
   );
 in {
   flake.lib = {
