@@ -14,7 +14,8 @@ approval.
   `just sops-config`, then `just sops-edit <path>`; run `just
   sops-updatekeys` after a recipient change. The `sops-config` check fails
   while the committed file is stale. Shard paths must match
-  `lib.sopsShardRegex`.
+  `lib.sopsShardRegex`. A shard whose feature no host enables is listed in
+  `disabledShards`, so it keeps a rule and `just sops-updatekeys` re-keys it.
 - A rotated secret reaches a running process only through that secret's
   `restartUnits`.
 - On NixOS, `sops-install-secrets.service` (`useSystemdActivation`)
