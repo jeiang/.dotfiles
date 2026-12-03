@@ -51,26 +51,38 @@ if [ -z "$instance_id" ]; then
   exit 1
 fi
 
-firewalls=$(api_get "/linode/instances/$instance_id/firewalls")
-attached=$(jq '.data | length' <<<"$firewalls")
-if [ "$attached" -ne 1 ]; then
-  echo "instance $instance_id has $attached firewalls attached; expected exactly one" >&2
+# The instance uses Linode Interfaces, where a firewall attaches to an
+# interface rather than to the Linode: /linode/instances/{id}/firewalls
+# answers 400 for these.
+interfaces=$(api_get "/linode/instances/$instance_id/interfaces")
+mapfile -t firewall_ids < <(jq -r '.interfaces[] | select(.firewall_id != null) | .firewall_id' <<<"$interfaces" | sort -u)
+case "${#firewall_ids[@]}" in
+0)
+  echo "no firewall is attached to an interface of instance $instance_id" >&2
   exit 1
-fi
+  ;;
+1) ;;
+*)
+  echo "instance $instance_id has ${#firewall_ids[@]} firewalls attached; expected exactly one" >&2
+  exit 1
+  ;;
+esac
+
+rules=$(api_get "/networking/firewalls/${firewall_ids[0]}/rules")
 
 expected_rules=$(jq -S -c '.rules[] | {direction, protocol, port, sourceIps: (.sourceIps | sort)}' <<<"$expected_json" | sort -u)
 # One API rule can carry a comma-separated port list, so each port becomes its
 # own comparable entry. ICMP stays operator-managed; it must never fail this
 # check.
 live_rules=$(jq -S -c '
-  .data[0].rules.inbound[]
+  .inbound[]
   | select(.action == "ACCEPT" and (.protocol | ascii_downcase) != "icmp")
   | . as $rule
   | ($rule.addresses.ipv4 + $rule.addresses.ipv6 | sort) as $sourceIps
   | ($rule.ports // "" | split(",") | map(gsub("^[[:space:]]+|[[:space:]]+$"; "")) | map(select(. != "")))
   | .[]
   | {direction: "in", protocol: ($rule.protocol | ascii_downcase), port: ., sourceIps: $sourceIps}
-' <<<"$firewalls" | sort -u)
+' <<<"$rules" | sort -u)
 
 diff_lines "firewall inbound rules" "$expected_rules" "$live_rules"
 
