@@ -167,6 +167,10 @@ in {
 
       # No screen reader on a headless box; the graphical-desktop default pulls this in.
       speechd.enable = false;
+
+      # The CGNAT leaves no IPv4 inbound and the ISP passes IPv6, so the default
+      # openFirewall puts 22 on the internet. The mesh carries deploys instead.
+      openssh.openFirewall = false;
     };
 
     nixpkgs.hostPlatform = "x86_64-linux";
