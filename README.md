@@ -4,7 +4,8 @@
 
 ![cornn flaek](assets/cornn-flaek.jpg "Cornn Flaek")
 
-Personal Nix flake for `artemis` (headless NixOS gaming and streaming box),
+Personal Nix flake for `artemis` (headless NixOS home server: media, game
+servers, and local models; its desktop and streaming config is kept but off),
 `zakkart` (nix-darwin MacBook), and the Legion servers (`alda`, `vida`,
 `zantark`, `peria` on Hetzner Cloud; `ricklent` on Linode).
 
