@@ -14,7 +14,7 @@ export LINODE_TOKEN=test-token
 export LINODE_API_URL=http://linode.test/v4
 instance_ip=$(jq -r '.instanceIPv4' "$flake_expected")
 
-# The fake API: two endpoints, and a case directory that can make it fail.
+# The fake API: three endpoints, and a case directory that can make it fail.
 curl() {
   local url="" arg
   for arg in "$@"; do
@@ -28,7 +28,8 @@ curl() {
   fi
   case "$url" in
   "$LINODE_API_URL/linode/instances") cat "$LINODE_TEST_DIR/instances.json" ;;
-  "$LINODE_API_URL/linode/instances/"*/firewalls) cat "$LINODE_TEST_DIR/firewalls.json" ;;
+  "$LINODE_API_URL/linode/instances/"*/interfaces) cat "$LINODE_TEST_DIR/interfaces.json" ;;
+  "$LINODE_API_URL/networking/firewalls/"*/rules) cat "$LINODE_TEST_DIR/rules.json" ;;
   *)
     echo "fake curl: unhandled $url" >&2
     return 22
@@ -52,28 +53,24 @@ render() {
   mkdir -p "$dir"
   jq --arg ip "$instance_ip" '{data: [{id: 8675309, label: "ricklent", ipv4: [$ip]}]}' \
     "$flake_expected" >"$dir/instances.json"
+  jq -n '{interfaces: [{id: 1, firewall_id: 4242, default_route: {ipv4: true, ipv6: true}}]}' \
+    >"$dir/interfaces.json"
   jq '{
-    data: [{
-      id: 4242,
-      label: "ricklent-firewall",
-      rules: {
-        inbound: ([.rules[] | {
-          action: "ACCEPT",
-          addresses: {
-            ipv4: [.sourceIps[] | select(contains(":") | not)],
-            ipv6: [.sourceIps[] | select(contains(":"))]
-          },
-          description: "declared",
-          label: "declared",
-          ports: .port,
-          protocol: (.protocol | ascii_upcase)
-        }] + [{action: "ACCEPT", addresses: {ipv4: ["0.0.0.0/0"], ipv6: ["::/0"]}, description: "operator", label: "ping", ports: null, protocol: "ICMP"}]),
-        inbound_policy: "DROP",
-        outbound: [],
-        outbound_policy: "ACCEPT"
-      }
-    }]
-  }' "$flake_expected" >"$dir/firewalls.json"
+    inbound: ([.rules[] | {
+      action: "ACCEPT",
+      addresses: {
+        ipv4: [.sourceIps[] | select(contains(":") | not)],
+        ipv6: [.sourceIps[] | select(contains(":"))]
+      },
+      description: null,
+      label: "declared",
+      ports: .port,
+      protocol: (.protocol | ascii_upcase)
+    }] + [{action: "ACCEPT", addresses: {ipv4: ["0.0.0.0/0"], ipv6: ["::/0"]}, description: "operator", label: "ping", ports: null, protocol: "ICMP"}]),
+    inbound_policy: "DROP",
+    outbound: [],
+    outbound_policy: "ACCEPT"
+  }' "$flake_expected" >"$dir/rules.json"
 }
 
 case_dir() {
@@ -110,50 +107,57 @@ dir=$(case_dir baseline)
 run_case baseline
 expect_clean baseline
 
-# --- one API rule carrying two of the declared ports ------------------------
+# --- one API rule carrying every declared TCP port --------------------------
 dir=$(case_dir combined_ports)
 jq '
-  .data[0].rules.inbound as $in
+  .inbound as $in
   | ([$in[] | select(.protocol == "TCP") | .ports] | join(", ")) as $ports
-  | .data[0].rules.inbound =
+  | .inbound =
       ([$in[] | select(.protocol != "TCP")]
-       + [{action: "ACCEPT", addresses: {ipv4: ["0.0.0.0/0"], ipv6: ["::/0"]}, description: "", label: "", ports: $ports, protocol: "TCP"}])
-' "$dir/firewalls.json" >"$dir/firewalls.json.tmp"
-mv "$dir/firewalls.json.tmp" "$dir/firewalls.json"
+       + [{action: "ACCEPT", addresses: {ipv4: ["0.0.0.0/0"], ipv6: ["::/0"]}, description: null, label: "", ports: $ports, protocol: "TCP"}])
+' "$dir/rules.json" >"$dir/rules.json.tmp"
+mv "$dir/rules.json.tmp" "$dir/rules.json"
 run_case combined_ports
 expect_clean combined_ports
 
 # --- a declared rule missing from the console -------------------------------
 dir=$(case_dir missing_rule)
-jq '.data[0].rules.inbound |= ([.[] | select(.label != "declared")] + ([.[] | select(.label == "declared")][1:]))' \
-  "$dir/firewalls.json" >"$dir/firewalls.json.tmp"
-mv "$dir/firewalls.json.tmp" "$dir/firewalls.json"
+jq '.inbound |= ([.[] | select(.label != "declared")] + ([.[] | select(.label == "declared")][1:]))' \
+  "$dir/rules.json" >"$dir/rules.json.tmp"
+mv "$dir/rules.json.tmp" "$dir/rules.json"
 run_case missing_rule
 expect_failure missing_rule "expected only:"
 
 # --- a port opened in the console and not declared --------------------------
 dir=$(case_dir extra_rule)
-jq '.data[0].rules.inbound += [{action: "ACCEPT", addresses: {ipv4: ["0.0.0.0/0"], ipv6: ["::/0"]}, description: "", label: "", ports: "9999", protocol: "TCP"}]' \
-  "$dir/firewalls.json" >"$dir/firewalls.json.tmp"
-mv "$dir/firewalls.json.tmp" "$dir/firewalls.json"
+jq '.inbound += [{action: "ACCEPT", addresses: {ipv4: ["0.0.0.0/0"], ipv6: ["::/0"]}, description: null, label: "", ports: "9999", protocol: "TCP"}]' \
+  "$dir/rules.json" >"$dir/rules.json.tmp"
+mv "$dir/rules.json.tmp" "$dir/rules.json"
 run_case extra_rule
 expect_failure extra_rule "live only:"
 
 # --- a declared rule narrowed to IPv4 only ----------------------------------
 dir=$(case_dir narrowed_source)
-jq '(.data[0].rules.inbound | map(if .label == "declared" then .addresses.ipv6 = [] else . end)) as $rules
-  | .data[0].rules.inbound = $rules' \
-  "$dir/firewalls.json" >"$dir/firewalls.json.tmp"
-mv "$dir/firewalls.json.tmp" "$dir/firewalls.json"
+jq '(.inbound | map(if .label == "declared" then .addresses.ipv6 = [] else . end)) as $rules
+  | .inbound = $rules' \
+  "$dir/rules.json" >"$dir/rules.json.tmp"
+mv "$dir/rules.json.tmp" "$dir/rules.json"
 run_case narrowed_source
 expect_failure narrowed_source "expected only:" "live only:"
 
 # --- nothing attached: the check cannot vouch for anything ------------------
 dir=$(case_dir no_firewall)
-jq '.data = []' "$dir/firewalls.json" >"$dir/firewalls.json.tmp"
-mv "$dir/firewalls.json.tmp" "$dir/firewalls.json"
+jq '.interfaces[0].firewall_id = null' "$dir/interfaces.json" >"$dir/interfaces.json.tmp"
+mv "$dir/interfaces.json.tmp" "$dir/interfaces.json"
 run_case no_firewall
-expect_failure no_firewall "expected exactly one"
+expect_failure no_firewall "no firewall is attached to an interface"
+
+# --- two firewalls: refuse to pick one --------------------------------------
+dir=$(case_dir two_firewalls)
+jq '.interfaces += [{id: 2, firewall_id: 4243}]' "$dir/interfaces.json" >"$dir/interfaces.json.tmp"
+mv "$dir/interfaces.json.tmp" "$dir/interfaces.json"
+run_case two_firewalls
+expect_failure two_firewalls "has 2 firewalls attached"
 
 # --- the instance is not where the inventory says ---------------------------
 dir=$(case_dir unknown_instance)
