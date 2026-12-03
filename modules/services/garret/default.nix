@@ -23,6 +23,11 @@
 
   pocketIdAudience = "384a5193-a040-4025-a8d3-7815d6269ca2";
 
+  # garret samples by trace id with the same rule as Caddy's OTel SDK, so a
+  # matching ratio keeps Caddy's root span and garret's spans in one trace.
+  # Pushes stay at 1.0: the client marks them sampled and Caddy follows it.
+  pullSampleRatio = 0.05;
+
   client = {pkgs, ...}: {
     environment.systemPackages = [inputs.garret.packages.${pkgs.stdenv.hostPlatform.system}.garret];
   };
@@ -251,7 +256,7 @@ in {
           telemetry = {
             enable = true;
             endpoint = self.lib.otlpTracesEndpoint config.networking.hostName;
-            sampleRatio = 1.0;
+            sampleRatio = pullSampleRatio;
           };
           # Its own key, limited to GetObject on the bucket: the Puller only
           # presigns GETs, so this public-facing process cannot write or
@@ -319,9 +324,9 @@ in {
         caddy.environment =
           self.lib.otlpTracesEnv config.networking.hostName "caddy-garret"
           // {
-            # Caddy is the root span for cache traffic; garret is ParentBased and follows it.
+            # Caddy is the root span for cache traffic; garret's Puller samples at the same ratio.
             OTEL_TRACES_SAMPLER = "parentbased_traceidratio";
-            OTEL_TRACES_SAMPLER_ARG = "0.05";
+            OTEL_TRACES_SAMPLER_ARG = toString pullSampleRatio;
           };
       };
     };

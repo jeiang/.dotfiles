@@ -160,9 +160,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "garret",
-    "rev": "81671f577c249bccfebd21621ee0a04268c80bf8",
-    "narHash": "sha256-raq/zZL81C30cQqO/kzXKIcV5hOe01uawnOHJW2GT8A=",
-    "lastModified": 1795665257,
+    "rev": "6f40ca9f8bd742c4d1e88ee2c7821b2bb7fd52d3",
+    "narHash": "sha256-ArPWjjNcnk4XW/pl3vPQXTvoHd73c5axNCdZ18T5Ydk=",
+    "lastModified": 1796314136,
     "public": true,
     "signedBy": {
       "signer": "github",
