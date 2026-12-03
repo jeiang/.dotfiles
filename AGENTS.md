@@ -56,7 +56,11 @@ on its `legion.services.<name>.node`.
   - artemis and zakkart: `shared.modules.workstation`,
     `nixos.modules.workstation`, `darwin.modules.workstation`;
   - artemis: `gaming`, `media`, and `impermanence`; no host imports
-    `nixos.modules.desktop`, so its features stay off until one does;
+    `nixos.modules.desktop` (Hyprland, Sunshine, hypr-rdp, PipeWire), so
+    its features stay off until one does. Without a session, `gaming`'s
+    client side (Steam, gamescope, gamemode, MangoHud) never runs and
+    `gaming.pauseUnits` never fires; only its Minecraft and Factorio
+    servers are live;
     `nixos.modules.artemis` holds only artemis's own hardware, persist
     backup, and pairings;
   - Legion: `nixos.modules.legion` and `nixos.modules.<service>`.

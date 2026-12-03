@@ -166,20 +166,8 @@ ssh -t artemis.jeiang.vpn sudo systemctl restart mnt-Mumei.mount restic-rest-ser
 
 ## zakkart
 
-zakkart backs up only `~/.omp`, without its caches, daily at 13:00 to
-`rest:http://100.89.148.91:8000/zakkart/omp` on artemis. There is no S4
-copy. The password is `restic/password` in
-`modules/backups/secrets.zakkart.yaml`. The log is
-`~/Library/Logs/omp-backup.log`; nothing alerts when a run fails.
-
-```sh
-RESTIC_PASSWORD_FILE=/run/secrets/restic/password nix run nixpkgs#restic -- -r rest:http://100.89.148.91:8000/zakkart/omp snapshots
-```
-
-A snapshot holds `~/.omp` without its SQLite databases, and an online copy
-of each database under `~/Library/Caches/omp-backup`. Stop omp, restore
-`~/.omp`, then copy the databases from that path to the same places under
-`~/.omp`.
+zakkart has no restic backup: iCloud holds what it needs, so nothing here
+restores it.
 
 ## Retention
 

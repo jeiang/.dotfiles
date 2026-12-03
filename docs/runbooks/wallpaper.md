@@ -2,6 +2,8 @@
 
 Operator runbook for the rotating wallpaper set on artemis and zakkart.
 Review [`AGENTS.md`](../../AGENTS.md) before running any command here.
+The artemis parts apply only while a host imports `nixos.modules.desktop`;
+none does now.
 
 | Path | Role |
 | --- | --- |
