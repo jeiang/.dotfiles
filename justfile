@@ -90,6 +90,10 @@ hcloud-drift:
 hcloud-apply:
   ./modules/hosts/legion/hcloud/apply.sh
 
+# Compare ricklent's Linode firewall to the flake; read-only. Needs LINODE_TOKEN, a Linode personal access token with linodes and firewalls read
+linode-drift:
+  ./modules/hosts/ricklent/linode-firewall/check.sh
+
 # Run from the installer: wipe, partition, format and mount the host's disks per its disko config
 disko-format system sudo="sudo":
   {{sudo}} disko -f .#{{system}} --mode destroy,format,mount
@@ -171,8 +175,27 @@ netbird-apply *args:
   export NETBIRD_API_TOKEN
   nix run {{justfile_directory()}}#nb-nix -- apply {{args}} .netbird-plan.json
 
-# Enroll over public root SSH after removing the old peer; setup_key_file is a root-only path on the target
+# Delete every live peer named <node>; enrollment registers under the same name, and two peers sharing one name make netbird-plan ambiguous
+netbird-forget node:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  NETBIRD_API_TOKEN=$({{just_executable()}} _netbird-token)
+  server=https://$(nix eval --raw '.#lib.netbirdDomain')
+  ids=$(curl --silent --show-error --fail -H "Authorization: Token $NETBIRD_API_TOKEN" -H 'Accept: application/json' "$server/api/peers" | jq -r --arg name "{{node}}" '.[] | select(.name == $name or .hostname == $name) | .id')
+  if [ -z "$ids" ]; then
+    echo "no peer named {{node}}"
+    exit 0
+  fi
+  for id in $ids; do
+    curl --silent --show-error --fail -X DELETE -H "Authorization: Token $NETBIRD_API_TOKEN" "$server/api/peers/$id"
+    echo "deleted peer $id ({{node}})"
+  done
+
+# Enroll over public root SSH, removing the old peer first so a re-enrolled node keeps one peer; setup_key_file is a root-only path on the target
 netbird-enroll node address setup_key_file identity:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  {{just_executable()}} netbird-forget "{{node}}"
   ssh -i "{{identity}}" -o IdentitiesOnly=yes "root@{{address}}" "systemctl start netbird && netbird up --hostname '{{node}}' --setup-key-file '{{setup_key_file}}' && rm -f '{{setup_key_file}}'"
 
 # nh runs elevated commands with HOME="" on macOS, so root's nix puts its Sentry

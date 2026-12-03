@@ -155,8 +155,8 @@ on its `legion.services.<name>.node`.
   set through `nixos.modules.edge` in the feature.
 - A public opening is `publicPorts` or `publicPortRanges`, plus a rule in
   the Hetzner `legion` Cloud Firewall (`just hcloud-apply` after
-  `just hcloud-drift`) or ricklent's Linode firewall, which the operator
-  changes by hand. Tell the operator.
+  `just hcloud-drift`) or ricklent's Linode firewall (`just linode-drift`),
+  which the operator changes by hand. Tell the operator.
 - Each Hetzner node's drop of NetBird traffic to `172.16.0.0/12` stays in a
   prerouting chain; NetBird's accepts preempt forward and input chains.
 - NetBird management is declarative: `just netbird-apply` deletes
