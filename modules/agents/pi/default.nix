@@ -194,7 +194,8 @@ in {
       lib.mapAttrs' (name: _: lib.nameValuePair "${home}/${kind}/${name}" {source = "${piExtensions}/${kind}/${name}";})
       (builtins.readDir "${inputs.pi-extensions}/${kind}");
   in {
-    environment.systemPackages = [self.packages.${system}.pi];
+    # The terminal-browser skill drives the CLI directly; the browser tool uses the same package.
+    environment.systemPackages = [self.packages.${system}.pi inputs.pi-extensions.packages.${system}.terminal-browser];
 
     hjem.users.${self.lib.facts.userName}.files =
       {
