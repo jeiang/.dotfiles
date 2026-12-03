@@ -35,6 +35,9 @@ in {
             # Off so mesh :22 reaches the real sshd: netbird's embedded SSH
             # server has a crippled PATH/env that breaks deploy-rs remote builds.
             ServerSSHAllowed = false;
+            # Post-quantum preshared keys over the tunnel; permissive keeps peers without Rosenpass (phones, the proxy) on plain WireGuard.
+            RosenpassEnabled = true;
+            RosenpassPermissive = true;
           };
 
           login = {
