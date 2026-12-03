@@ -39,6 +39,13 @@ the Rex app installs, linked at `~/.local/bin/rex`. Check the client and
 server versions together after an update. On artemis, `~/.local/state/rex`
 is persisted but is not included in the backup allowlist.
 
+## Re-enroll a Legion node
+
+`just netbird-enroll <node> <address> <setup-key-file> <identity>` removes
+every live peer named `<node>` and then enrolls over the node's public root
+address, so the plan stays unambiguous. Reach the node over public SSH, never
+the mesh, since the peer is gone mid-run.
+
 ## Tokens
 
 | Service user | Role | Token | Lives in |
@@ -73,8 +80,8 @@ command runs detached on artemis:
 
 1. On artemis (bash):
     `nb=$(readlink -f "$(command -v netbird)"); sudo systemd-run --unit=nb-reenroll --on-active=45 /bin/sh -c "$nb down; sleep 3; $nb up --setup-key-file /run/secrets/netbird/setup-key"`.
-2. Within 45 seconds, delete the `artemis` peer in the dashboard. artemis
-    enrolls as a new `artemis` peer in `Legion` with a new address. If it
-    does not come back, reach it from `alda` at `10.100.0.2`.
+2. Within 45 seconds, `just netbird-forget artemis`. artemis enrolls as a new
+    `artemis` peer in `Legion` with a new address. If it does not come back,
+    reach it from `alda` at `10.100.0.2`.
 3. `just netbird-plan` shows the address change back to the one in
     `modules/netbird/peers.nix`; apply it with `--allow-risky`.
