@@ -208,4 +208,4 @@ on its `legion.services.<name>.node`.
 - Only a `main` run pushes to garret; it then sets each host's
   `system/<host>` commit status, which auto-upgrade reads.
 - `dns.yml` previews DNS changes on a pull request and applies them on
-  merge. `hcloud.yml` is advisory.
+  merge. `hcloud.yml` and `linode.yml` are advisory.

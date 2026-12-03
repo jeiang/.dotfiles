@@ -1,0 +1,60 @@
+name: Linode Firewall Drift
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  schedule:
+    # Weekly drift check, half an hour after the Hetzner one.
+    - cron: "7 7 * * 1"
+  workflow_dispatch:
+
+# Read-only, so a superseded run can simply be cancelled.
+concurrency:
+  group: linode-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    # Fork PRs are excluded explicitly, like hcloud.yml: GitHub withholds
+    # Actions secrets from them, so a run could only fail with an auth error.
+    if: >-
+      github.event_name != 'pull_request' ||
+      !github.event.pull_request.head.repo.fork
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Nix
+        uses: ./.github/actions/install-nix
+
+      - name: Require LINODE_READ_TOKEN
+        env:
+          LINODE_TOKEN: ${{ secrets.LINODE_READ_TOKEN }}
+        run: |
+          if [ -z "$LINODE_TOKEN" ]; then
+            echo "::error::LINODE_READ_TOKEN secret is empty; create a personal access token with linodes and firewalls read in the Linode console, then: gh secret set LINODE_READ_TOKEN --repo jeiang/.dotfiles" >&2
+            exit 1
+          fi
+
+      # A PR's declared state is not live yet, so a diff here is expected and
+      # must not redden the PR; non-blocking preview only.
+      - name: Preview
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        env:
+          LINODE_TOKEN: ${{ secrets.LINODE_READ_TOKEN }}
+        run: nix shell .#jq -c ./modules/hosts/ricklent/linode-firewall/check.sh
+
+      # Scheduled/manual/post-merge runs are the drift check: main is
+      # expected to already match live state, so any difference is real.
+      - name: Drift check
+        if: github.event_name != 'pull_request'
+        env:
+          LINODE_TOKEN: ${{ secrets.LINODE_READ_TOKEN }}
+        run: nix shell .#jq -c ./modules/hosts/ricklent/linode-firewall/check.sh
