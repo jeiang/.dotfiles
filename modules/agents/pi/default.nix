@@ -7,8 +7,8 @@
   home = self.lib.agentHomes.pi;
   json = pkgs: name: value: (pkgs.formats.json {}).generate name value;
 
-  # Off until `/advisor on` in a session; the flag is the default for new sessions.
-  advisor = {
+  # Off until `/check on` in a session; the flag is the default for new sessions.
+  check = {
     enabled = false;
     models = ["anthropic/claude-fable-5-2:medium" "openai-codex/gpt-6.1-sol:medium" "anthropic/claude-opus-5-5:medium" "mistral/deepseek-v4-1-flash-1017:max"];
   };
@@ -44,7 +44,7 @@
     defaultTools = ["-bash" "+codemode" "+grep"];
     # The codemode extension in pi-extensions wraps the built-in one.
     extensions = ["-builtin:codemode"];
-    # only: the model sees codemode plus model-only tools (advise); every other tool is called from scripts.
+    # only: the model sees codemode plus model-only tools (check); every other tool is called from scripts.
     # The budget lists every callable tool (about 10k tokens); unlisted ones lose their guidelines.
     codemode = {
       mode = "only";
@@ -170,7 +170,7 @@
   };
 
   # The agents in pi-extensions load their extensions by these names.
-  ownExtensions = ["advisor" "browser" "codemode" "emphasis" "footer" "github" "goal" "guards" "images" "lint" "loadout" "lsp" "nix" "papercuts" "plan" "questionnaire" "scratch" "server-compaction" "skill-mentions" "tool-docs" "turn-time" "usage" "workspace"];
+  ownExtensions = ["browser" "check" "codemode" "emphasis" "footer" "github" "goal" "guards" "images" "lint" "loadout" "lsp" "nix" "papercuts" "plan" "questionnaire" "scratch" "server-compaction" "skill-mentions" "tool-docs" "turn-time" "usage" "workspace"];
 
   # Kept out of the model's tool list; scripts still call them.
   loadout.hidden = [
@@ -203,7 +203,7 @@ in {
           type = "copy";
           permissions = "0600";
         };
-        "${home}/advisor.json".source = json pkgs "advisor.json" advisor;
+        "${home}/check.json".source = json pkgs "check.json" check;
         "${home}/loadout.json".source = json pkgs "loadout.json" loadout;
         "${home}/subagent.json".source = json pkgs "subagent.json" {maxConcurrent = 3;};
         # pi rewrites mcp.json when /mcp changes exposure; sign in once with `pi mcp login superlogical` (Rex Beta Discord).
