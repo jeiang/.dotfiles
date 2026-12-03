@@ -101,7 +101,7 @@ jq --slurpfile servers "$flake/servers.json" '
 ' "$flake_expected" >"$flake/firewall.json"
 jq --slurpfile servers "$flake/servers.json" '
   ($servers[0] | map({(.name): .id}) | add) as $ids
-  | [.volumes[] | {id: (.id | tonumber), name, size: .sizeGiB, server: $ids[.node]}]
+  | [.volumes[] | {id: 0, name, size: .sizeGiB, server: $ids[.node]}]
 ' "$flake_expected" >"$flake/volumes.json"
 run_case flake "$flake" "$flake_expected"
 expect_clean flake

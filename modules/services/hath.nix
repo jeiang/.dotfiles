@@ -29,7 +29,6 @@ in {
     volume = {
       name = "legion-hath";
       mountpoint = dataDir;
-      hcloudVolumeId = "106251745";
       sizeGiB = 30;
     };
     backupSet = ["${dataDir}/data" "${dataDir}/cache"];

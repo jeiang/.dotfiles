@@ -35,7 +35,6 @@ in {
     volume = {
       name = "legion-pocket-id";
       mountpoint = dataDir;
-      hcloudVolumeId = "106117410";
       sizeGiB = 10;
     };
     backupSet = [dataDir];

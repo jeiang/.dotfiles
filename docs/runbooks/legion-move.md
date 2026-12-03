@@ -19,8 +19,8 @@ the old repository with `-r`.
     Run `just sops-config`, then `just sops-updatekeys`, and commit
     `.sops.yaml` and the re-keyed shards to the branch.
 2. If the service has a public port on a Hetzner node, add it to the
-    `legion` Cloud Firewall before deploying (`just hcloud-drift` shows the
-    difference).
+    `legion` Cloud Firewall before deploying: `just hcloud-drift` shows the
+    difference, `just hcloud-apply` makes it.
 3. The NetBird policies in `modules/netbird/management` open every
     `netbird.meshFlows` port between any Legion machines. If the move makes a
     port cross the mesh (one end off the Hetzner private network), add a

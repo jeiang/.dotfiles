@@ -72,7 +72,6 @@ in {
         name = "legion-netbird";
         mountpoint = dataDir;
         sizeGiB = 10;
-        hcloudVolumeId = "106121301";
       };
       backupSet = [dataDir];
     };
