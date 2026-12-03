@@ -257,7 +257,7 @@ mcp-register-codex:
     codex mcp add "$s" "${envs[@]}" -- "$(jq -r ".mcpServers.$s.command" "$config")" "${args[@]}"
   done
 
-# Register the omp mcp.json servers with Claude Code and Codex
+# Register ~/.config/mcp/mcp.json's servers with Claude Code and Codex
 mcp-register: mcp-register-claude mcp-register-codex
 
 # Render mononoki-liga's built ligatures beside plain mononoki and Fira Code, and the Fira Code ones left out
