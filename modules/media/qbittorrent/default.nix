@@ -42,7 +42,7 @@ in {
     # Seeding would eat the uplink a remote Moonlight session needs.
     gaming.pauseUnits = ["qbittorrent.service"];
 
-    # Inbound peers arrive through the router's forward to the peer port.
+    # The ISP's CGNAT leaves IPv4 inbound impossible, so peers arrive over IPv6.
     networking.firewall = {
       allowedTCPPorts = [torrentingPort];
       allowedUDPPorts = [torrentingPort];
@@ -67,8 +67,8 @@ in {
             GlobalMaxSeedingMinutes = 14 * 24 * 60;
             ShareLimitAction = "Stop";
           };
-          # The home router forwards the peer port statically, so qBittorrent
-          # must not ask for one.
+          # CGNAT leaves nothing to forward, so qBittorrent must not ask for a
+          # port.
           # Loopback must authenticate and no subnet is whitelisted: a client
           # uses the API key, a browser the temporary password qBittorrent
           # prints to its journal at each start.
