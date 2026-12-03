@@ -44,10 +44,11 @@
     defaultTools = ["-bash" "+codemode" "+grep"];
     # The codemode extension in pi-extensions wraps the built-in one.
     extensions = ["-builtin:codemode"];
-    # run, job, and the other script-only tools are listed first; scripts find the rest with searchTools() or tool_docs.
+    # only: the model sees codemode plus model-only tools (advise); every other tool is called from scripts.
+    # The budget lists every callable tool (about 10k tokens); unlisted ones lose their guidelines.
     codemode = {
-      mode = "on";
-      inlineBudget = 3000;
+      mode = "only";
+      inlineBudget = 12000;
     };
     # pi compacts mid-run at the window minus the reserve: 700k on these 1M models. Without one it
     # waits for pi's 16k default and compacts at 98.4%.
@@ -171,7 +172,7 @@
   # The agents in pi-extensions load their extensions by these names.
   ownExtensions = ["advisor" "browser" "codemode" "emphasis" "footer" "github" "goal" "guards" "images" "lint" "loadout" "lsp" "nix" "papercuts" "plan" "server-compaction" "skill-mentions" "tool-docs" "turn-time" "usage" "workspace"];
 
-  # Direct in the tool list: file tools, job, github, nix, todo, tool_docs, questionnaire, subagent, advise, and lsp.
+  # Kept out of the model's tool list; scripts still call them.
   loadout.hidden = [
     "web_search"
     "source_check"
