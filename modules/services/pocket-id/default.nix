@@ -1,11 +1,65 @@
-{self, ...}: let
+{
+  self,
+  inputs,
+  config,
+  ...
+}: let
   # WorkingDirectory=dataDir, so the app's relative default paths resolve
   # to ${dataDir}/data/*.
   dataDir = "/mnt/pocket-id";
   appPort = 1411;
   hostname = "auth.jeiang.dev";
 in {
+  # Groups and OIDC clients are declared under pocketId, each next to the
+  # service that uses it; `just pocket-id-plan` compares them with the server.
+  imports = [inputs.pocket-id-nix.lib.module];
+
   flake.lib.pocketIdUrl = "https://${hostname}";
+
+  pocketId = {
+    server = self.lib.pocketIdUrl;
+    prune = {
+      groups = true;
+      clients = true;
+    };
+
+    # Atrium and Tinyauth run outside this flake.
+    groups = {
+      atrium_access.friendlyName = "atrium access";
+      atrium_admin.friendlyName = "atrium admin";
+    };
+    clients = {
+      atrium = {
+        id = "91089791-ffe4-4826-b616-2ce9f9c0eaa7";
+        name = "Atrium";
+        callbackURLs = ["https://atrium.jeiang.dev/auth/callback"];
+        isPublic = false;
+        pkceEnabled = true;
+        skipConsent = true;
+        isGroupRestricted = true;
+        allowedUserGroups = ["atrium_access" "atrium_admin"];
+      };
+      tinyauth = {
+        id = "97358913-aaea-4890-ad21-21839403f05d";
+        name = "Tinyauth";
+        description = "Tinyauth is the tiniest OpenID Connect™ Certified authentication and authorization server for your self-hosted applications.";
+        callbackURLs = ["https://tinyauth.jeiang.dev/api/oauth/callback/pocketid"];
+        isPublic = false;
+        pkceEnabled = true;
+        skipConsent = true;
+        isGroupRestricted = true;
+        allowedUserGroups = ["atrium_access" "atrium_admin"];
+      };
+    };
+  };
+
+  perSystem = {pkgs, ...}: let
+    desired = pkgs.writeText "pocket-id-desired.json" (builtins.toJSON config.pocketId.desired);
+  in {
+    # Input to `just pocket-id-plan`.
+    packages.pocket-id-desired = desired;
+    checks.pocket-id-desired = desired;
+  };
 
   # /healthz returns 204 No Content; 200 elsewhere is just the SPA
   # fallback, which says nothing about backend health.

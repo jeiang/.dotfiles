@@ -12,3 +12,5 @@ result
 
 # Last `just netbird-plan` (no secrets)
 .netbird-plan.json
+# Last `just pocket-id-plan` (no secrets)
+.pocket-id-plan.json

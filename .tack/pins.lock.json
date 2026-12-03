@@ -36,6 +36,7 @@
     "nix-topology": "github:oddlama/nix-topology",
     "nixpkgs": "github:nixos/nixpkgs/nixos-unstable",
     "pi-extensions": "github:jeiang/pi-extensions",
+    "pocket-id-nix": "github:jeiang/pocket-id-nix",
     "portfolio": "github:joshua-noel/portfolio",
     "rex": "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz",
     "ripper": "github:jeiang/ripper",
@@ -461,6 +462,20 @@
       "signer": "github",
       "keys": "sha256-07ad7dc8dda57f83100e20f7c27d27aca3fd5289fbba46bca82b96b7f039f3b1",
       "since": "3aac9b6abc7031cc7066702d1c297373f69a8947"
+    }
+  },
+  "pocket-id-nix": {
+    "type": "github",
+    "owner": "jeiang",
+    "repo": "pocket-id-nix",
+    "rev": "b3fb43372853a9fae9b38fa898728c3f2072551e",
+    "narHash": "sha256-zfoQZthJ8MsSJ+/l6ci0IoTG/0OwWZu2o0anSD9BDmQ=",
+    "lastModified": 1796306016,
+    "public": true,
+    "signedBy": {
+      "signer": "aidan",
+      "keys": "sha256-a309787aabbf375af366919026efa34968a234c0c926e24cc22ec17088163c3f",
+      "since": "b3fb43372853a9fae9b38fa898728c3f2072551e"
     }
   },
   "portfolio": {

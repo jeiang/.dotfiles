@@ -179,6 +179,23 @@ netbird-apply *args:
   export NETBIRD_API_TOKEN
   nix run {{justfile_directory()}}#nb-nix -- apply {{args}} .netbird-plan.json
 
+# Plan Pocket ID group and OIDC client changes (pocketId.* options) against live state; read-only. Add --rotate clients/ID to replace a client secret
+pocket-id-plan *args:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  POCKET_ID_API_KEY=$(sops -d --extract '["pocket-id"]["static-api-key"]' modules/services/pocket-id/secrets.yaml)
+  export POCKET_ID_API_KEY
+  desired=$(nix build --no-link --print-out-paths .#pocket-id-desired)
+  nix run {{justfile_directory()}}#pocket-id-nix -- plan -c "$desired" -o .pocket-id-plan.json {{args}}
+
+# Apply the plan the last `just pocket-id-plan` wrote (add --allow-risky for deletes, rotations and wider access); refused if live state changed since
+pocket-id-apply *args:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  POCKET_ID_API_KEY=$(sops -d --extract '["pocket-id"]["static-api-key"]' modules/services/pocket-id/secrets.yaml)
+  export POCKET_ID_API_KEY
+  nix run {{justfile_directory()}}#pocket-id-nix -- apply {{args}} .pocket-id-plan.json
+
 # Delete every live peer named <node>; enrollment registers under the same name, and two peers sharing one name make netbird-plan ambiguous
 netbird-forget node:
   #!/usr/bin/env bash

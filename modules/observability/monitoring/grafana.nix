@@ -5,7 +5,29 @@
 }: let
   hostname = "grafana.jeiang.dev";
   port = config.legion.services.monitoring.ports.grafana;
+  clientId = "a70e6d0d-360c-415f-b154-85ec7a6bc352";
 in {
+  # The groups map to Grafana roles in role_attribute_path.
+  pocketId = {
+    groups = {
+      monitoring_admin.friendlyName = "Monitoring Admin";
+      monitoring_editor.friendlyName = "Monitoring Editor";
+      monitoring_reader.friendlyName = "Monitoring Reader";
+    };
+    clients.grafana = {
+      id = clientId;
+      name = "Grafana";
+      callbackURLs = ["https://${hostname}/login/generic_oauth"];
+      launchURL = "https://${hostname}";
+      isPublic = false;
+      pkceEnabled = false;
+      skipConsent = false;
+      isGroupRestricted = true;
+      allowedUserGroups = ["monitoring_admin" "monitoring_editor" "monitoring_reader"];
+      sink.command = ["sops" "set" "--value-stdin" "modules/observability/monitoring/secrets.yaml" ''["grafana"]["oauth-client-secret"]''];
+    };
+  };
+
   flake.lib = {
     # Mesh address, not the public hostname: probing the edge gets the client banned by CrowdSec.
     grafanaMeshUrl = "http://${self.lib.serviceMeshAddress "monitoring"}:${toString port}";
@@ -52,7 +74,7 @@ in {
           enabled = true;
           name = "Pocket ID";
           allow_sign_up = true;
-          client_id = "a70e6d0d-360c-415f-b154-85ec7a6bc352";
+          client_id = clientId;
           scopes = "openid profile email groups";
           auth_url = "${self.lib.pocketIdUrl}/authorize";
           token_url = "${self.lib.pocketIdUrl}/api/oidc/token";
