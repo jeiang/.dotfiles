@@ -79,8 +79,10 @@
         set -eu
         restic=${lib.getExe pkgs.restic}
         $restic cat config >/dev/null 2>&1 || $restic init --copy-chunker-params
+        # A copy killed mid-run leaves a stale lock that would fail every later forget; unlock removes only stale ones.
+        $restic unlock
         $restic copy --retry-lock 2h latest
-        $restic forget --prune ${retention}
+        $restic forget --retry-lock 2h --prune ${retention}
       '');
     };
   };
