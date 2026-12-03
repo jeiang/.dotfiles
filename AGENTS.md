@@ -185,9 +185,11 @@ on its `legion.services.<name>.node`.
 
 ### artemis
 
-- qBittorrent: loopback must authenticate, no subnet is whitelisted, and
-  peers connect on artemis's own connection, never through a Legion node.
-  The ISP's CGNAT makes IPv4 inbound impossible; peers arrive over IPv6.
+- qBittorrent: the Web UI skips its password for loopback, which is where
+  the NetBird proxy connects from, so that proxy's `artemis_services` ACL is
+  the only boundary. No subnet is whitelisted, and peers connect on
+  artemis's own connection, never through a Legion node. The ISP's CGNAT
+  makes IPv4 inbound impossible; peers arrive over IPv6.
 - Minecraft enters only through ricklent's stream proxy, never a home
   firewall opening. Its whitelist is declared in Nix.
 - Model weights and caches never go in the Nix store.
