@@ -69,11 +69,11 @@ in {
           };
           # CGNAT leaves nothing to forward, so qBittorrent must not ask for a
           # port.
-          # Loopback must authenticate and no subnet is whitelisted: a client
-          # uses the API key, a browser the temporary password qBittorrent
-          # prints to its journal at each start.
+          # Loopback skips the Web UI password: the NetBird proxy is the only
+          # remote path and it connects from loopback, so the proxy's
+          # artemis_services ACL is the boundary. No subnet is whitelisted.
           WebUI = {
-            LocalHostAuth = true;
+            LocalHostAuth = false;
             AuthSubnetWhitelistEnabled = false;
           };
         };
