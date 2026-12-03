@@ -52,9 +52,7 @@
     };
     volumes =
       map (s: {
-        id = s.volume.hcloudVolumeId;
-        name = s.volume.name;
-        sizeGiB = s.volume.sizeGiB;
+        inherit (s.volume) name sizeGiB;
         inherit (s) node;
       })
       volumeServices;
@@ -70,6 +68,10 @@ in {
     checks = lib.mkIf (system == "x86_64-linux") {
       hcloud-drift = pkgs.runCommand "hcloud-drift-check" {nativeBuildInputs = [pkgs.jq];} ''
         bash ${./tests/run.sh} ${./check.sh} ${./tests/fixtures} ${pkgs.writeText "hcloud-drift-expected.json" self.lib.hcloudDriftExpectedJson}
+        touch $out
+      '';
+      hcloud-apply = pkgs.runCommand "hcloud-apply-check" {nativeBuildInputs = [pkgs.jq];} ''
+        bash ${./tests/apply.sh} ${./apply.sh} ${pkgs.writeText "hcloud-apply-expected.json" self.lib.hcloudDriftExpectedJson}
         touch $out
       '';
     };

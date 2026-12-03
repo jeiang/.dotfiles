@@ -12,6 +12,6 @@
     ]
   },
   "volumes": [
-    {"id": "1", "name": "legion-test", "sizeGiB": 10, "node": "alda"}
+    {"name": "legion-test", "sizeGiB": 10, "node": "alda"}
   ]
 }

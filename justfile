@@ -84,7 +84,11 @@ dns-preview *args:
 
 # Compare live Hetzner Cloud firewall/Volume state to the flake; read-only, uses the operator's hcloud context
 hcloud-drift:
-  ./modules/hosts/legion/hcloud-drift/check.sh
+  ./modules/hosts/legion/hcloud/check.sh
+
+# Converge the `legion` Cloud Firewall to the flake after reading `just hcloud-drift`; Volumes it only reports on, since creating, formatting, growing or moving one is a state change
+hcloud-apply:
+  ./modules/hosts/legion/hcloud/apply.sh
 
 # Run from the installer: wipe, partition, format and mount the host's disks per its disko config
 disko-format system sudo="sudo":

@@ -61,7 +61,6 @@ live_volumes_raw=$(hcloud volume list -o json)
 expected_volumes=$(jq -S -c '.volumes[]' <<<"$expected_json" | sort -u)
 live_volumes=$(jq -S -c --argjson names "$server_name_by_id" '
   .[] | {
-    id: (.id | tostring),
     name,
     sizeGiB: .size,
     node: (if .server == null then null else ($names[.server | tostring] // "server:\(.server)") end)

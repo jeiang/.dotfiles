@@ -23,7 +23,6 @@
       name = lib.mkOption {type = lib.types.str;};
       mountpoint = lib.mkOption {type = lib.types.str;};
       sizeGiB = lib.mkOption {type = lib.types.ints.positive;};
-      hcloudVolumeId = lib.mkOption {type = lib.types.str;};
     };
   };
 
