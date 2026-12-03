@@ -192,9 +192,8 @@ on its `legion.services.<name>.node`.
   go in `determinateNix.customSettings` with `extra-*` keys.
 - zakkart applications come from nixpkgs; a Homebrew cask only when no
   working darwin package exists or the app must manage itself.
-- Shared agent skills, and omp's instructions and agents, change by
-  bumping the `agent-skills` input. Entry names come from its
-  `lib.entries`, never from the built package.
+- Shared agent skills change by bumping the `agent-skills` input. Entry
+  names come from its `lib.entries`, never from the built package.
 - The `llm-agents` input's `nixpkgs` must not follow ours.
 - pi's extensions, instructions, agents, and own skills change by bumping
   the `pi-extensions` input, which also pins pi-web-access. Every
