@@ -30,9 +30,12 @@ on its `legion.services.<name>.node`.
   `just pins` writes `.tack/pins.lock.json`, and `just pins-verify` checks that
   each `jeiang:` pin's commit is signed by you or by GitHub. The nightly
   `.github/workflows/pins.yml` runs all three and auto-merges its pull request.
-  `nixpkgs` and `nix-cachyos-kernel` are `frozen`: move them with
-  `tack update nixpkgs nix-cachyos-kernel`. A pin that cannot move yet is
-  frozen at its revision: `tack freeze <pin>` and `tack unfreeze <pin>`.
+  Groups: `heavy` (`nixpkgs`, `nix-cachyos-kernel`) is skipped by `just pins`
+  and the nightly run; move it with `just pins-heavy`, then `just prepush`.
+  `jeiang` (own repos) sets their signers; `homebrew` holds the darwin taps.
+  `tack update <group>` cannot move a frozen member, so never freeze a heavy
+  pin. A pin that cannot move yet is frozen at its revision:
+  `tack freeze <pin>` and `tack unfreeze <pin>`.
   `tack` comes from the devshell.
 - Long builds run on artemis:
   `nix build --eval-store auto --store ssh-ng://artemis.jeiang.vpn <installable>`,

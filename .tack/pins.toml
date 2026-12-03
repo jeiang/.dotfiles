@@ -4,6 +4,15 @@ recomposable = true
 [shorturls]
 jeiang = "github:jeiang/{path}"
 
+# heavy: rebuilds every host or the artemis kernel; the nightly run skips it.
+[groups.heavy]
+
+[groups.jeiang]
+signers = ["aidan", "github"]
+
+[groups.homebrew]
+type = "fetch"
+
 [all_follow]
 nixpkgs = ["nixpkgs-23-11", "nixpkgs-regression"]
 brew-src = "homebrew-brew"
@@ -17,7 +26,7 @@ zig-overlay = "zig-overlay"
 
 [inputs.nixpkgs]
 url = "github:nixos/nixpkgs/nixos-unstable"
-frozen = true
+group = "heavy"
 
 [inputs.flake-parts]
 url = "github:hercules-ci/flake-parts"
@@ -59,15 +68,15 @@ url = "github:Mic92/sops-nix"
 
 [inputs.mail-organizer]
 url = "jeiang:mail-organizer"
-signers = ["aidan", "github"]
+group = "jeiang"
 
 [inputs.media-organizer]
 url = "jeiang:media-organizer"
-signers = ["aidan", "github"]
+group = "jeiang"
 
 [inputs.nb-nix]
 url = "jeiang:nb-nix"
-signers = ["aidan", "github"]
+group = "jeiang"
 
 [inputs.nix-darwin]
 url = "github:nix-darwin/nix-darwin"
@@ -78,22 +87,24 @@ exclude_follow = ["nixpkgs"]
 
 [inputs.nix-homebrew]
 url = "github:zhaofengli/nix-homebrew"
+type = "flake"
+group = "homebrew"
 
 [inputs.homebrew-brew]
 url = "github:Homebrew/brew"
-type = "fetch"
+group = "homebrew"
 
 [inputs.homebrew-core]
 url = "github:Homebrew/homebrew-core"
-type = "fetch"
+group = "homebrew"
 
 [inputs.homebrew-cask]
 url = "github:Homebrew/homebrew-cask"
-type = "fetch"
+group = "homebrew"
 
 [inputs.agent-skills]
 url = "jeiang:agent-skills"
-signers = ["aidan", "github"]
+group = "jeiang"
 
 [inputs.llm-agents]
 url = "github:numtide/llm-agents.nix"
@@ -101,7 +112,7 @@ exclude_follow = ["nixpkgs"]
 
 [inputs.pi-extensions]
 url = "jeiang:pi-extensions"
-signers = ["aidan", "github"]
+group = "jeiang"
 frozen = "a6f3b945be62550279de9aa9fc27853b8903fc71"
 
 [inputs.mcp-servers-nix]
@@ -112,7 +123,7 @@ url = "github:nix-community/nix-wrapper-modules"
 
 [inputs.nix-cachyos-kernel]
 url = "github:xddxdd/nix-cachyos-kernel/release"
-frozen = true
+group = "heavy"
 
 [inputs.hyprland]
 url = "github:hyprwm/Hyprland"
@@ -122,7 +133,7 @@ url = "github:Infinidoge/nix-minecraft"
 
 [inputs.website]
 url = "jeiang:website"
-signers = ["aidan", "github"]
+group = "jeiang"
 
 [inputs.portfolio]
 url = "github:joshua-noel/portfolio"
@@ -134,48 +145,48 @@ type = "fetch"
 
 [inputs.bill-splitter]
 url = "jeiang:bill-splitter"
-signers = ["aidan", "github"]
+group = "jeiang"
 
 [inputs.character-randomizer]
 url = "jeiang:character-randomizer"
-signers = ["aidan", "github"]
+group = "jeiang"
 
 [inputs.markdown-table-live-editor]
 url = "jeiang:markdown-table-live-editor"
-signers = ["aidan", "github"]
+group = "jeiang"
 
 [inputs.garret]
 url = "jeiang:garret"
-signers = ["aidan", "github"]
+group = "jeiang"
 exclude_follow = ["nixpkgs"]
 
 [inputs.ripper]
 url = "jeiang:ripper"
-signers = ["aidan", "github"]
+group = "jeiang"
 exclude_follow = ["nixpkgs"]
 
 [inputs.erdtree]
 url = "jeiang:erdtree"
-signers = ["aidan", "github"]
+group = "jeiang"
 
 [inputs.rex]
 url = "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz"
 
 [inputs.nanolight]
 url = "jeiang:nanolight"
-signers = ["aidan", "github"]
+group = "jeiang"
 
 [inputs.nanoview]
 url = "jeiang:nanoview"
-signers = ["aidan", "github"]
+group = "jeiang"
 
 [inputs.mini-md-view]
 url = "jeiang:mini-md-view"
-signers = ["aidan", "github"]
+group = "jeiang"
 
 [inputs.mac-toolkit]
 url = "jeiang:mac-toolkit"
-signers = ["aidan", "github"]
+group = "jeiang"
 
 [signers]
 aidan = "keys/aidan.asc"

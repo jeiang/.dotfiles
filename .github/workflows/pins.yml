@@ -1,5 +1,5 @@
-# Refreshes .tack/pins.lock.json nightly. nixpkgs and nix-cachyos-kernel are
-# frozen in .tack/pins.toml, so this never moves them.
+# Refreshes .tack/pins.lock.json nightly. It skips the heavy group
+# (nixpkgs, nix-cachyos-kernel), which moves only through `just pins-heavy`.
 name: Pins
 
 on:
@@ -38,7 +38,7 @@ jobs:
       - name: Update the pins
         env:
           GITHUB_TOKEN: ${{ secrets.PINS_TOKEN }}
-        run: nix run .#tack -- update
+        run: nix run .#tack -- update --exclude heavy
 
       # A pin bumped to an unsigned commit never opens a pull request.
       - name: Verify pin signatures

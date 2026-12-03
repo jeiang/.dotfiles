@@ -19,9 +19,13 @@ fast-check extraArgs="":
 pins-look:
   tack look
 
-# Move every unfrozen pin to its upstream head and write .tack/pins.lock.json
+# Move every unfrozen pin outside the heavy group to its upstream head and write .tack/pins.lock.json
 pins:
-  tack update
+  tack update --exclude heavy
+
+# Move the heavy group (nixpkgs, nix-cachyos-kernel); run `just prepush` after
+pins-heavy:
+  tack update heavy
 
 # Check that each locked commit is signed by a signer its pin lists
 pins-verify:
