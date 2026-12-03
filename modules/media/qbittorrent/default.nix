@@ -3,39 +3,14 @@
   filesPort = 8082;
   torrentingPort = 32881;
   stateDir = "/var/lib/qbittorrent";
-  apiKeyFile = "${stateDir}/api-key";
-  apiKeyUnit = "qbittorrent-api-key";
   downloadDir = self.lib.mediaDownloadDir;
 in {
   flake.lib = {
     qbittorrentWebuiPort = webuiPort;
-    qbittorrentApiKeyFile = apiKeyFile;
-    qbittorrentApiKeyUnit = "${apiKeyUnit}.service";
   };
 
   # Peers reach qBittorrent on the host's own connection.
-  nixos.modules.media = {
-    config,
-    lib,
-    pkgs,
-    ...
-  }: let
-    configDir = "${stateDir}/qBittorrent/config";
-    # The key goes into the config the unit just reinstalled, read from its
-    # file so it never reaches the Nix store or an argument list.
-    apiKeyConfig = pkgs.writeShellScript "qbittorrent-api-key-config" ''
-      set -eu
-      umask 077
-      chmod 0700 ${configDir}
-      ${lib.getExe pkgs.gawk} -v keyfile=${apiKeyFile} '
-        BEGIN { if ((getline key < keyfile) <= 0) exit 1 }
-        { print }
-        $0 == "[WebUI]" { print "APIKey=" key; added = 1 }
-        END { exit !added }
-      ' ${configDir}/qBittorrent.conf > ${configDir}/qBittorrent.conf.new
-      mv ${configDir}/qBittorrent.conf.new ${configDir}/qBittorrent.conf
-    '';
-  in {
+  nixos.modules.media = {config, ...}: {
     persistence.directories = [stateDir];
     monitoredUnits = ["qbittorrent.service" "darkhttpd.service"];
 
@@ -98,33 +73,7 @@ in {
         mode = "0755";
       };
 
-      services = {
-        ${apiKeyUnit} = {
-          description = "qBittorrent Web API key";
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            UMask = "0077";
-          };
-          script = ''
-            [ -s ${apiKeyFile} ] && exit 0
-            key=$(head -c 21 /dev/urandom | base64 | tr '+/' '-_')
-            printf 'qbt_%s' "$key" > ${apiKeyFile}.new
-            chown ${config.services.qbittorrent.user} ${apiKeyFile}.new
-            chmod 0400 ${apiKeyFile}.new
-            mv ${apiKeyFile}.new ${apiKeyFile}
-          '';
-        };
-
-        qbittorrent = {
-          requires = ["${apiKeyUnit}.service"];
-          after = ["${apiKeyUnit}.service"];
-          serviceConfig = {
-            ExecStartPre = lib.mkAfter ["${apiKeyConfig}"];
-            UMask = "0002";
-          };
-        };
-      };
+      services.qbittorrent.serviceConfig.UMask = "0002";
     };
   };
 }
