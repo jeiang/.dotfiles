@@ -188,6 +188,10 @@ group = "jeiang"
 url = "jeiang:mac-toolkit"
 group = "jeiang"
 
+[inputs.pocket-id-nix]
+url = "jeiang:pocket-id-nix"
+group = "jeiang"
+
 [signers]
 aidan = "keys/aidan.asc"
 github = "keys/github.asc"

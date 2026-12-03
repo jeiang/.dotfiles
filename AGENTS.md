@@ -178,6 +178,10 @@ on its `legion.services.<name>.node`.
   records come from `publicHostnames` through `just dns-nodes`.
 - Pocket ID settings are declared in Nix; an undeclared setting takes
   Pocket ID's default.
+- Pocket ID groups and OIDC clients are declarative (`pocketId.*`, beside
+  the service that uses each): `just pocket-id-apply` deletes undeclared
+  ones. Run `just pocket-id-plan` first. A client's `allowedUserGroups` is
+  who may sign in to it.
 
 ### artemis
 

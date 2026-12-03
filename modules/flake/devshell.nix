@@ -27,6 +27,7 @@
     packages = {
       inherit (pkgs) dnscontrol hcloud jq rsync;
       nb-nix = inputs.nb-nix.packages.${pkgs.stdenv.hostPlatform.system}.nb-nix;
+      pocket-id-nix = inputs.pocket-id-nix.packages.${pkgs.stdenv.hostPlatform.system}.pocket-id-nix;
       tack = inputs.tack.packages.${pkgs.stdenv.hostPlatform.system}.tack;
     };
 

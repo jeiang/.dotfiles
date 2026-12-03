@@ -21,11 +21,28 @@
   pushHostname = self.lib.cachePushHostname;
   pullerMetricsPort = 9092;
 
+  pocketIdAudience = "384a5193-a040-4025-a8d3-7815d6269ca2";
+
   client = {pkgs, ...}: {
     environment.systemPackages = [inputs.garret.packages.${pkgs.stdenv.hostPlatform.system}.garret];
   };
 in {
   flake.lib.garretHighWatermark = watermarks.high;
+
+  # The client's group restriction is garret's only push gate.
+  pocketId = {
+    groups.garret_admin.friendlyName = "Garret Admin";
+    clients.garret = {
+      id = pocketIdAudience;
+      name = "Garret";
+      description = "Personal Nix Cache Server";
+      isPublic = true;
+      pkceEnabled = true;
+      skipConsent = true;
+      isGroupRestricted = true;
+      allowedUserGroups = ["garret_admin"];
+    };
+  };
 
   shared.modules.workstation = client;
   # The login token; without it every artemis boot makes `just prepush` wait for a device approval.
@@ -115,8 +132,6 @@ in {
     garretAdmin = inputs.garret.packages.${pkgs.stdenv.hostPlatform.system}.garret-admin;
 
     sopsFile = ./secrets.yaml;
-
-    pocketIdAudience = "384a5193-a040-4025-a8d3-7815d6269ca2";
 
     # garret grants no read/write tiers -- any accepted token means full
     # push; the real gate is Pocket ID's per-client group restriction,

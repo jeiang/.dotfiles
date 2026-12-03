@@ -49,6 +49,22 @@ in {
 
   # "/" is the edge's static dashboard, up even with netbird-server
   # down; this path is served by netbird-server itself.
+  # The client's ID and secret are in the management database's identity provider.
+  pocketId = {
+    groups.netbird.friendlyName = "Netbird Access";
+    clients.netbird = {
+      id = "9cedf907-7a2d-48ca-9814-e7c684772e0c";
+      name = "Netbird";
+      callbackURLs = ["https://${domain}/oauth2/callback"];
+      launchURL = "https://${domain}";
+      isPublic = false;
+      pkceEnabled = false;
+      skipConsent = false;
+      isGroupRestricted = true;
+      allowedUserGroups = ["netbird"];
+    };
+  };
+
   gatus.endpoints.NetBird = {
     group = "Services";
     url = "https://${domain}/oauth2/.well-known/openid-configuration";
