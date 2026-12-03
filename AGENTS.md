@@ -186,7 +186,7 @@ on its `legion.services.<name>.node`.
 ### artemis
 
 - qBittorrent: loopback must authenticate, no subnet is whitelisted, and
-  the WireGuard endpoint is ricklent's IP, not its name.
+  peers connect on artemis's own connection, never through a Legion node.
 - Minecraft enters only through ricklent's stream proxy, never a home
   firewall opening. Its whitelist is declared in Nix.
 - Model weights and caches never go in the Nix store.

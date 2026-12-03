@@ -1,8 +1,4 @@
-{
-  self,
-  config,
-  ...
-}: let
+{self, ...}: let
   webuiPort = 8081;
   filesPort = 8082;
   torrentingPort = 32881;
@@ -10,18 +6,6 @@
   apiKeyFile = "${stateDir}/api-key";
   apiKeyUnit = "qbittorrent-api-key";
   downloadDir = self.lib.mediaDownloadDir;
-
-  exitNode = self.lib.legionNodes.${config.legion.services.qbittorrent-exit.node};
-  exitWireguardPort = 51822;
-  exitInterface = "wg-qbt";
-  exitNamespace = "qbt";
-  exitNamespacePath = "/run/netns/${exitNamespace}";
-  exitServerIp = "10.101.0.1";
-  exitClientIp = "10.101.0.2";
-  exitResolvers = self.lib.quad9;
-
-  exitClientPublicKey = "m+sxbQiaqKHzsaroCGK8KUR1DOgo+oUwxSbKkySrbjI=";
-  exitServerPublicKey = "hIn9a8Tqq/9BMilfiiUOdP1qDFrAX3VFQslfBARfggw=";
 in {
   flake.lib = {
     qbittorrentWebuiPort = webuiPort;
@@ -29,36 +13,13 @@ in {
     qbittorrentApiKeyUnit = "${apiKeyUnit}.service";
   };
 
-  legion.services.qbittorrent-exit = {
-    node = "ricklent";
-    module = "qbittorrent-exit";
-    publicPorts = [
-      {
-        port = exitWireguardPort;
-        proto = "udp";
-      }
-      {
-        port = torrentingPort;
-        proto = "tcp";
-      }
-      {
-        port = torrentingPort;
-        proto = "udp";
-      }
-    ];
-  };
-
-  # Only the Web UI and file listing ride the NetBird interface. Peers reach
-  # qBittorrent through the exit node, never through the home network.
+  # Peers reach qBittorrent on the host's own connection.
   nixos.modules.media = {
     config,
     lib,
     pkgs,
     ...
   }: let
-    ip = lib.getExe' pkgs.iproute2 "ip";
-    resolvConf = pkgs.writeText "qbittorrent-resolv.conf" (lib.concatMapStringsSep "\n" (n: "nameserver ${n}") exitResolvers + "\n");
-    tunnelUnit = "wireguard-${exitInterface}";
     configDir = "${stateDir}/qBittorrent/config";
     # The key goes into the config the unit just reinstalled, read from its
     # file so it never reaches the Nix store or an argument list.
@@ -81,33 +42,10 @@ in {
     # Seeding would eat the uplink a remote Moonlight session needs.
     gaming.pauseUnits = ["qbittorrent.service"];
 
-    sops.secrets = {
-      "wireguard/qbittorrent-private-key" = {
-        sopsFile = ./secrets.yaml;
-        restartUnits = ["${tunnelUnit}.service"];
-      };
-      "wireguard/qbittorrent-preshared-key" = {
-        sopsFile = ./secrets.yaml;
-        restartUnits = ["${tunnelUnit}.service"];
-      };
-    };
-
-    # The tunnel interface is the namespace's only link besides loopback, so
-    # qBittorrent has no route when the tunnel is down.
-    networking.wireguard.interfaces.${exitInterface} = {
-      ips = ["${exitClientIp}/30"];
-      privateKeyFile = config.sops.secrets."wireguard/qbittorrent-private-key".path;
-      interfaceNamespace = exitNamespace;
-      peers = [
-        {
-          publicKey = exitServerPublicKey;
-          presharedKeyFile = config.sops.secrets."wireguard/qbittorrent-preshared-key".path;
-          allowedIPs = ["0.0.0.0/0"];
-          # `wg` resolves the endpoint inside the namespace, where no resolver is reachable before the tunnel is up.
-          endpoint = "${exitNode.publicIPv4}:${toString exitWireguardPort}";
-          persistentKeepalive = 25;
-        }
-      ];
+    # Inbound peers arrive through the router's forward to the peer port.
+    networking.firewall = {
+      allowedTCPPorts = [torrentingPort];
+      allowedUDPPorts = [torrentingPort];
     };
 
     services = {
@@ -129,11 +67,11 @@ in {
             GlobalMaxSeedingMinutes = 14 * 24 * 60;
             ShareLimitAction = "Stop";
           };
-          # The exit forwards the peer port with a static DNAT.
-          Network.PortForwardingEnabled = false;
-          # The socket proxy makes every Web UI client loopback, so loopback
-          # must authenticate: a client with the API key, a browser with the
-          # temporary password qBittorrent prints to its journal at each start.
+          # The home router forwards the peer port statically, so qBittorrent
+          # must not ask for one.
+          # Loopback must authenticate and no subnet is whitelisted: a client
+          # uses the API key, a browser the temporary password qBittorrent
+          # prints to its journal at each start.
           WebUI = {
             LocalHostAuth = true;
             AuthSubnetWhitelistEnabled = false;
@@ -178,123 +116,14 @@ in {
           '';
         };
 
-        qbittorrent-netns = {
-          description = "Network namespace for qBittorrent";
-          serviceConfig = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            ExecStart = [
-              "${ip} netns add ${exitNamespace}"
-              "${ip} -n ${exitNamespace} link set lo up"
-            ];
-            ExecStop = "${ip} netns delete ${exitNamespace}";
-          };
-        };
-
-        ${tunnelUnit} = {
-          bindsTo = ["qbittorrent-netns.service"];
-          after = ["qbittorrent-netns.service"];
-        };
-
         qbittorrent = {
-          bindsTo = ["${tunnelUnit}.service"];
           requires = ["${apiKeyUnit}.service"];
-          wants = ["${tunnelUnit}.target"];
-          after = ["${tunnelUnit}.service" "${tunnelUnit}.target" "${apiKeyUnit}.service"];
+          after = ["${apiKeyUnit}.service"];
           serviceConfig = {
             ExecStartPre = lib.mkAfter ["${apiKeyConfig}"];
-            NetworkNamespacePath = exitNamespacePath;
             UMask = "0002";
-            # The namespace has no resolver of its own; the host's would leak
-            # lookups to the home network, as would nscd's socket.
-            BindReadOnlyPaths = ["${resolvConf}:/etc/resolv.conf"];
-            InaccessiblePaths = ["-/run/nscd"];
           };
         };
-
-        qbittorrent-webui = {
-          description = "qBittorrent Web UI proxy";
-          bindsTo = ["qbittorrent-netns.service"];
-          after = ["qbittorrent-netns.service"];
-          serviceConfig = {
-            ExecStart = "${config.systemd.package}/lib/systemd/systemd-socket-proxyd 127.0.0.1:${toString webuiPort}";
-            NetworkNamespacePath = exitNamespacePath;
-            DynamicUser = true;
-            PrivateTmp = true;
-          };
-        };
-      };
-
-      sockets.qbittorrent-webui = {
-        description = "qBittorrent Web UI";
-        wantedBy = ["sockets.target"];
-        listenStreams = [(toString webuiPort)];
-      };
-    };
-  };
-
-  nixos.modules.qbittorrent-exit = {config, ...}: let
-    wanInterface = config.systemd.network.networks."10-wan".matchConfig.Name;
-  in {
-    sops.secrets = {
-      "wireguard/qbittorrent-private-key" = {
-        sopsFile = ./secrets.exit.yaml;
-        restartUnits = ["systemd-networkd.service"];
-      };
-      "wireguard/qbittorrent-preshared-key" = {
-        sopsFile = ./secrets.exit.yaml;
-        restartUnits = ["systemd-networkd.service"];
-      };
-    };
-
-    # networkd starts before sysinit.target and loads this key as a credential;
-    # without the key file it fails with 243/CREDENTIALS and the node boots
-    # with no network.
-    systemd.services.sops-install-secrets.before = ["systemd-networkd.service"];
-
-    networking = {
-      wireguard.interfaces.${exitInterface} = {
-        ips = ["${exitServerIp}/30"];
-        listenPort = exitWireguardPort;
-        privateKeyFile = config.sops.secrets."wireguard/qbittorrent-private-key".path;
-        peers = [
-          {
-            publicKey = exitClientPublicKey;
-            presharedKeyFile = config.sops.secrets."wireguard/qbittorrent-preshared-key".path;
-            allowedIPs = ["${exitClientIp}/32"];
-          }
-        ];
-      };
-
-      firewall.extraForwardRules = ''
-        iifname "${exitInterface}" oifname "${wanInterface}" ip saddr ${exitClientIp} accept
-      '';
-
-      # The global firewall opens ports on every untrusted interface, so the
-      # tunnel would reach sshd; only forwarded traffic may cross it.
-      nftables.tables.qbittorrent-exit-input = {
-        family = "inet";
-        content = ''
-          chain input {
-            type filter hook input priority filter - 1; policy accept;
-            iifname "${exitInterface}" drop
-          }
-        '';
-      };
-
-      nftables.tables.qbittorrent-exit = {
-        family = "ip";
-        content = ''
-          chain pre {
-            type nat hook prerouting priority dstnat;
-            iifname "${wanInterface}" ip daddr ${exitNode.publicIPv4} meta l4proto { tcp, udp } th dport ${toString torrentingPort} dnat to ${exitClientIp}
-          }
-
-          chain post {
-            type nat hook postrouting priority srcnat;
-            iifname "${exitInterface}" oifname "${wanInterface}" ip saddr ${exitClientIp} masquerade
-          }
-        '';
       };
     };
   };
