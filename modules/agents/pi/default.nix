@@ -170,7 +170,7 @@
   };
 
   # The agents in pi-extensions load their extensions by these names.
-  ownExtensions = ["advisor" "browser" "codemode" "emphasis" "footer" "github" "goal" "guards" "images" "lint" "loadout" "lsp" "nix" "papercuts" "plan" "server-compaction" "skill-mentions" "tool-docs" "turn-time" "usage" "workspace"];
+  ownExtensions = ["advisor" "browser" "codemode" "emphasis" "footer" "github" "goal" "guards" "images" "lint" "loadout" "lsp" "nix" "papercuts" "plan" "questionnaire" "server-compaction" "skill-mentions" "tool-docs" "turn-time" "usage" "workspace"];
 
   # Kept out of the model's tool list; scripts still call them.
   loadout.hidden = [
@@ -183,12 +183,10 @@ in {
   shared.modules.workstation = {pkgs, ...}: let
     inherit (pkgs.stdenv.hostPlatform) system;
     piExtensions = inputs.pi-extensions.packages.${system}.default;
-    examples = "${inputs.llm-agents.packages.${system}.pi}/libexec/pi/examples/extensions";
     extensions =
       lib.genAttrs ownExtensions (name: "${piExtensions}/extensions/${name}")
       // {
         pi-web-access = "${piExtensions}/node_modules/pi-web-access";
-        "questionnaire.ts" = "${examples}/questionnaire.ts";
       };
     # The instructions, agents, and pi's own skills live with the extensions they describe.
     own = kind:
