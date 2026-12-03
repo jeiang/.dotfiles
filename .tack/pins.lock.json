@@ -327,9 +327,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "media-organizer",
-    "rev": "a00de386e0d4b3c3343c84e37de0ca78f1ae0d73",
-    "narHash": "sha256-H05UE/9VD+nQNfeNq+HzVsyU9gl3uJDX32QeRde+SHo=",
-    "lastModified": 1795733264,
+    "rev": "3b3c3948016780e03ca1931c1ceb99b79795d462",
+    "narHash": "sha256-2fGfys/SCvRc+IueL7j3Zao1MOHLs/B/MWZifOLHg4E=",
+    "lastModified": 1796340370,
     "public": true,
     "signedBy": {
       "signer": "github",

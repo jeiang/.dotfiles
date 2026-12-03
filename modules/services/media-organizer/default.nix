@@ -25,7 +25,6 @@ in {
       importDir = self.lib.mediaImportDir;
       qbittorrent = {
         url = "http://127.0.0.1:${toString self.lib.qbittorrentWebuiPort}";
-        apiKeyFile = self.lib.qbittorrentApiKeyFile;
       };
       tmdbTokenFile = config.sops.secrets."media-organizer/tmdb-token".path;
     };
@@ -35,11 +34,6 @@ in {
       sopsFile = ./secrets.yaml;
       mode = "0400";
       restartUnits = ["media-organizer.service"];
-    };
-
-    systemd.services.media-organizer = {
-      wants = [self.lib.qbittorrentApiKeyUnit];
-      after = [self.lib.qbittorrentApiKeyUnit];
     };
 
     monitoredUnits = ["media-organizer.service"];
