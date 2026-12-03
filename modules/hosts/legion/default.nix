@@ -77,6 +77,37 @@ in {
     lib = {
       inherit legionNodes legionAddress serviceAddress serviceMeshAddress nodeHostname;
 
+      # The public ingress the provider firewall must allow. Reads each node's
+      # merged NixOS firewall, not legion.services: a node can open a public
+      # port through another module (openssh's default openFirewall, say)
+      # without a legion.services entry, and the live firewall must still
+      # match it.
+      publicRulesFor = node: let
+        fw = self.nixosConfigurations.${node}.config.networking.firewall;
+        # Every expected rule allows both address families.
+        sourceIps = ["0.0.0.0/0" "::/0"];
+        single = proto: ports:
+          map (port: {
+            direction = "in";
+            protocol = proto;
+            port = toString port;
+            inherit sourceIps;
+          })
+          ports;
+        ranged = proto: ranges:
+          map (r: {
+            direction = "in";
+            protocol = proto;
+            port = "${toString r.from}-${toString r.to}";
+            inherit sourceIps;
+          })
+          ranges;
+      in
+        single "tcp" fw.allowedTCPPorts
+        ++ single "udp" fw.allowedUDPPorts
+        ++ ranged "tcp" fw.allowedTCPPortRanges
+        ++ ranged "udp" fw.allowedUDPPortRanges;
+
       # dns/dnsconfig.js reads this through require(); `just dns-nodes` rewrites the committed dns/nodes.json.
       legionNodesJson =
         builtins.toJSON {

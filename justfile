@@ -86,6 +86,10 @@ dns-preview *args:
 hcloud-drift:
   ./modules/hosts/legion/hcloud-drift/check.sh
 
+# Compare ricklent's Linode firewall to the flake; read-only. Needs LINODE_TOKEN, a Linode personal access token with linodes and firewalls read
+linode-drift:
+  ./modules/hosts/ricklent/linode-firewall/check.sh
+
 # Run from the installer: wipe, partition, format and mount the host's disks per its disko config
 disko-format system sudo="sudo":
   {{sudo}} disko -f .#{{system}} --mode destroy,format,mount
