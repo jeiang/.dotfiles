@@ -1,4 +1,16 @@
-{self, ...}: {
+{
+  self,
+  lib,
+  ...
+}: let
+  # Post-quantum hybrid key exchange only, and AEAD ciphers with 256-bit keys; host and user keys stay ed25519.
+  kexAlgorithms = ["mlkem768x25519-sha256" "sntrup761x25519-sha512" "sntrup761x25519-sha512@openssh.com"];
+  ciphers = ["chacha20-poly1305@openssh.com" "aes256-gcm@openssh.com"];
+  cryptoConfig = ''
+    KexAlgorithms ${lib.concatStringsSep "," kexAlgorithms}
+    Ciphers ${lib.concatStringsSep "," ciphers}
+  '';
+in {
   flake.lib.hostKeyPath = "/etc/ssh/ssh_host_ed25519_key";
 
   nixos.modules.base = {
@@ -30,8 +42,12 @@
         KbdInteractiveAuthentication = false;
         PermitRootLogin = "no";
         AllowUsers = [self.lib.facts.userName self.lib.deployUser];
+        KexAlgorithms = kexAlgorithms;
+        Ciphers = ciphers;
       };
     };
+
+    programs.ssh = {inherit kexAlgorithms ciphers;};
 
     security = {
       pam.services.sudo.rules.auth.ssh-session = {
@@ -52,6 +68,12 @@
   };
 
   darwin.modules.base = {
+    # sshd and ssh keep the first value they read, so this sorts before 100-macos.conf, which includes Apple's crypto.conf.
+    environment.etc = {
+      "ssh/sshd_config.d/050-crypto.conf".text = cryptoConfig;
+      "ssh/ssh_config.d/050-crypto.conf".text = cryptoConfig;
+    };
+
     # Turns on Remote Login, for Rex and ssh from the iPhone over the mesh.
     services.openssh = {
       enable = true;
