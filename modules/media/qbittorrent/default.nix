@@ -81,9 +81,15 @@ in {
     # Seeding would eat the uplink a remote Moonlight session needs.
     gaming.pauseUnits = ["qbittorrent.service"];
 
-    sops.secrets."wireguard/qbittorrent-private-key" = {
-      sopsFile = ./secrets.yaml;
-      restartUnits = ["${tunnelUnit}.service"];
+    sops.secrets = {
+      "wireguard/qbittorrent-private-key" = {
+        sopsFile = ./secrets.yaml;
+        restartUnits = ["${tunnelUnit}.service"];
+      };
+      "wireguard/qbittorrent-preshared-key" = {
+        sopsFile = ./secrets.yaml;
+        restartUnits = ["${tunnelUnit}.service"];
+      };
     };
 
     # The tunnel interface is the namespace's only link besides loopback, so
@@ -95,6 +101,7 @@ in {
       peers = [
         {
           publicKey = exitServerPublicKey;
+          presharedKeyFile = config.sops.secrets."wireguard/qbittorrent-preshared-key".path;
           allowedIPs = ["0.0.0.0/0"];
           # `wg` resolves the endpoint inside the namespace, where no resolver is reachable before the tunnel is up.
           endpoint = "${exitNode.publicIPv4}:${toString exitWireguardPort}";
@@ -229,9 +236,15 @@ in {
   nixos.modules.qbittorrent-exit = {config, ...}: let
     wanInterface = config.systemd.network.networks."10-wan".matchConfig.Name;
   in {
-    sops.secrets."wireguard/qbittorrent-private-key" = {
-      sopsFile = ./secrets.exit.yaml;
-      restartUnits = ["systemd-networkd.service"];
+    sops.secrets = {
+      "wireguard/qbittorrent-private-key" = {
+        sopsFile = ./secrets.exit.yaml;
+        restartUnits = ["systemd-networkd.service"];
+      };
+      "wireguard/qbittorrent-preshared-key" = {
+        sopsFile = ./secrets.exit.yaml;
+        restartUnits = ["systemd-networkd.service"];
+      };
     };
 
     # networkd starts before sysinit.target and loads this key as a credential;
@@ -247,6 +260,7 @@ in {
         peers = [
           {
             publicKey = exitClientPublicKey;
+            presharedKeyFile = config.sops.secrets."wireguard/qbittorrent-preshared-key".path;
             allowedIPs = ["${exitClientIp}/32"];
           }
         ];

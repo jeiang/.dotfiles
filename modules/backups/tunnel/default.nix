@@ -26,9 +26,15 @@ in {
   nixos.modules.artemis = {config, ...}: {
     monitoredUnits = ["wireguard-wg-backup.service"];
 
-    sops.secrets."wireguard/artemis-private-key" = {
-      sopsFile = ./secrets.yaml;
-      restartUnits = ["wireguard-wg-backup.service"];
+    sops.secrets = {
+      "wireguard/artemis-private-key" = {
+        sopsFile = ./secrets.yaml;
+        restartUnits = ["wireguard-wg-backup.service"];
+      };
+      "wireguard/backup-preshared-key" = {
+        sopsFile = ./secrets.yaml;
+        restartUnits = ["wireguard-wg-backup.service"];
+      };
     };
 
     networking = {
@@ -38,6 +44,7 @@ in {
         peers = [
           {
             publicKey = responderPublicKey;
+            presharedKeyFile = config.sops.secrets."wireguard/backup-preshared-key".path;
             allowedIPs = ["${responderAddress}/32"];
             endpoint = "${self.lib.nodeHostname responderNode}:${toString wireguardPort}";
             persistentKeepalive = 25;
@@ -52,9 +59,15 @@ in {
   };
 
   nixos.modules.backup-tunnel-responder = {config, ...}: {
-    sops.secrets."wireguard/node1-private-key" = {
-      sopsFile = ./secrets.yaml;
-      restartUnits = ["systemd-networkd.service"];
+    sops.secrets = {
+      "wireguard/node1-private-key" = {
+        sopsFile = ./secrets.yaml;
+        restartUnits = ["systemd-networkd.service"];
+      };
+      "wireguard/backup-preshared-key" = {
+        sopsFile = ./secrets.yaml;
+        restartUnits = ["systemd-networkd.service"];
+      };
     };
 
     # networkd starts before sysinit.target and loads this key as a credential;
@@ -69,6 +82,7 @@ in {
       peers = [
         {
           publicKey = artemisPublicKey;
+          presharedKeyFile = config.sops.secrets."wireguard/backup-preshared-key".path;
           allowedIPs = ["${artemisAddress}/32"];
         }
       ];
