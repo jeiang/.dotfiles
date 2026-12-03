@@ -4,8 +4,9 @@
 # difference.
 set -euo pipefail
 
-# A Linode personal access token with linodes and firewalls read; there is no
-# token in the flake yet, so this needs it from the environment.
+# LINODE_TOKEN: a Linode personal access token with linodes and firewalls read.
+# `just linode-drift` exports the one in the admin stash, or the one in the
+# environment when set.
 if [ -z "${LINODE_TOKEN:-}" ]; then
   echo "error: LINODE_TOKEN must hold a Linode personal access token with linodes and firewalls read" >&2
   exit 1

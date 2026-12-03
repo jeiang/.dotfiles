@@ -90,8 +90,12 @@ hcloud-drift:
 hcloud-apply:
   ./modules/hosts/legion/hcloud/apply.sh
 
-# Compare ricklent's Linode firewall to the flake; read-only. Needs LINODE_TOKEN, a Linode personal access token with linodes and firewalls read
+# Compare ricklent's Linode firewall to the flake; read-only. Token: $LINODE_TOKEN, else the read token in the admin stash
 linode-drift:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  LINODE_TOKEN=${LINODE_TOKEN:-$(sops -d --extract '["linode"]["read-token"]' modules/base/sops/secrets.admin.yaml)}
+  export LINODE_TOKEN
   ./modules/hosts/ricklent/linode-firewall/check.sh
 
 # Run from the installer: wipe, partition, format and mount the host's disks per its disko config
