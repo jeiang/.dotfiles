@@ -1,5 +1,5 @@
 # Refreshes .tack/pins.lock.json nightly. It skips the heavy group
-# (nixpkgs, nix-cachyos-kernel), which moves only through `just pins-heavy`.
+# (nixpkgs, nix-darwin, nix-cachyos-kernel), which moves only through `just pins-heavy`.
 name: Pins
 
 on:
