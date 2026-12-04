@@ -1,6 +1,7 @@
 {
   "$declared": {
     "agent-skills": "github:jeiang/agent-skills",
+    "bbbr": "github:jeiang/bb-bus-routes",
     "bill-splitter": "github:jeiang/bill-splitter",
     "character-randomizer": "github:jeiang/character-randomizer",
     "deploy-rs": "github:serokell/deploy-rs",
@@ -58,6 +59,20 @@
       "signer": "github",
       "keys": "sha256-07ad7dc8dda57f83100e20f7c27d27aca3fd5289fbba46bca82b96b7f039f3b1",
       "since": "a75f702f1e83a2ba0328b534c282e65ba683a420"
+    }
+  },
+  "bbbr": {
+    "type": "github",
+    "owner": "jeiang",
+    "repo": "bb-bus-routes",
+    "rev": "426debf697231086a13621ea6b1d485cc9047ed0",
+    "narHash": "sha256-H/Sz1fun7NxCZ56+PrMj2Yr9VoWh6tWA41NXUKNsIWo=",
+    "lastModified": 1796340489,
+    "public": true,
+    "signedBy": {
+      "signer": "aidan",
+      "keys": "sha256-a309787aabbf375af366919026efa34968a234c0c926e24cc22ec17088163c3f",
+      "since": "426debf697231086a13621ea6b1d485cc9047ed0"
     }
   },
   "bill-splitter": {
