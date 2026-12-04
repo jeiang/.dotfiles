@@ -28,6 +28,10 @@ zig-overlay = "zig-overlay"
 url = "github:nixos/nixpkgs/nixos-unstable"
 group = "heavy"
 
+[inputs.bbbr]
+url = "jeiang:bb-bus-routes"
+group = "jeiang"
+
 [inputs.flake-parts]
 url = "github:hercules-ci/flake-parts"
 

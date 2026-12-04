@@ -252,6 +252,12 @@ in {
             config = serveRoot inputs.markdown-table-live-editor.packages.${system}.default;
           };
 
+          bbbr = {
+            hosts = ["bbbr.${apex}"];
+            content = true;
+            config = "reverse_proxy ${upstream "bbbr" "app"}";
+          };
+
           "github.jeiang.dev".config = "redir https://github.com/jeiang{uri} 301";
         };
 
