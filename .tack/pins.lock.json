@@ -146,13 +146,14 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "erdtree",
-    "rev": "8918626743d327e557f2c43323fa568c980946bb",
-    "narHash": "sha256-C9XCMGYTceT7dipFdwPuliz92vkWnESK5dz9VZsl5LA=",
-    "lastModified": 1794526190,
+    "rev": "9c67383b1b00e961bb08c563a42b6f44e803f519",
+    "narHash": "sha256-KXAT/SvHu8ToumoaF9RIGVsI5QT6NW0uX8X15IH2HtQ=",
+    "lastModified": 1796423926,
+    "public": true,
     "signedBy": {
       "signer": "github",
       "keys": "sha256-07ad7dc8dda57f83100e20f7c27d27aca3fd5289fbba46bca82b96b7f039f3b1",
-      "since": "8918626743d327e557f2c43323fa568c980946bb"
+      "since": "9c67383b1b00e961bb08c563a42b6f44e803f519"
     }
   },
   "flake-compat": {
