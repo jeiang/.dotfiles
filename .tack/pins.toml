@@ -4,7 +4,8 @@ recomposable = true
 [shorturls]
 jeiang = "github:jeiang/{path}"
 
-# heavy: rebuilds every host or the artemis kernel; the nightly run skips it.
+# heavy: nix-darwin must match nixpkgs's release branch, and these rebuild every
+# host or the artemis kernel; the nightly run skips them.
 [groups.heavy]
 
 [groups.jeiang]
@@ -84,6 +85,7 @@ group = "jeiang"
 
 [inputs.nix-darwin]
 url = "github:nix-darwin/nix-darwin"
+group = "heavy"
 
 [inputs.determinate]
 url = "github:DeterminateSystems/determinate"

@@ -23,7 +23,7 @@ pins-look:
 pins:
   tack update --exclude heavy
 
-# Move the heavy group (nixpkgs, nix-cachyos-kernel); run `just prepush` after
+# Move the heavy group (nixpkgs, nix-darwin, nix-cachyos-kernel); run `just prepush` after
 pins-heavy:
   tack update heavy
 
