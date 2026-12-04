@@ -35,7 +35,11 @@ jobs:
           umask 077
           printf '%s\n' "$KEY" >"$RUNNER_TEMP/pins-signing-key"
 
+      # A pin that cannot move must not block the rest: the lock still carries
+      # every pin that did, and the run reports the failure at the end.
       - name: Update the pins
+        id: update
+        continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.PINS_TOKEN }}
         run: nix run .#tack -- update --exclude heavy
@@ -71,3 +75,10 @@ jobs:
               --body "tack update, from .github/workflows/pins.yml."
           fi
           gh pr merge --auto --merge tack/update-inputs
+
+      # The pins that moved land anyway; a pin left behind must not pass quietly.
+      - name: Report pins that could not move
+        if: steps.update.outcome == 'failure'
+        run: |
+          echo "::error::One or more pins could not move; see the update step. Every other pin still landed."
+          exit 1
