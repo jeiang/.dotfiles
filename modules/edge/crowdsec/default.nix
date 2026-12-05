@@ -184,6 +184,8 @@ in {
               {
                 source = "file";
                 filenames = ["${config.services.caddy.logDir}/access.log"];
+                # CrowdSec starts before Caddy and opens the file once; the poll retries it after Caddy has created it or set its mode.
+                discovery_poll_enable = true;
                 labels.type = "caddy";
               }
               {
@@ -258,7 +260,11 @@ in {
               + lib.concatMapStrings registerMachine agentNodes;
           };
 
-          crowdsec.serviceConfig.MemoryMax = "512M";
+          crowdsec.serviceConfig = {
+            MemoryMax = "512M";
+            # Caddy's access log is readable by its group only.
+            SupplementaryGroups = [config.services.caddy.group];
+          };
 
           # wants+after, not requires: Caddy must still serve traffic with
           # crowdsec.service stopped or missing (fail-open).
@@ -280,6 +286,7 @@ in {
             # Short retention: VictoriaLogs is the searchable archive.
             logFormat = ''
               output file ${config.services.caddy.logDir}/access.log {
+                mode 0640
                 roll_size 100mb
                 roll_keep 2
                 roll_keep_for 48h
