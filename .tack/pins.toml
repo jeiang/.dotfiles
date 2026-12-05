@@ -119,7 +119,7 @@ exclude_follow = ["nixpkgs"]
 [inputs.pi-extensions]
 url = "jeiang:pi-extensions"
 group = "jeiang"
-frozen = "e811f0feb57378824b6e52c72f9e42237148fbd5"
+frozen = "8835fe7050e33e3897e81e49299b8de27bd2d6b6"
 
 [inputs.mcp-servers-nix]
 url = "github:natsukium/mcp-servers-nix"
