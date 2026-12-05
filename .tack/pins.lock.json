@@ -65,9 +65,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "bb-bus-routes",
-    "rev": "73e0da7785e2a11c2c2580f32be2782695cdc44e",
-    "narHash": "sha256-dM1/N6QfZagxQaigXAo1NfresQ199rXaJA97cwDVnd0=",
-    "lastModified": 1796411828,
+    "rev": "bc33e3acf6aa4eddf1b6b9434641deb014d1260f",
+    "narHash": "sha256-I8Qr5TE8SQaOTKK+k8DIXDdvVWAumIJSB7qnf3W2/Yw=",
+    "lastModified": 1796433692,
     "public": true,
     "signedBy": {
       "signer": "github",

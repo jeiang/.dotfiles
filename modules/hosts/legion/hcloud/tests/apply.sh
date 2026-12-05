@@ -12,8 +12,10 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 export HCLOUD_TOKEN=test
-export HCLOUD_APPLY_EXPECTED="$(cat "$flake_expected")"
+HCLOUD_APPLY_EXPECTED=$(cat "$flake_expected")
+export HCLOUD_APPLY_EXPECTED
 
+# shellcheck disable=SC2329 # the script under test calls it through export -f
 hcloud() {
   case "$1 $2" in
   "firewall describe") cat "$HCLOUD_TEST_DIR/firewall.json" ;;
