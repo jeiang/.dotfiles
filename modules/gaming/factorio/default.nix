@@ -41,7 +41,7 @@ in {
     sops.secrets."factorio/settings" = {
       sopsFile = ./secrets.yaml;
       owner = user;
-      restartUnits = [unit];
+      restartUnits = lib.mkIf enable [unit];
     };
 
     users = {
