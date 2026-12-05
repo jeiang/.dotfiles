@@ -60,7 +60,8 @@ shards hold what a restore needs: the restic passwords and storage keys.
     ```
 
 3. Add the public key to `adminKeys` in `modules/base/sops/default.nix` as
-    `aidanp_paper`, then regenerate `.sops.yaml` and re-key every shard:
+    `aidanp_paper_recovery`, then regenerate `.sops.yaml` and re-key every
+    shard:
 
     ```sh
     just sops-config

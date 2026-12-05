@@ -4,6 +4,7 @@ keys:
   - &user_aidanp_yubikey_a age1yubikey1q2kwazjvk2nahlsjmkqya7mng9x3lj7qjl3pzrdwyh76nfjy5tx9yh28r5k
   - &user_aidanp_yubikey_b age1yubikey1q2v5mhxavvtd9wr2rcdn38y3j0wsh5875naf37rexffmtvu448q9ymuuxe7
   - &user_aidanp_se age1se1qtaeyd7cgq6czap5vgy6uj7nqjaefvvjsl73e9cej2865q6ddq56k83mkz3
+  - &user_aidanp_paper_recovery age1x029xdd8pu9c438333pwlglfux4cmrxcp2n5exn7qa9gt6dhnudq5kpzuj
   - &server_alda age1fexn9r8huh294w3hmyst605fndjagyg7e3s23aqfedlqrqnn24rq5lvgr7
   - &server_artemis age1fm8meecmpus97y9ra9gjdk08g8njran6fv4jxnr0zegpfd89a9esayj39c
   - &server_peria age1a80m5fpv387njdmg63q6vvkavahepdkx7zq4gjjkg62x3lme4f7q9s5c66
@@ -20,6 +21,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_artemis
 
   - path_regex: modules/backups/secrets\.yaml$
@@ -29,6 +31,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_peria
       - *server_vida
       - *server_zantark
@@ -40,6 +43,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_alda
       - *server_artemis
 
@@ -50,6 +54,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
 
   - path_regex: modules/base/user/secrets\.yaml$
     key_groups:
@@ -58,6 +63,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_alda
       - *server_artemis
       - *server_peria
@@ -72,6 +78,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
 
   - path_regex: modules/edge/bbbr/secrets\.yaml$
     key_groups:
@@ -80,6 +87,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_alda
 
   - path_regex: modules/edge/cloudflare/secrets\.yaml$
@@ -89,6 +97,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_alda
       - *server_ricklent
       - *server_vida
@@ -100,6 +109,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_alda
 
   - path_regex: modules/edge/crowdsec/secrets\.peria\.yaml$
@@ -109,6 +119,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_alda
       - *server_peria
 
@@ -119,6 +130,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_alda
       - *server_ricklent
 
@@ -129,6 +141,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_alda
       - *server_vida
 
@@ -139,6 +152,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_alda
       - *server_zantark
 
@@ -149,6 +163,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_vida
 
   - path_regex: modules/gaming/factorio/secrets\.yaml$
@@ -158,6 +173,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_artemis
 
   - path_regex: modules/hosts/artemis/secrets\.yaml$
@@ -167,6 +183,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_artemis
 
   - path_regex: modules/hosts/legion/secrets\.yaml$
@@ -176,6 +193,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_alda
       - *server_peria
       - *server_ricklent
@@ -189,6 +207,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_ricklent
 
   - path_regex: modules/netbird/server/secrets\.proxy\.yaml$
@@ -198,6 +217,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_vida
 
   - path_regex: modules/netbird/server/secrets\.yaml$
@@ -207,6 +227,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_vida
 
   - path_regex: modules/observability/gatus/secrets\.yaml$
@@ -216,6 +237,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_ricklent
 
   - path_regex: modules/observability/monitoring/secrets\.yaml$
@@ -225,6 +247,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_zantark
 
   - path_regex: modules/services/garret/secrets\.yaml$
@@ -234,6 +257,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_peria
 
   - path_regex: modules/services/mail-organizer/secrets\.yaml$
@@ -243,6 +267,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_artemis
 
   - path_regex: modules/services/media-organizer/secrets\.yaml$
@@ -252,6 +277,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_artemis
 
   - path_regex: modules/services/nanolight/secrets\.yaml$
@@ -261,6 +287,7 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_zakkart
       - *server_zantark
 
@@ -271,4 +298,5 @@ creation_rules:
       - *user_aidanp_yubikey_a
       - *user_aidanp_yubikey_b
       - *user_aidanp_se
+      - *user_aidanp_paper_recovery
       - *server_vida
