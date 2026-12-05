@@ -30,3 +30,59 @@ approval.
   `neededForUsers` still install from an activation script.
 - `modules/base/sops/secrets.admin.yaml` is the admin's own stash. No module
   consumes it.
+
+## Paper recovery key
+
+An admin key that exists only on a printed page kept away from home, for the
+day every other admin key is lost together. It decrypts every shard, and the
+shards hold what a restore needs: the restic passwords and storage keys.
+
+1. Generate the key straight onto the page. paper-age asks for a passphrase
+    once, without confirmation, and encrypts the key with it, so the key
+    itself never reaches the disk. Choose a passphrase you can produce with
+    every other admin key gone, and note the `Public key:` line.
+
+    ```sh
+    nix shell nixpkgs#age nixpkgs#paper-age nixpkgs#zbar
+    ```
+
+    ```sh
+    age-keygen | paper-age --title "cornn-flaek recovery key" --output recovery.pdf
+    ```
+
+2. Print `recovery.pdf`, photograph or scan the printed page as a JPEG, and
+    read the key back from it. This must print the public key from step 1; a
+    mistyped passphrase or an unreadable print shows here instead of on the
+    day the page is needed.
+
+    ```sh
+    zbarimg --raw --quiet photo.jpg | age --decrypt | age-keygen -y
+    ```
+
+3. Add the public key to `adminKeys` in `modules/base/sops/default.nix` as
+    `aidanp_paper`, then regenerate `.sops.yaml` and re-key every shard:
+
+    ```sh
+    just sops-config
+    ```
+
+    ```sh
+    just sops-updatekeys
+    ```
+
+4. Delete `recovery.pdf` and the photo, and store the page.
+
+To recover with the page, read the key into a file and hand it to sops. The
+page also prints the encrypted key as text, for a code that no longer scans.
+
+```sh
+zbarimg --raw --quiet photo.jpg | age --decrypt --output recovery.key
+```
+
+```sh
+SOPS_AGE_KEY_FILE=recovery.key sops --decrypt modules/backups/secrets.yaml
+```
+
+Anyone holding the page and its passphrase reads every secret in this
+repository's history. If the page is lost, remove the key from `adminKeys`,
+re-key, and rotate the secrets.
