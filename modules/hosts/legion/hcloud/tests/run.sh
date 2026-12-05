@@ -13,6 +13,7 @@ trap 'rm -rf "$work"' EXIT
 
 export HCLOUD_TOKEN=test
 
+# shellcheck disable=SC2329 # the script under test calls it through export -f
 hcloud() {
   if [ -e "$HCLOUD_TEST_DIR/fail" ]; then
     echo "fake hcloud: simulated failure" >&2
