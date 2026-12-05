@@ -184,6 +184,8 @@ in {
               {
                 source = "file";
                 filenames = ["${config.services.caddy.logDir}/access.log"];
+                # CrowdSec starts before Caddy and opens the file once; the poll retries it after Caddy has created it or set its mode.
+                discovery_poll_enable = true;
                 labels.type = "caddy";
               }
               {
