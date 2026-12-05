@@ -30,6 +30,8 @@ on its `legion.services.<name>.node`.
   `just pins` writes `.tack/pins.lock.json`, and `just pins-verify` checks that
   each `jeiang:` pin's commit is signed by you or by GitHub. The nightly
   `.github/workflows/pins.yml` runs all three and auto-merges its pull request.
+  It also moves the action pins with pinact, skipping a release younger than a
+  week.
   Groups: `heavy` (`nixpkgs`, `nix-cachyos-kernel`, `nix-darwin`) is skipped by
   `just pins` and the nightly run; move it with `just pins-heavy`, then
   `just prepush`. `nix-darwin` moves with `nixpkgs` because its release branch
@@ -39,6 +41,8 @@ on its `legion.services.<name>.node`.
   pin. A pin that cannot move yet is frozen at its revision:
   `tack freeze <pin>` and `tack unfreeze <pin>`.
   `tack` comes from the devshell.
+- netbird is pinned ahead of nixpkgs in `modules/netbird/package.nix`: move it
+  with `just bump-netbird <version>` on zakkart.
 - Long builds run on artemis:
   `nix build --eval-store auto --store ssh-ng://artemis.jeiang.vpn <installable>`,
   then `garret push` on artemis.
