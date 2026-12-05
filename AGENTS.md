@@ -93,6 +93,8 @@ on its `legion.services.<name>.node`.
 
 - Legion: `<name>.svr.jeiang.dev`. artemis: `artemis.jeiang.vpn`.
 - `sudo` needs no password inside an SSH session.
+- Metrics and logs: `just metrics '<MetricsQL>'` and `just logs '<LogsQL>'`,
+  from zakkart.
 
 ## Rules
 
