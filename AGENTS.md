@@ -41,6 +41,8 @@ on its `legion.services.<name>.node`.
   pin. A pin that cannot move yet is frozen at its revision:
   `tack freeze <pin>` and `tack unfreeze <pin>`.
   `tack` comes from the devshell.
+- netbird is pinned ahead of nixpkgs in `modules/netbird/package.nix`: move it
+  with `just bump-netbird <version>` on zakkart.
 - Long builds run on artemis:
   `nix build --eval-store auto --store ssh-ng://artemis.jeiang.vpn <installable>`,
   then `garret push` on artemis.

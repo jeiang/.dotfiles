@@ -31,6 +31,11 @@ pins-heavy:
 pins-verify:
   tack verify
 
+# Move the netbird pin to a release and rewrite its hashes; run on zakkart, which builds the UI whose pnpm hash is one of them
+bump-netbird version:
+  nix-update --flake netbird --version {{version}} --override-filename modules/netbird/package.nix
+  nix-update --flake netbird-ui --version skip --override-filename modules/netbird/package.nix
+
 # Re-render docs/topology/ from the host configurations; commit the result
 topology:
   #!/usr/bin/env bash

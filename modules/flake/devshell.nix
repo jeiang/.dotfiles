@@ -94,6 +94,7 @@
           nh
           nixd
           nix-fast-build
+          nix-update
           sops
           ssh-to-age
           statix
