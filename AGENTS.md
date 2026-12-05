@@ -30,6 +30,8 @@ on its `legion.services.<name>.node`.
   `just pins` writes `.tack/pins.lock.json`, and `just pins-verify` checks that
   each `jeiang:` pin's commit is signed by you or by GitHub. The nightly
   `.github/workflows/pins.yml` runs all three and auto-merges its pull request.
+  It also moves the action pins with pinact, skipping a release younger than a
+  week.
   Groups: `heavy` (`nixpkgs`, `nix-cachyos-kernel`, `nix-darwin`) is skipped by
   `just pins` and the nightly run; move it with `just pins-heavy`, then
   `just prepush`. `nix-darwin` moves with `nixpkgs` because its release branch
