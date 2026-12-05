@@ -24,6 +24,10 @@
       name = "aidanp_se";
       key = "age1se1qtaeyd7cgq6czap5vgy6uj7nqjaefvvjsl73e9cej2865q6ddq56k83mkz3";
     }
+    {
+      name = "aidanp_paper_recovery";
+      key = "age1x029xdd8pu9c438333pwlglfux4cmrxcp2n5exn7qa9gt6dhnudq5kpzuj";
+    }
   ];
 
   # ssh-to-age of each host's ed25519 host key.
