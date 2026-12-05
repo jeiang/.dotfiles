@@ -15,4 +15,38 @@
       };
     };
   };
+
+  # Caddy parses every request from the internet: it keeps the right to bind 80 and 443 and may write only its state and logs.
+  nixos.modules.base = {
+    config,
+    lib,
+    ...
+  }: {
+    systemd.services = lib.mkIf config.services.caddy.enable {
+      caddy.serviceConfig = {
+        # The packaged unit also grants CAP_NET_ADMIN, which only HTTP/3 uses; the empty entry clears its list.
+        AmbientCapabilities = ["" "CAP_NET_BIND_SERVICE"];
+        CapabilityBoundingSet = ["CAP_NET_BIND_SERVICE"];
+        LockPersonality = true;
+        MemoryDenyWriteExecute = true;
+        PrivateMounts = true;
+        ProtectClock = true;
+        ProtectControlGroups = true;
+        ProtectHostname = true;
+        ProtectKernelLogs = true;
+        ProtectKernelModules = true;
+        ProtectKernelTunables = true;
+        ProtectProc = "invisible";
+        ProtectSystem = "strict";
+        RemoveIPC = true;
+        # Go reads the interface list over netlink.
+        RestrictAddressFamilies = ["AF_INET" "AF_INET6" "AF_UNIX" "AF_NETLINK"];
+        RestrictNamespaces = true;
+        RestrictRealtime = true;
+        RestrictSUIDSGID = true;
+        SystemCallArchitectures = "native";
+        SystemCallFilter = ["@system-service" "~@privileged"];
+      };
+    };
+  };
 }
