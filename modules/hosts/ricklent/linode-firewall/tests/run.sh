@@ -15,6 +15,7 @@ export LINODE_API_URL=http://linode.test/v4
 instance_ip=$(jq -r '.instanceIPv4' "$flake_expected")
 
 # The fake API: three endpoints, and a case directory that can make it fail.
+# shellcheck disable=SC2329 # the script under test calls it through export -f
 curl() {
   local url="" arg
   for arg in "$@"; do
@@ -114,7 +115,7 @@ jq '
   | ([$in[] | select(.protocol == "TCP") | .ports] | join(", ")) as $ports
   | .inbound =
       ([$in[] | select(.protocol != "TCP")]
-       + [{action: "ACCEPT", addresses: {ipv4: ["0.0.0.0/0"], ipv6: ["::/0"]}, description: null, label: "", ports: $ports, protocol: "TCP"}])
+        + [{action: "ACCEPT", addresses: {ipv4: ["0.0.0.0/0"], ipv6: ["::/0"]}, description: null, label: "", ports: $ports, protocol: "TCP"}])
 ' "$dir/rules.json" >"$dir/rules.json.tmp"
 mv "$dir/rules.json.tmp" "$dir/rules.json"
 run_case combined_ports

@@ -16,11 +16,23 @@
   }: {
     treefmt.config = {
       programs = {
+        actionlint.enable = true;
         alejandra.enable = true;
         deadnix.enable = true;
+        shellcheck = {
+          enable = true;
+          # writeShellApplication adds this script's shebang and runs shellcheck on it at build time.
+          excludes = ["modules/agents/pi/devshell-exec.sh"];
+        };
+        shfmt.enable = true;
         stylua.enable = true;
+        zizmor.enable = true;
       };
-      settings.excludes = [".tack/default.nix"];
+      settings = {
+        excludes = [".tack/default.nix"];
+        # The treefmt check builds without network, and a local run must find what it finds.
+        formatter.zizmor.options = ["--offline"];
+      };
     };
 
     # `--inputs-from .` cannot see tack pins, so these are flake outputs.
@@ -42,6 +54,7 @@
             # sops owns the shards' bytes.
             excludes = [self.lib.sopsShardRegex];
           };
+          gitleaks.enable = true;
           statix = {
             enable = true;
             # Explicit file names skip statix.toml's ignore, and .tack is generated.

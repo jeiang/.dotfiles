@@ -123,8 +123,8 @@ on its `legion.services.<name>.node`.
 - Prefer the nixpkgs module for a service.
 - A wrapped program keeps its configuration beside the package, and
   consumers use the flake's package, not `pkgs.<name>`.
-- Formatting is treefmt (alejandra, deadnix, stylua) plus statix. Lua uses
-  tabs.
+- Formatting and linting is treefmt (alejandra, deadnix, stylua, shfmt,
+  shellcheck, actionlint, zizmor) plus statix. Lua uses tabs.
 - A module adds the units it owns to `monitoredUnits`.
 - Re-run `just topology` when hosts, networks, or services change.
 
