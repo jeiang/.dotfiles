@@ -81,7 +81,15 @@ in {
           "[CERTIFICATE_EXPIRATION] > 240h"
         ];
       };
-    };
+    }
+    # pinard.co.tt is absent: its registry publishes no expiry date, and Gatus reads that as expired.
+    // lib.listToAttrs (map (domain:
+      lib.nameValuePair "${domain} registration" {
+        group = "Edge";
+        url = "https://${domain}";
+        interval = "1h";
+        conditions = ["[DOMAIN_EXPIRATION] > 720h"];
+      }) [apex "aidanpinard.co"]);
 
   nixos.modules.edge = {
     config,
