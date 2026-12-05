@@ -54,6 +54,7 @@
             # sops owns the shards' bytes.
             excludes = [self.lib.sopsShardRegex];
           };
+          gitleaks.enable = true;
           statix = {
             enable = true;
             # Explicit file names skip statix.toml's ignore, and .tack is generated.
