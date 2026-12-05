@@ -9,8 +9,8 @@
     environment.systemPackages = with pkgs; [
       discord
       iina
-      # Prism defaults to Java 8, 17 and 21 as well, for instances that need them; this host keeps only the current one.
-      (prismlauncher.override {jdks = [jdk25];})
+      # bash 5.3's read -n crashes on Mach-O bytes in a UTF-8 locale, and the Qt wrapper reads every executable in the bundle.
+      ((prismlauncher.override {jdks = [jdk25];}).overrideAttrs (_: {LC_ALL = "C";}))
       wrapped.ghostty
 
       bat
