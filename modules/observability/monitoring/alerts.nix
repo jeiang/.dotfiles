@@ -75,6 +75,17 @@
               };
             }
             {
+              # One restart is routine: the journal uploader exits whenever VictoriaLogs restarts. Three in an hour is a loop.
+              alert = "SystemdUnitRestartLoop";
+              expr = "increase(node_systemd_service_restart_total[1h]) > 2";
+              for = "0m";
+              labels.severity = "warning";
+              annotations = {
+                summary = "systemd keeps restarting {{ $labels.name }} on {{ $labels.instance }}";
+                description = "{{ $labels.name }} on {{ $labels.instance }} was restarted {{ $value }} times in the last hour by its Restart= policy.";
+              };
+            }
+            {
               # TargetDown would NOT catch a down backend: the blackbox
               # exporter's own scrape stays up while probe_success is 0.
               alert = "BlackboxProbeDown";

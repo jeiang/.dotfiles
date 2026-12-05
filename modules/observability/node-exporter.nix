@@ -44,7 +44,10 @@ in {
       enable = true;
       enabledCollectors = ["systemd"];
       # An explicit list keeps node_systemd_unit_state cardinality bounded for the memory-constrained VictoriaMetrics; the default `.+` would emit hundreds of series.
-      extraFlags = ["--collector.systemd.unit-include=${lib.concatMapStringsSep "|" unitRegex (lib.unique config.monitoredUnits)}"];
+      extraFlags = [
+        "--collector.systemd.unit-include=${lib.concatMapStringsSep "|" unitRegex (lib.unique config.monitoredUnits)}"
+        "--collector.systemd.enable-restarts-metrics"
+      ];
     };
   };
 }
