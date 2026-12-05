@@ -5,10 +5,13 @@
 }: let
   # PQ hybrids first, then plain X25519 for clients without PQ support (Rex mobile); host and user keys stay ed25519.
   kexAlgorithms = ["mlkem768x25519-sha256" "sntrup761x25519-sha512" "sntrup761x25519-sha512@openssh.com" "curve25519-sha256" "curve25519-sha256@libssh.org"];
-  ciphers = ["chacha20-poly1305@openssh.com" "aes256-gcm@openssh.com"];
+  # CTR ciphers and the plain hmac-sha2-256 MAC are for Rex mobile, whose SSH stack takes no AEAD cipher.
+  ciphers = ["chacha20-poly1305@openssh.com" "aes256-gcm@openssh.com" "aes256-ctr" "aes128-ctr"];
+  macs = ["hmac-sha2-256-etm@openssh.com" "hmac-sha2-512-etm@openssh.com" "hmac-sha2-256" "hmac-sha2-512"];
   cryptoConfig = ''
     KexAlgorithms ${lib.concatStringsSep "," kexAlgorithms}
     Ciphers ${lib.concatStringsSep "," ciphers}
+    MACs ${lib.concatStringsSep "," macs}
   '';
 in {
   flake.lib.hostKeyPath = "/etc/ssh/ssh_host_ed25519_key";
@@ -44,10 +47,11 @@ in {
         AllowUsers = [self.lib.facts.userName self.lib.deployUser];
         KexAlgorithms = kexAlgorithms;
         Ciphers = ciphers;
+        Macs = macs;
       };
     };
 
-    programs.ssh = {inherit kexAlgorithms ciphers;};
+    programs.ssh = {inherit kexAlgorithms ciphers macs;};
 
     security = {
       pam.services.sudo.rules.auth.ssh-session = {
