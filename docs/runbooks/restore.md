@@ -143,7 +143,8 @@ needing new recipients in `.sops.yaml`.
 After each successful backup, `restic-copy-<service>` copies the newest
 snapshot to a rest-server on artemis, which stores it on the Mumei drive as
 `/mnt/Mumei/Backup/<host>/<service>`. A copy has the password of its source
-repository and keeps every snapshot it is sent: nothing prunes it. artemis
+repository and keeps every snapshot it is sent: nothing prunes it, and the
+server is append-only, so no machine can delete or overwrite a copy. artemis
 has no Legion password, so it cannot read the Legion copies.
 
 Use a copy when S4 is not available. Give the wrapper the copy as its

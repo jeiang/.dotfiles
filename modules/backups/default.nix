@@ -359,9 +359,10 @@ in {
           '';
         };
 
-        # The NetBird policies are the boundary.
+        # The NetBird policies decide who reaches it; append-only keeps any of them from deleting or overwriting a copy.
         services.restic.server = {
           enable = true;
+          appendOnly = true;
           listenAddress = toString copyPort;
           dataDir = copyRoot;
           extraFlags = ["--no-auth"];

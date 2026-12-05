@@ -141,6 +141,8 @@ on its `legion.services.<name>.node`.
   secret reaches a process only through its `restartUnits`.
 - A Legion host that owns no backup job is not a recipient of the backups
   shard.
+- The copies on artemis are append-only and never pruned: no unit runs
+  `forget` or `prune` against one, and `appendOnly` stays on.
 
 ### Legion
 
