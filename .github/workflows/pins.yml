@@ -1,4 +1,4 @@
-# Refreshes .tack/pins.lock.json nightly. It skips the heavy group
+# Refreshes .tack/pins.lock.json and the action pins nightly. It skips the heavy group
 # (nixpkgs, nix-darwin, nix-cachyos-kernel), which moves only through `just pins-heavy`.
 name: Pins
 
@@ -20,6 +20,7 @@ jobs:
     steps:
       # Pushed with PINS_TOKEN, not GITHUB_TOKEN: a pull request created with
       # GITHUB_TOKEN starts no ci.yml run, and auto-merge would wait forever.
+      # The token must be allowed to change workflow files: an action pin lives in one.
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,6 +45,15 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.PINS_TOKEN }}
         run: nix run .#tack -- update --exclude heavy
 
+      # pinact skips a release younger than a week, and fails while a pin in the
+      # tree is that young. Like a stuck pin, that must not block the rest.
+      - name: Update the action pins
+        id: actions
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: nix run .#pinact -- run --update --min-age 7
+
       # A pin bumped to an unsigned commit never opens a pull request.
       - name: Verify pin signatures
         env:
@@ -55,7 +65,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PINS_TOKEN }}
         run: |
-          if git diff --quiet -- .tack; then
+          if git diff --quiet -- .tack .github; then
             echo "pins are current"
             exit 0
           fi
@@ -64,7 +74,7 @@ jobs:
           git config gpg.format ssh
           git config user.signingkey "$RUNNER_TEMP/pins-signing-key"
           git switch --create tack/update-inputs
-          git add .tack
+          git add .tack .github
           git commit -S -m "chore: update inputs"
           git push --force origin tack/update-inputs
           open=$(gh pr list --head tack/update-inputs --state open \
@@ -72,13 +82,13 @@ jobs:
           if [ -z "$open" ]; then
             gh pr create --base main --head tack/update-inputs \
               --title "chore: update inputs" \
-              --body "tack update, from .github/workflows/pins.yml."
+              --body "tack update and pinact, from .github/workflows/pins.yml."
           fi
           gh pr merge --auto --merge tack/update-inputs
 
       # The pins that moved land anyway; a pin left behind must not pass quietly.
       - name: Report pins that could not move
-        if: steps.update.outcome == 'failure'
+        if: steps.update.outcome == 'failure' || steps.actions.outcome == 'failure'
         run: |
-          echo "::error::One or more pins could not move; see the update step. Every other pin still landed."
+          echo "::error::One or more pins could not move; see the update steps. Every other pin still landed."
           exit 1
