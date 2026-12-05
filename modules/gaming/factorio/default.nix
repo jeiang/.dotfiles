@@ -12,6 +12,7 @@ in {
     ...
   }: let
     stateDir = "/var/lib/${config.services.factorio.stateDirName}";
+    inherit (config.services.factorio) enable;
   in {
     persistence.directories = [
       {
@@ -23,12 +24,13 @@ in {
     ];
     backups.persist = {
       paths = [stateDir];
-      stopUnits = [unit];
+      stopUnits = lib.mkIf enable [unit];
     };
-    monitoredUnits = [unit];
+    monitoredUnits = lib.mkIf enable [unit];
 
+    # Off until someone plays again; the saves stay persisted and in the backup.
     services.factorio = {
-      enable = true;
+      enable = false;
       inherit port;
       game-name = "cornn-flaek";
       autosave-interval = 10;
@@ -53,11 +55,13 @@ in {
     # A static user keeps the saves at /var/lib/factorio; DynamicUser would
     # move them into /var/lib/private, which restic would then back up as a
     # symlink.
-    systemd.services.factorio.serviceConfig = {
-      DynamicUser = lib.mkForce false;
-      User = user;
-      Group = user;
-      StateDirectoryMode = stateMode;
+    systemd.services = lib.mkIf enable {
+      factorio.serviceConfig = {
+        DynamicUser = lib.mkForce false;
+        User = user;
+        Group = user;
+        StateDirectoryMode = stateMode;
+      };
     };
   };
 }
