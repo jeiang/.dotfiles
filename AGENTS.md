@@ -68,7 +68,7 @@ on its `legion.services.<name>.node`.
     `gaming.pauseUnits` never fires; only its Minecraft and Factorio
     servers are live;
     `nixos.modules.artemis` holds only artemis's own hardware, persist
-    backup, and pairings;
+    backup, GitHub mirror, and pairings;
   - Legion: `nixos.modules.legion` and `nixos.modules.<service>`.
 - A registration option (`persistence.*`, `backups.persist.*`,
   `gaming.pauseUnits`, `monitoredUnits`) is declared in

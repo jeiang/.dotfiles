@@ -14,6 +14,16 @@ keys:
   - &server_zantark age1yc37qpvazdtfswa38057e73sh523q0exj75qqahzgax6kqaxeqmsq2wx9t
 
 creation_rules:
+  - path_regex: modules/backups/github-mirror/secrets\.yaml$
+    key_groups:
+    - age:
+      - *user_aidanp
+      - *user_aidanp_yubikey_a
+      - *user_aidanp_yubikey_b
+      - *user_aidanp_se
+      - *user_aidanp_paper_recovery
+      - *server_artemis
+
   - path_regex: modules/backups/secrets\.artemis\.yaml$
     key_groups:
     - age:

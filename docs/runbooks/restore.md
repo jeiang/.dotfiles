@@ -165,6 +165,28 @@ while it is not. After the drive is attached again:
 ssh -t artemis.jeiang.vpn sudo systemctl restart mnt-Mumei.mount restic-rest-server.socket
 ```
 
+## GitHub repositories
+
+`github-mirror.service` on artemis mirrors every repository the operator owns
+on GitHub, forks included, to `/mnt/Mumei/GitHub/<owner>/<name>.git` each
+night. A mirror has every branch, tag, and pull request head, and drops a
+branch the night after GitHub does. Beside it, `<name>.issues.jsonl` holds
+the repository's issues and pull requests and `<name>.comments.jsonl` the
+comments on both, one JSON object per line as the GitHub API returns them.
+Releases, wikis, and review comments on code are not copied. The unit fails
+while the drive is not attached.
+
+The mirrors belong to the `github-mirror` user. To get a repository back
+without GitHub, stream it as a bundle and clone that:
+
+```sh
+ssh artemis.jeiang.vpn sudo -u github-mirror git --git-dir /mnt/Mumei/GitHub/jeiang/<name>.git bundle create - --all > <name>.bundle
+```
+
+```sh
+git clone <name>.bundle <name>
+```
+
 ## zakkart
 
 zakkart has no restic backup: iCloud holds what it needs, so nothing here
