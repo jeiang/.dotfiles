@@ -1,6 +1,12 @@
-{config, ...}: let
+{
+  self,
+  config,
+  ...
+}: let
   port = config.legion.services.monitoring.ports.victoria-logs;
 in {
+  flake.lib.victoriaLogsMeshUrl = "http://${self.lib.serviceMeshAddress "monitoring"}:${toString port}";
+
   nixos.modules.monitoring = {config, ...}: {
     services.victorialogs = {
       enable = true;

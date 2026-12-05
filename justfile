@@ -248,6 +248,14 @@ deploy-legion *args:
   printf '%s' "$summary"
   exit "$failed"
 
+# Query VictoriaMetrics with MetricsQL, e.g. `just metrics 'up == 0'`; answers over NetBird to zakkart only
+metrics query:
+  curl --fail-with-body -sS --connect-timeout 5 "$(nix eval --raw '.#lib.victoriaMetricsMeshUrl')/api/v1/query" --data-urlencode query={{quote(query)}}
+
+# Query VictoriaLogs with LogsQL, newest first, e.g. `just logs '_time:1h _HOSTNAME:artemis error'`
+logs query limit="50":
+  curl --fail-with-body -sS --connect-timeout 5 "$(nix eval --raw '.#lib.victoriaLogsMeshUrl')/select/logsql/query" --data-urlencode query={{quote(query)}} --data-urlencode limit={{quote(limit)}}
+
 # Compare each NixOS host's running system with the one CI reported for main
 status:
   #!/usr/bin/env bash
