@@ -84,5 +84,6 @@ SOPS_AGE_KEY_FILE=recovery.key sops --decrypt modules/backups/secrets.yaml
 ```
 
 Anyone holding the page and its passphrase reads every secret in this
-repository's history. If the page is lost, remove the key from `adminKeys`,
-re-key, and rotate the secrets.
+repository. If the page is lost, remove the key from `adminKeys` and re-key,
+then rotate the secrets: the commits made while the key was enrolled stay
+readable to it.
