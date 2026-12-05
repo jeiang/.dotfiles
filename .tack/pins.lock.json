@@ -211,12 +211,12 @@
     "type": "github",
     "owner": "Homebrew",
     "repo": "brew",
-    "rev": "e88a43298b9a8f26068f3cdc567fb6c20e168145",
-    "narHash": "sha256-Gq5+BsDfjYPwAV7tyULcIU5t1fe6eaXY3JJ8X8+vuQM=",
-    "lastModified": 1796413100,
+    "rev": "f598d61ffd99911bf77d9ad6a8299fe03c34954a",
+    "narHash": "sha256-tjZbK7ZttJ1wB/VkY6KPPCt6G/46+4HzvaTEBLlxYOw=",
+    "lastModified": 1796480340,
     "archive": {
-      "hash": "sha256-nS7g0yE4FFY5WMvaCceEG3DetfQEX/ID7yWFObNsfNI=",
-      "outHash": "sha256-VS/DZZ+nDdf34XUjzKszKqKc8IPKWb2w49fCp8NDsgQ="
+      "hash": "sha256-G2pGVTypCYtHinrGAvN5cc3gQichUdJnWaxr8aC2N+s=",
+      "outHash": "sha256-FzI/zWPZzFvtYZWKmwjEeXU04EANCRd/LzIB8cJKidE="
     },
     "public": true
   },
@@ -224,12 +224,12 @@
     "type": "github",
     "owner": "Homebrew",
     "repo": "homebrew-cask",
-    "rev": "d1b538e4389143ddd7f132dcbafc64e5619fb144",
-    "narHash": "sha256-cf766bTVkiAsF6MIh2O8M0AYZX9jTCrdvXWyQILudAI=",
-    "lastModified": 1796444628,
+    "rev": "9b3b7926504b2df8650c49b17fc13f104ecb535c",
+    "narHash": "sha256-5lzJ+3EqDa93DUNOh+G/0W/Ads7DWCBpRRwp5nEwH50=",
+    "lastModified": 1796480738,
     "archive": {
-      "hash": "sha256-qLqirO/m7gUUMCvelp0b4QM18zjSpGv2G+zK/4vGf+E=",
-      "outHash": "sha256-+ALGYNc3c/u6f3pqo698qye0K5Zzf8JYpC7oVEyNWVw="
+      "hash": "sha256-RaL0ixsrKxjTcPvvqYjCukbTUhiZQwZNYoXpxMhUIdo=",
+      "outHash": "sha256-YiTwi/aDfnwSdmHF94xYCLCjBkh+diR3qCazjkwdY/c="
     },
     "public": true
   },
@@ -237,12 +237,12 @@
     "type": "github",
     "owner": "Homebrew",
     "repo": "homebrew-core",
-    "rev": "499f21e3ad4f9c398b28507355aa524dc86654f5",
-    "narHash": "sha256-p1M4QPk8WpyUc+deRJqhqVyeempS8RQyqPhJ/UE8jbM=",
-    "lastModified": 1796452465,
+    "rev": "397dcba604712753422e551f50a4c1dd3537eae0",
+    "narHash": "sha256-pATHAQm/sIHfqBLZft/OH87g6+RtBjKqG39H5byAdNM=",
+    "lastModified": 1796479021,
     "archive": {
-      "hash": "sha256-SBQKnxdNgQzkJLIOeWQQz0D4SH+mkzyGb/9A3ippx28=",
-      "outHash": "sha256-H6tffquIzgfjT7OfBUmA3GCFiMrjX8c5+4jz3MB978s="
+      "hash": "sha256-qMd2cYdCf1yqKLqCor/WDYbYJxIHQ+rESPRiy5oTa80=",
+      "outHash": "sha256-uDY9IDIudeybm3G/br2RLBzjnFeYOImNQIF8KyKlrAA="
     },
     "public": true
   },
@@ -288,9 +288,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "e4878965c870172697814a7c2de235a17a42da15",
-    "narHash": "sha256-T7XFVY9wQD/p4ktIvNMX2XVOQl8I8S0gE1ygYf+Lcl0=",
-    "lastModified": 1796453762,
+    "rev": "249788fb593c4a64ed7105ba9a92831cbfa30b54",
+    "narHash": "sha256-5yHKzBJlMdhamFJOXemXdPOIhZr5AR0rsmp4aqW/Gm4=",
+    "lastModified": 1796480805,
     "public": true
   },
   "mac-toolkit": {
