@@ -173,8 +173,9 @@ night. A mirror has every branch, tag, and pull request head, and drops a
 branch the night after GitHub does. Beside it, `<name>.issues.jsonl` holds
 the repository's issues and pull requests and `<name>.comments.jsonl` the
 comments on both, one JSON object per line as the GitHub API returns them.
-Releases, wikis, and review comments on code are not copied. The unit fails
-while the drive is not attached.
+Releases, wikis, and review comments on code are not copied. A repository
+deleted or renamed on GitHub keeps its last mirror. The unit fails while the
+drive is not attached.
 
 The mirrors belong to the `github-mirror` user. To get a repository back
 without GitHub, stream it as a bundle and clone that:

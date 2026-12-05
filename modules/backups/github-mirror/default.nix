@@ -56,6 +56,9 @@
       after = ["network-online.target"];
       wants = ["network-online.target"];
       startAt = "daily";
+      # GitHub answers a call with a 502 now and then; a second run that night gets through.
+      startLimitIntervalSec = 6 * 60 * 60;
+      startLimitBurst = 3;
       # git asks gh for the token, so it reaches neither a command line nor a mirror's configuration.
       environment = {
         GIT_CONFIG_COUNT = "1";
@@ -72,6 +75,8 @@
           "+${pkgs.coreutils}/bin/install -d -o github-mirror -g github-mirror -m 0750 ${root}"
         ];
         ExecStart = lib.getExe mirror;
+        Restart = "on-failure";
+        RestartSec = "10min";
       };
     };
     monitoredUnits = ["github-mirror.service"];
