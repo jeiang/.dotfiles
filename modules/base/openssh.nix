@@ -3,8 +3,8 @@
   lib,
   ...
 }: let
-  # Post-quantum hybrid key exchange only, and AEAD ciphers with 256-bit keys; host and user keys stay ed25519.
-  kexAlgorithms = ["mlkem768x25519-sha256" "sntrup761x25519-sha512" "sntrup761x25519-sha512@openssh.com"];
+  # PQ hybrids first, then plain X25519 for clients without PQ support (Rex mobile); host and user keys stay ed25519.
+  kexAlgorithms = ["mlkem768x25519-sha256" "sntrup761x25519-sha512" "sntrup761x25519-sha512@openssh.com" "curve25519-sha256" "curve25519-sha256@libssh.org"];
   ciphers = ["chacha20-poly1305@openssh.com" "aes256-gcm@openssh.com"];
   cryptoConfig = ''
     KexAlgorithms ${lib.concatStringsSep "," kexAlgorithms}
