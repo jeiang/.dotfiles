@@ -10,6 +10,7 @@
     lib,
     name,
     repository,
+    copy,
     passwordFile,
     environmentFile,
   }: {
@@ -30,8 +31,14 @@
       ExecStart = [
         "${lib.getExe pkgs.restic} forget --retry-lock 2h --prune ${retention}"
         # The ISO week picks one of 52 fixed slices, so every pack is read about once a year.
+        # A copy killed mid-run leaves a stale lock that would fail the check; unlock removes only stale ones.
         (toString (pkgs.writeShellScript "restic-check-${name}" ''
-          exec ${lib.getExe pkgs.restic} check --retry-lock 2h --read-data-subset="$((10#$(date +%V) % 52 + 1))/52"
+          set -eu
+          restic=${lib.getExe pkgs.restic}
+          subset="$((10#$(date +%V) % 52 + 1))/52"
+          $restic check --retry-lock 2h --read-data-subset="$subset"
+          $restic --repo ${copy} unlock
+          $restic --repo ${copy} check --retry-lock 2h --read-data-subset="$subset"
         ''))
       ];
     };
@@ -51,8 +58,7 @@
   copyPort = 8000;
   copyRepository = server: host: name: "rest:http://${server}:${toString copyPort}/${host}/${name}";
 
-  # Only the newest snapshot is copied: the copy applies the same retention, and
-  # a copy of every snapshot would fetch again the ones it has just forgotten.
+  # Each run sends the snapshot its backup has just made; nothing prunes a copy.
   copyService = {
     pkgs,
     lib,
@@ -79,10 +85,9 @@
         set -eu
         restic=${lib.getExe pkgs.restic}
         $restic cat config >/dev/null 2>&1 || $restic init --copy-chunker-params
-        # A copy killed mid-run leaves a stale lock that would fail every later forget; unlock removes only stale ones.
+        # A check killed mid-run leaves a stale lock that would fail every later copy; unlock removes only stale ones.
         $restic unlock
         $restic copy --retry-lock 2h latest
-        $restic forget --retry-lock 2h --prune ${retention}
       '');
     };
   };
@@ -102,6 +107,7 @@ in {
 
       s4Bucket = "legion-restic-backups";
       repositoryFor = name: "s3:${s4Endpoint}/${s4Bucket}/${config.networking.hostName}/${name}";
+      copyFor = name: copyRepository self.lib.netbirdPeers.artemis config.networking.hostName name;
 
       jobType = lib.types.submodule {
         options = {
@@ -212,6 +218,7 @@ in {
             lib.nameValuePair "restic-maintenance-${name}" (maintenanceService {
               inherit lib name pkgs;
               repository = repositoryFor name;
+              copy = copyFor name;
               passwordFile = config.sops.secrets."restic/password".path;
               environmentFile = config.sops.secrets."restic/s4-env".path;
             }))
@@ -220,7 +227,7 @@ in {
             lib.nameValuePair "restic-copy-${name}" (copyService {
               inherit lib name pkgs;
               repository = repositoryFor name;
-              copy = copyRepository self.lib.netbirdPeers.artemis config.networking.hostName name;
+              copy = copyFor name;
               passwordFile = config.sops.secrets."restic/password".path;
               environmentFile = config.sops.secrets."restic/s4-env".path;
             }))
@@ -272,6 +279,7 @@ in {
       cfg = config.backups.persist;
 
       repository = "s3:${s4Endpoint}/artemis-restic-backups/persist";
+      copy = copyRepository "127.0.0.1" config.networking.hostName "persist";
       btrfs = "${pkgs.btrfs-progs}/bin/btrfs";
 
       # A live path's place under /persist, found through the persistence entry
@@ -351,7 +359,7 @@ in {
           '';
         };
 
-        # The NetBird policies are the boundary, and each owner prunes its own copy.
+        # The NetBird policies are the boundary.
         services.restic.server = {
           enable = true;
           listenAddress = toString copyPort;
@@ -367,15 +375,14 @@ in {
               onSuccess = ["restic-copy-persist.service"];
             };
             restic-maintenance-persist = maintenanceService {
-              inherit lib pkgs repository;
+              inherit copy lib pkgs repository;
               name = "persist";
               passwordFile = config.sops.secrets."restic/password".path;
               environmentFile = config.sops.secrets."restic/s4-env".path;
             };
             restic-copy-persist = copyService {
-              inherit lib pkgs repository;
+              inherit copy lib pkgs repository;
               name = "persist";
-              copy = copyRepository "127.0.0.1" config.networking.hostName "persist";
               passwordFile = config.sops.secrets."restic/password".path;
               environmentFile = config.sops.secrets."restic/s4-env".path;
             };

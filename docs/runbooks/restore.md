@@ -142,9 +142,9 @@ needing new recipients in `.sops.yaml`.
 
 After each successful backup, `restic-copy-<service>` copies the newest
 snapshot to a rest-server on artemis, which stores it on the Mumei drive as
-`/mnt/Mumei/Backup/<host>/<service>`. A copy has the password and the
-retention of its source repository. artemis has no Legion password, so it
-cannot read the Legion copies.
+`/mnt/Mumei/Backup/<host>/<service>`. A copy has the password of its source
+repository and keeps every snapshot it is sent: nothing prunes it. artemis
+has no Legion password, so it cannot read the Legion copies.
 
 Use a copy when S4 is not available. Give the wrapper the copy as its
 repository, on the host that owns the backup:
@@ -178,7 +178,8 @@ up; it keeps every snapshot. A separate weekly
 followed by `restic check --read-data-subset=N/52`, where N comes from the
 ISO week so every pack is read about once a year, both defined in
 `modules/backups/default.nix`. Snapshots outside that policy are gone
-once a maintenance run has pruned them.
+once a maintenance run has pruned them. The same run then checks the copy on
+artemis with the same subset, and fails while the drive is not attached.
 
 garret's backup set is an online copy of its database, and restoring it over
 the live index takes more than the steps above; see
