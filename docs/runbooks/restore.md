@@ -133,7 +133,7 @@ directory, and restore ownership as `minecraft:minecraft` or
 `factorio:factorio`. Older London snapshots remain in the
 `ricklent/minecraft` and `ricklent/factorio` Legion repositories.
 
-Rebuilding artemis from nothing reads the repository with the admin age key,
+Rebuilding artemis from nothing reads the repository with an admin key,
 not with anything on the host. Restore `/persist/etc/ssh` first anyway: the
 rebuilt host then decrypts every existing shard with its old key, instead of
 needing new recipients in `.sops.yaml`.
