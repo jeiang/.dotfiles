@@ -5,14 +5,22 @@ How sops-nix secrets are laid out, added, and rotated. The guardrails in
 approval.
 
 - sops-nix on every host, zakkart included. One shard per consuming module,
-  encrypted to the admin key and exactly the hosts that run the consumer. A
+  encrypted to the admin keys and exactly the hosts that run the consumer. A
   host's recipient is its ed25519 host key through `ssh-to-age`, declared in
   `modules/base/sops/default.nix`. There is no `defaultSopsFile`, so a secret
   without a shard fails evaluation.
+- The admin keys are two YubiKeys, zakkart's Secure Enclave key, which asks
+  for Touch ID on every use, and the paper recovery key. None is a key file
+  that can be copied. On zakkart, sops reads its identities from
+  `~/Library/Application Support/sops/age/keys.txt`, not from
+  `~/.config/sops/age/keys.txt`.
 - `.sops.yaml` is generated from the `sops.secrets` each host declares; do
   not edit it. To add a shard, declare the secret in its consumer, run
   `just sops-config`, then `just sops-edit <path>`; run `just
-  sops-updatekeys` after a recipient change. The `sops-config` check fails
+  sops-updatekeys` after a recipient change. To remove a recipient, first
+  run `sops rotate --in-place` on every shard: `just sops-updatekeys` keeps
+  each shard's data key, which the removed key can still unwrap from the
+  shard's history. The `sops-config` check fails
   while the committed file is stale. Shard paths must match
   `lib.sopsShardRegex`. A shard whose feature no host enables is listed in
   `disabledShards`, so it keeps a rule and `just sops-updatekeys` re-keys it.

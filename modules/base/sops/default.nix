@@ -9,10 +9,6 @@
   # Every shard is encrypted to all of these.
   adminKeys = [
     {
-      name = "aidanp";
-      key = "age1yy2uxasknys578edlnepcxug2j37ntep0tudfv9nr7qqx6d9ws3sack68y";
-    }
-    {
       name = "aidanp_yubikey_a";
       key = "age1yubikey1q2kwazjvk2nahlsjmkqya7mng9x3lj7qjl3pzrdwyh76nfjy5tx9yh28r5k";
     }
