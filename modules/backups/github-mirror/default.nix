@@ -24,8 +24,14 @@
           exit 1
         }
 
+        # GitHub answers a call with a 502 now and then, and one such answer would fail the run.
         save() {
-          gh api --paginate "repos/$1" --jq '.[]' >"$2.tmp" && mv "$2.tmp" "$2"
+          for attempt in 1 2 3; do
+            gh api --paginate "repos/$1" --jq '.[]' >"$2.tmp" && mv "$2.tmp" "$2" && return
+            [ "$attempt" = 3 ] || sleep 30
+          done
+          echo "no export of $1" >&2
+          return 1
         }
 
         failed=0
@@ -56,7 +62,7 @@
       after = ["network-online.target"];
       wants = ["network-online.target"];
       startAt = "daily";
-      # GitHub answers a call with a 502 now and then; a second run that night gets through.
+      # For what the script does not retry itself: the repository list and git.
       startLimitIntervalSec = 6 * 60 * 60;
       startLimitBurst = 3;
       # git asks gh for the token, so it reaches neither a command line nor a mirror's configuration.
