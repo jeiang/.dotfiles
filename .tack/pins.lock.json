@@ -504,9 +504,9 @@
     "type": "github",
     "owner": "joshua-noel",
     "repo": "portfolio",
-    "rev": "427e163afc8021f2e7353d4be2e7c3d395fc4ada",
-    "narHash": "sha256-lM7jK59esYbE+BBww2MqGTy8Kq0Cqff6NckrjD+BbAE=",
-    "lastModified": 1796351886,
+    "rev": "b0e29a2903c15f41a8c27596c91d5c83a07f491f",
+    "narHash": "sha256-DTWaXqxbI7Sa7geqNyLoWKMKskpfzfqxLpC854OjCGk=",
+    "lastModified": 1796521419,
     "public": true
   },
   "rex": {
