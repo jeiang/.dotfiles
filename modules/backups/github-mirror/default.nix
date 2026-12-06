@@ -27,11 +27,12 @@
         # GitHub answers a call with a 502 now and then, and one such answer would fail the run.
         save() {
           for attempt in 1 2 3; do
-            gh api --paginate "repos/$1" --jq '.[]' >"$2.tmp" && mv "$2.tmp" "$2" && return
-            [ "$attempt" = 3 ] || sleep 30
+            error=$(gh api --paginate "repos/$1" --jq '.[]' 2>&1 >"$2.tmp") && mv "$2.tmp" "$2" && return
+            echo "$1: $error" >&2
+            # Any other answer, such as a missing permission, stays the same on a second try.
+            [[ $error == *"(HTTP 5"* && $attempt != 3 ]] || return 1
+            sleep 30
           done
-          echo "no export of $1" >&2
-          return 1
         }
 
         failed=0
