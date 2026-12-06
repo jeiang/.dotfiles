@@ -96,6 +96,8 @@ in {
         "hung_task_panic=1"
         # Initrd emergency mode panics instead of waiting at sulogin.
         "boot.panic_on_fail"
+        # The SSD on the second port of this AHCI controller is dead and the kernel retries it without end; remove once it is unplugged.
+        "ahci.mask_port_map=0000:17:00.0=0xd"
       ];
       # facter also loads amdgpu in the initrd; ship pci-stub there too so it can win the race (the softdep below orders modprobe everywhere else).
       initrd.kernelModules = ["pci-stub" "sp5100_tco"];
