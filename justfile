@@ -59,9 +59,25 @@ clean-deploy system address *args:
   fi
   nix run github:nix-community/nixos-anywhere/1.13.0 -- ${facter[@]+"${facter[@]}"} --flake .#{{system}} --target-host root@{{address}} {{args}}
 
-# Deploy one host with deploy-rs (e.g. just deploy artemis --remote-build)
+# Deploy a NixOS host; Legion profiles must already be available to copy
+[positional-arguments]
 deploy system *args:
-  deploy .#{{system}} {{args}}
+  #!/usr/bin/env bash
+  set -euo pipefail
+  system=$1
+  shift
+  if [[ $system == artemis ]]; then
+    exec deploy ".#$system" "$@"
+  fi
+  for arg; do
+    case "$arg" in
+      --remote-build | --remote-build=* | --)
+        echo "Legion deploys only copy realized profiles; run 'just prepush $system' to prepare one." >&2
+        exit 2
+        ;;
+    esac
+  done
+  exec deploy ".#$system" "$@" -- --max-jobs 0 --option builders ""
 
 # Regenerate .sops.yaml from the shards each host reads; the sops-config check fails while it is stale
 sops-config:
@@ -119,22 +135,27 @@ persist-orphans *host:
 install system sudo="sudo":
   {{sudo}} nixos-install --flake .#{{system}}
 
-# Build every host toplevel and deploy profile that differs from origin/main (Linux hosts on artemis, zakkart here) and push the closures to garret, so PR CI substitutes instead of compiling; run before opening a PR and after an input bump
-prepush:
+# Build and cache changed systems, or prepare one named NixOS host's deploy profile
+prepush target="":
   #!/usr/bin/env bash
   set -euo pipefail
+  target={{quote(target)}}
   host=$(nix eval --raw .#deploy.nodes.artemis.hostname)
   push="https://$(nix eval --raw .#lib.cachePushHostname)"
-  git fetch origin main
-  main="git+file://$PWD?rev=$(git rev-parse origin/main)&shallow=1"
   garret="github:jeiang/garret/$(jq -r '.garret.rev' .tack/pins.lock.json)#garret"
   differs() { [ "$(nix eval --raw "$main#$1")" != "$(nix eval --raw ".#$1")" ]; }
-  linux=()
-  for h in $(nix eval --json .#nixosConfigurations --apply builtins.attrNames | jq -r '.[]'); do
-    if differs "nixosConfigurations.$h.config.system.build.toplevel.drvPath"; then
-      linux+=(".#nixosConfigurations.$h.config.system.build.toplevel" ".#deploy.nodes.$h.profiles.system.path")
-    fi
-  done
+  if [ -n "$target" ]; then
+    linux=(".#nixosConfigurations.$target.config.system.build.toplevel" ".#deploy.nodes.$target.profiles.system.path")
+  else
+    git fetch origin main
+    main="git+file://$PWD?rev=$(git rev-parse origin/main)&shallow=1"
+    linux=()
+    for h in $(nix eval --json .#nixosConfigurations --apply builtins.attrNames | jq -r '.[]'); do
+      if differs "nixosConfigurations.$h.config.system.build.toplevel.drvPath"; then
+        linux+=(".#nixosConfigurations.$h.config.system.build.toplevel" ".#deploy.nodes.$h.profiles.system.path")
+      fi
+    done
+  fi
   if [ "${#linux[@]}" -gt 0 ]; then
     outs=$(nix build --eval-store auto --store "ssh-ng://$host" --no-link --print-out-paths "${linux[@]}")
     ssh "$host" bash -s <<EOF
@@ -144,7 +165,7 @@ prepush:
   \$g push $(echo $outs)
   EOF
   fi
-  if differs darwinConfigurations.zakkart.config.system.build.toplevel.drvPath; then
+  if [ -z "$target" ] && differs darwinConfigurations.zakkart.config.system.build.toplevel.drvPath; then
     out=$(nix build --no-link --print-out-paths .#darwinConfigurations.zakkart.config.system.build.toplevel)
     g=$(nix build --no-link --print-out-paths "$garret")/bin/garret
     "$g" whoami >/dev/null 2>&1 || "$g" login "$push"
@@ -230,14 +251,16 @@ netbird-enroll node address setup_key_file identity:
 nh *args:
   cd / && NH_FLAKE={{justfile_directory()}} nh {{args}}
 
-# Passes --skip-checks itself; add only other deploy-rs flags (e.g. just deploy-legion --remote-build)
+# Copy cached profiles to all Legion hosts; passes --skip-checks itself
+[positional-arguments]
 deploy-legion *args:
   #!/usr/bin/env bash
   set -euo pipefail
   summary=""
   failed=0
-  for node in $(nix eval --raw '.#lib.legionNodes' --apply 'nodes: builtins.concatStringsSep "\n" (builtins.attrNames nodes)'); do
-    if {{just_executable()}} deploy "$node" --skip-checks {{args}}; then
+  nodes=$(nix eval --raw '.#lib.legionNodes' --apply 'nodes: builtins.concatStringsSep "\n" (builtins.attrNames nodes)')
+  for node in $nodes; do
+    if {{quote(just_executable())}} deploy "$node" --skip-checks "$@"; then
       summary+="  $node ok"$'\n'
     else
       summary+="  $node FAILED"$'\n'

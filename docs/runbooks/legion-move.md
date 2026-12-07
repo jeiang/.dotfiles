@@ -50,7 +50,7 @@ the old repository with `-r`.
     which stays stopped without an index:
 
     ```sh
-    just deploy <new> --skip-checks --remote-build
+    just deploy <new> --skip-checks
     ```
 
 4. Stop it on `<new>` and restore the old snapshot to a scratch directory:

@@ -49,6 +49,15 @@
         exit 1
       '';
     };
+
+  substituteAndApply = guard: ''
+    nix build --no-link --max-jobs 0 "$new"
+    ${guard}
+    if ! auto-upgrade-apply "$new"; then
+      echo "$new" >"$STATE_DIRECTORY/failed"
+      exit 1
+    fi
+  '';
 in {
   nixos.modules = {
     base = {
@@ -86,17 +95,12 @@ in {
           fi
 
           # Anyone with repository access can write a status, so it only says when to look. The system is what main evaluates to.
-          new=$(nix eval --raw "github:${repo}/$rev#nixosConfigurations.${host}.config.system.build.toplevel.outPath")
+          new=$(nix eval --option allow-import-from-derivation false --raw "github:${repo}/$rev#nixosConfigurations.${host}.config.system.build.toplevel.outPath")
           if [[ $new != "$reported" ]]; then
             echo "CI reported $reported for $rev, which evaluates to $new" >&2
             exit 1
           fi
-          nix build --no-link --max-jobs 0 "$new"
-          ${cfg.guard}
-          if ! auto-upgrade-apply "$new"; then
-            echo "$new" >"$STATE_DIRECTORY/failed"
-            exit 1
-          fi
+          ${substituteAndApply cfg.guard}
         '';
       };
     in {
@@ -167,17 +171,53 @@ in {
           lib,
           pkgs,
           ...
-        }: {
+        }: let
+          apply = applyScript {
+            inherit pkgs;
+            nix = config.nix.package;
+            systemd = config.systemd.package;
+            healthCheck = "test ! -e /etc/unhealthy";
+          };
+          fixture = pkgs.writeText "cache-fixture.nix" ''
+            { good }: let
+              make = name: script: builtins.derivation {
+                inherit name;
+                system = "${system}";
+                builder = "${lib.getExe pkgs.bash}";
+                args = [ "-ec" script ];
+              };
+              dep = make "cache-dependency" "echo dependency > \"$out\"";
+            in make "cached-system" (
+              "${pkgs.coreutils}/bin/mkdir -p \"$out/bin\"\n"
+              + "${pkgs.coreutils}/bin/ln -s " + good + "/bin/switch-to-configuration \"$out/bin/switch-to-configuration\"\n"
+              + "${pkgs.coreutils}/bin/ln -s " + good + "/init \"$out/init\"\n"
+              + "echo " + dep + " > \"$out/dependency\""
+            )
+          '';
+        in {
           # The test VM boots its kernel directly and has no disk a boot loader can go on.
           boot.loader.grub.enable = false;
+          nix.settings = {
+            experimental-features = ["nix-command"];
+            substituters = lib.mkForce ["file:///tmp/upgrade-cache"];
+            require-sigs = false;
+            sandbox = false;
+            narinfo-cache-negative-ttl = 0;
+          };
           environment = {
             etc.system-name.text = "base";
+            etc."cache-fixture.nix".source = fixture;
             systemPackages = [
-              (applyScript {
-                inherit pkgs;
-                nix = config.nix.package;
-                systemd = config.systemd.package;
-                healthCheck = "test ! -e /etc/unhealthy";
+              apply
+              (pkgs.writeShellApplication {
+                name = "test-substitute-and-apply";
+                runtimeInputs = [config.nix.package pkgs.coreutils apply];
+                text = ''
+                  new=$1
+                  export STATE_DIRECTORY=/run/test-upgrade
+                  mkdir -p "$STATE_DIRECTORY"
+                  ${substituteAndApply ""}
+                '';
               })
             ];
           };
@@ -193,10 +233,10 @@ in {
           machine.wait_for_unit("multi-user.target")
           base = machine.succeed("readlink -f /run/current-system").strip()
 
-          def on(name, system):
+          def on(name, system, boot_profile=None):
               machine.succeed(f"grep -qx {name} /etc/system-name")
               assert machine.succeed("readlink -f /run/current-system").strip() == system
-              assert machine.succeed("readlink -f ${profile}").strip() == system
+              assert machine.succeed("readlink -f ${profile}").strip() == (boot_profile or system)
               machine.fail("systemctl is-active auto-upgrade-rollback.timer")
 
           with subtest("an unhealthy system is rolled back"):
@@ -211,10 +251,25 @@ in {
               machine.wait_until_fails("systemctl is-active auto-upgrade-rollback.timer auto-upgrade-rollback.service")
               on("base", base)
 
-          with subtest("a healthy system stays"):
+          with subtest("an incomplete cache keeps the running system and boot profile"):
               good = machine.succeed(f"readlink -f {base}/specialisation/good").strip()
-              machine.succeed(f"auto-upgrade-apply {good}")
-              on("good", good)
+              new = machine.succeed(f"nix build --no-link --print-out-paths -f /etc/cache-fixture.nix --argstr good {good}").strip()
+              dep = machine.succeed(f"cat {new}/dependency").strip()
+              cache = "/tmp/upgrade-cache"
+              machine.succeed(f"nix copy --to file://{cache} {new}")
+              machine.succeed(f"nix-store --delete {new} {dep}")
+              narinfo = machine.succeed(f"cat {cache}/{dep.split('/')[-1].split('-')[0]}.narinfo")
+              nar = next(line.split()[1] for line in narinfo.splitlines() if line.startswith("URL: "))
+              machine.succeed(f"mv {cache}/{nar} /tmp/dependency.nar")
+              machine.fail(f"test-substitute-and-apply {new}")
+              machine.fail(f"nix path-info {dep}")
+              machine.fail("test -e /run/test-upgrade/failed")
+              on("base", base)
+
+          with subtest("adding the missing dependency lets the same system activate"):
+              machine.succeed(f"mv /tmp/dependency.nar {cache}/{nar}")
+              machine.succeed(f"test-substitute-and-apply {new}")
+              on("good", good, new)
         '';
       };
     };
