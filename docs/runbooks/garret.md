@@ -36,7 +36,7 @@ shared-PoP bans that block CI.
 ## Deploy
 
 ```bash
-just deploy peria --skip-checks --remote-build
+just deploy peria --skip-checks
 ```
 
 Then check both units and a real round-trip:

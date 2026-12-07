@@ -16,12 +16,11 @@ permissions:
   contents: read
 
 jobs:
-  # Splitting checks into a matrix gives each one its own runner, memory and time
-  # budget.
   discover:
     runs-on: ubuntu-latest
     outputs:
       checks: ${{ steps.discover.outputs.checks }}
+      systems: ${{ steps.discover.outputs.systems }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -34,8 +33,26 @@ jobs:
       - name: Discover checks
         id: discover
         run: |
-          checks=$(nix eval --json '.#checks.x86_64-linux' --apply builtins.attrNames)
-          echo "checks=$checks" >> "$GITHUB_OUTPUT"
+          systems='[]'
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            outputs=$(nix eval --json '.#checks.x86_64-linux' --apply \
+              'builtins.mapAttrs (name: check: if builtins.match "toplevel-.*" name != null then check.outPath else null)')
+            checks=$(jq -c '[to_entries[] | select(.value == null) | .key]' <<<"$outputs")
+            candidates=$(jq -r 'to_entries[] | select(.value != null) | [.key, .value] | @tsv' <<<"$outputs")
+            pending=()
+            while IFS=$'\t' read -r check path; do
+              [ -n "$check" ] || continue
+              if timeout 15s nix path-info --store https://cache.jeiang.dev "$path" >/dev/null 2>&1; then
+                echo "garret already serves $check."
+              else
+                pending+=(".#checks.x86_64-linux.$check")
+              fi
+            done <<<"$candidates"
+            systems=$(jq -cn '$ARGS.positional' --args "${pending[@]}")
+          else
+            checks=$(nix eval --json '.#checks.x86_64-linux' --apply builtins.attrNames)
+          fi
+          printf 'checks=%s\nsystems=%s\n' "$checks" "$systems" >>"$GITHUB_OUTPUT"
 
   build:
     needs: discover
@@ -92,12 +109,43 @@ jobs:
       # A host's auto-upgrade waits for this status, so it is set only once garret holds the system.
       # Without it the host stays on its system until the next run.
       - name: Report the system to its host
+        id: report
         continue-on-error: true
         if: steps.drain.outcome == 'success' && startsWith(matrix.check, 'toplevel-')
         env:
           CHECK: ${{ matrix.check }}
           GH_TOKEN: ${{ github.token }}
         run: gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=success -f "context=system/${CHECK#toplevel-}" -f "description=$(cat "$RUNNER_TEMP/garret-outputs")" >/dev/null
+
+      - name: Report missing system publish
+        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(matrix.check, 'toplevel-') && steps.report.outcome != 'success'
+        env:
+          CHECK: ${{ matrix.check }}
+        run: |
+          echo "::warning::system/${CHECK#toplevel-} was not published."
+          printf '* **system/%s** was not published; the host will wait for a published system.\n' "${CHECK#toplevel-}" >>"$GITHUB_STEP_SUMMARY"
+
+  # Use one store for changed systems on PRs, without granting publish permissions.
+  build-nixos:
+    needs: discover
+    if: github.event_name == 'pull_request' && needs.discover.outputs.systems != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: $/.github/actions/install-nix
+
+      - name: Build uncached NixOS systems
+        env:
+          SYSTEMS: ${{ needs.discover.outputs.systems }}
+        run: |
+          pending=$(jq -er '.[]' <<<"$SYSTEMS")
+          mapfile -t systems <<<"$pending"
+          nix build --keep-going --show-trace --no-link "${systems[@]}"
 
   # The macOS runner is skipped when garret already serves the zakkart
   # system, or when a PR's zakkart derivation matches its base; otherwise
@@ -168,28 +216,35 @@ jobs:
   # Single stable required status context: `build` fans out into one context
   # per matrix leg, which branch protection can't require directly.
   all-checks:
-    needs: [discover, build, darwin-changed, build-macos]
+    needs: [discover, build, build-nixos, darwin-changed, build-macos]
     # Runs even when a leg fails: a skipped required check blocks merges just like a failing one.
     if: always()
     runs-on: ubuntu-latest
     steps:
-      - name: Verify discovery and all matrix checks passed
+      - name: Verify all required checks passed
         env:
           DISCOVER: ${{ needs.discover.result }}
           BUILD: ${{ needs.build.result }}
+          BUILD_NIXOS: ${{ needs.build-nixos.result }}
+          SYSTEMS: ${{ needs.discover.outputs.systems }}
           DARWIN_CHANGED: ${{ needs.darwin-changed.result }}
           CHANGED: ${{ needs.darwin-changed.outputs.changed }}
           BUILD_MACOS: ${{ needs.build-macos.result }}
         run: |
           echo "discover:       $DISCOVER"
           echo "build:          $BUILD"
+          echo "build-nixos:    $BUILD_NIXOS"
           echo "darwin-changed: $DARWIN_CHANGED ($CHANGED)"
           echo "build-macos:    $BUILD_MACOS"
+          nixos_ok=false
+          if [ "$BUILD_NIXOS" = success ] || { [ "$SYSTEMS" = '[]' ] && [ "$BUILD_NIXOS" = skipped ]; }; then
+            nixos_ok=true
+          fi
           macos_ok=false
           if [ "$BUILD_MACOS" = success ] || { [ "$CHANGED" = false ] && [ "$BUILD_MACOS" = skipped ]; }; then
             macos_ok=true
           fi
-          if [ "$DISCOVER" != success ] || [ "$BUILD" != success ] || [ "$DARWIN_CHANGED" != success ] || [ "$macos_ok" != true ]; then
+          if [ "$DISCOVER" != success ] || [ "$BUILD" != success ] || [ "$nixos_ok" != true ] || [ "$DARWIN_CHANGED" != success ] || [ "$macos_ok" != true ]; then
             echo "::error::One or more required checks did not succeed."
             exit 1
           fi

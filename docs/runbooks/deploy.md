@@ -6,31 +6,36 @@ user's approval for that action and target.
 
 ## Deploying
 
-- Deploy only after the pull request is merged and CI has pushed the
-  closures to garret, so targets substitute instead of building.
+- Deploy only after the pull request is merged and CI has published the
+  system to garret.
 - Every NixOS host upgrades itself (`modules/base/auto-upgrade.nix`). A `main`
   run reports each host's system as the commit status `system/<host>` once
   garret holds it. `auto-upgrade.service` runs hourly, ten minutes apart
-  per host. When the status differs from the running system, it evaluates
-  that commit of `main`, substitutes the system and switches. It arms a
+  per host. It evaluates the reported commit without builds, then
+  substitutes the complete system before changing the boot profile. A
+  cache miss leaves the running system and boot profile alone. It arms a
   timer that switches back after 10 minutes, and disarms it only when sshd
   is active and NetBird reports its management server connected within 2
   minutes. A system that was rolled back is not tried again. It never
   reboots a host, so a new kernel waits for the operator. On artemis it
   fails instead of switching when the kernel, the initrd or a persistence
   entry differs from the booted system, and its timer stops while a game
-  runs. A failed run raises `SystemdUnitFailed`. `just status` compares
-  each host with `main`.
+  runs. An updater failure raises `SystemdUnitFailed`. `just status`
+  compares each host with `main`.
 - A manual deploy is for what the upgrade cannot do: artemis with `--boot`,
   a host whose upgrade failed, and zakkart. The next run puts a host that
   runs anything else back on `main`; stop `auto-upgrade.timer` on the host
   to keep a test deploy.
 - zakkart activates itself: `just nh darwin switch`. Give the operator that
   command, not `darwin-rebuild`.
-- From the Mac: `just deploy <host> --skip-checks --remote-build`. The fleet
-  form is `just deploy-legion --remote-build`: it passes `--skip-checks`
-  itself, so do not pass it again. Check each node after its deploy; `just
-  deploy-legion` does not replace that.
+- For Legion, use `just deploy <host> --skip-checks` from the Mac.
+  This only copies the realized deploy profile. If that profile is
+  missing, `just prepush <host>` builds it on artemis and publishes it
+  to garret; retry the deploy when it is available. The fleet form is
+  `just deploy-legion`; it passes `--skip-checks` itself. Check each node
+  after deployment.
+- For artemis, `just deploy artemis --skip-checks --remote-build` keeps
+  realization on artemis. Pass `--boot` when required below.
 - deploy-rs magic rollback protects only a live switch. On artemis,
   removing a service that owns an impermanence bind mount cannot switch
   live: deploy with `--boot`, then reboot. Kernel and initrd changes also
