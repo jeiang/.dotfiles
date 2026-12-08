@@ -11,17 +11,20 @@ on its `legion.services.<name>.node`.
 ## Workflow
 
 - Never commit to `main`; use a branch and a pull request. Commits must be
-  signed. Merge with `gh pr merge --auto --merge`. Wait for CI with
-  `gh pr checks <n> --watch --fail-fast --interval 30` (no `--required`) as
-  a background job, then confirm `gh pr view <n> --json state,mergedAt`.
+  signed. Merge with a merge commit and auto-merge on, then wait for the
+  merge: pi's `github` tool (`pr_merge` with `auto: true`, then `pr_watch`),
+  or `gh pr merge --auto --merge` and
+  `gh pr checks <n> --watch --fail-fast --interval 30` (no `--required`) in
+  the background.
 - Conventional Commits.
-- Tools come from the devshell (`.envrc`, or `nix develop -c <cmd>`). In a
-  new worktree, copy the gitignored `.pre-commit-config.yaml` symlink from
-  the main checkout before the first commit.
+- Tools come from the devshell: pi's `run` is already inside it; elsewhere
+  `.envrc` or `nix develop -c <cmd>`. In a new worktree, copy the gitignored
+  `.pre-commit-config.yaml` symlink from the main checkout before the first
+  commit.
 - Validate with `just fmt` and `just check`. Everything evaluates in pure
   mode: never add `--impure`. `nix flake show` fails on this flake.
 - Nix questions go through pi's `nix` tool: `eval`, option defaults, `drv_diff`,
-  `dry_run`, `build`, and `log`. `nix develop -c <cmd>` stays in the shell.
+  `dry_run`, `build`, and `log`.
 - `just prepush` pushes the changed host systems to garret (the Nix cache)
   so CI does not compile large builds such as the artemis kernel. Run it
   before opening a pull request and after a flake input bump. It needs
