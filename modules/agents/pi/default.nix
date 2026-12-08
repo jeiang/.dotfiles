@@ -7,10 +7,11 @@
   home = self.lib.agentHomes.pi;
   json = pkgs: name: value: (pkgs.formats.json {}).generate name value;
 
-  # Off until `/check on` in a session; the flag is the default for new sessions.
+  # `enabled` is the review of each run and plan, off until `/check on` in a session; questions and
+  # change reviews always work. The first model is also the checker agent's in pi-extensions.
   check = {
     enabled = false;
-    models = ["anthropic/claude-fable-5-2:medium" "openai-codex/gpt-6.1-sol:medium" "anthropic/claude-opus-5-5:medium" "mistral/deepseek-v4-1-flash-1017:max"];
+    models = ["anthropic/claude-opus-5-5:medium" "anthropic/claude-fable-5-2:medium" "openai-codex/gpt-6.1-sol:medium" "mistral/deepseek-v4-1-flash-1017:max"];
   };
 
   language = languageId: extensions: {inherit languageId extensions;};
@@ -170,7 +171,7 @@
   };
 
   # The agents in pi-extensions load their extensions by these names.
-  ownExtensions = ["browser" "check" "codemode" "emphasis" "footer" "github" "goal" "guards" "images" "lint" "loadout" "lsp" "nix" "papercuts" "plan" "questionnaire" "scratch" "server-compaction" "skill-mentions" "tool-docs" "turn-time" "usage" "workspace"];
+  ownExtensions = ["browser" "check" "codemode" "emphasis" "footer" "github" "goal" "guards" "hints" "images" "lint" "loadout" "lsp" "nix" "papercuts" "plan" "questionnaire" "scratch" "server-compaction" "skill-mentions" "tool-docs" "turn-time" "usage" "workspace"];
 
   # Kept out of the model's tool list; scripts still call them.
   loadout.hidden = [
@@ -188,9 +189,9 @@ in {
       // {
         pi-web-access = "${piExtensions}/node_modules/pi-web-access";
       };
-    # The instructions, agents, and pi's own skills live with the extensions they describe.
-    own = kind:
-      lib.mapAttrs' (name: _: lib.nameValuePair "${home}/${kind}/${name}" {source = "${piExtensions}/${kind}/${name}";})
+    # The instructions, agents, pi's own skills, and the prompt templates live with the extensions they describe.
+    own = kind: target:
+      lib.mapAttrs' (name: _: lib.nameValuePair "${home}/${target}/${name}" {source = "${piExtensions}/${kind}/${name}";})
       (builtins.readDir "${inputs.pi-extensions}/${kind}");
   in {
     # The terminal-browser skill drives the CLI directly; the browser tool uses the same package.
@@ -220,7 +221,9 @@ in {
         "${home}/AGENTS.md".source = "${piExtensions}/prompts/AGENTS.md";
       }
       // lib.mapAttrs' (name: source: lib.nameValuePair "${home}/extensions/${name}" {inherit source;}) extensions
-      // own "agents"
-      // own "skills";
+      // own "agents" "agents"
+      // own "skills" "skills"
+      # pi reads templates from prompts/, which in pi-extensions holds AGENTS.md.
+      // own "templates" "prompts";
   };
 }
