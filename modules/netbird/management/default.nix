@@ -107,11 +107,13 @@
           # The Legion setup key also adds new enrollments here.
           Legion.peers = builtins.attrNames peers;
           blocky.peers = blockyNodes;
+          zakkart.peers = ["zakkart"];
           # Assigned through users' auto_groups; members are not declared.
           infra_admin = {};
           artemis_services = {};
           vpn = {};
           members = {};
+          zakkart_ssh = {};
         }
         // lib.mapAttrs (_: z: {inherit (z) peers;}) zones;
 
@@ -316,6 +318,12 @@
           home-network = policy "Home Network Access" {
             sources = ["infra_admin"];
             destinationResource = resource "Home Network";
+          };
+          zakkart-ssh = policy "zakkart SSH Access" {
+            sources = ["zakkart_ssh"];
+            destinations = ["zakkart"];
+            protocol = "tcp";
+            ports = ["22"];
           };
         }
         // lib.mapAttrs' (group: z:
