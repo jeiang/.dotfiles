@@ -68,12 +68,6 @@ in {
       adminPasswordHashFile = config.sops.secrets."portfolio/admin-password-hash".path;
     };
 
-    # Stealth release, at the owner's request: the lectures answer at their
-    # address but are not indexed, are left out of every sitemap and feed,
-    # and the main site and blog do not link to them. Remove this line to
-    # launch.
-    systemd.services.portfolio.environment.PORTFOLIO_LEARN_STEALTH = "1";
-
     backups.jobs.portfolio.schedule = {
       onCalendar = "00/12:00";
       randomizedDelaySec = "1h";
