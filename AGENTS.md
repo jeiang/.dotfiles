@@ -213,8 +213,8 @@ on its `legion.services.<name>.node`.
 - Shared agent skills change by bumping the `agent-skills` input. Entry
   names come from its `lib.entries`, never from the built package.
 - The `llm-agents` input's `nixpkgs` must not follow ours.
-- pi's extensions, instructions, agents, and own skills change by bumping
-  the `pi-extensions` input, which also pins pi-web-access. Every
+- pi's extensions, instructions, agents, own skills, and prompt templates
+  change by bumping the `pi-extensions` input, which also pins pi-web-access. Every
   extension is linked into
   `~/.pi/agent/extensions/<name>`, the path the pi agents load. A skill in pi-extensions replaces the shared skill of
   the same name. pi rewrites `settings.json`, so hjem copies it.
