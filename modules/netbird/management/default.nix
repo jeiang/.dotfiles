@@ -142,6 +142,11 @@
           role = "user";
           auto_groups = ["vpn" "members"];
         };
+        noel = {
+          id = "CiQzYmI2M2UxMi00ZGQ1LTQzYTItYTdjZi00ODllNzkzMjZmNTESHXBvY2tldGlkLWQ4dDljY21qa202MDAwOGJhaW4w";
+          role = "user";
+          auto_groups = ["zakkart_ssh"];
+        };
       };
 
       service_users = {
