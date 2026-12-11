@@ -58,7 +58,7 @@
     trinidad = {
       name = "Trinidad";
       peers = ["artemis"];
-      users = "infra_admin";
+      users = "vpn";
     };
   };
 
