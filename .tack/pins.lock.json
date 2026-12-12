@@ -211,12 +211,12 @@
     "type": "github",
     "owner": "Homebrew",
     "repo": "brew",
-    "rev": "555f92abda69866e29cc7944cb9b3c03d419aeff",
-    "narHash": "sha256-bxu9McXGSjwiW3fJs4J66zCYGxgIavnA6JspstXKw4k=",
-    "lastModified": 1796916920,
+    "rev": "85d1aa5caafd9b56e9432d99faf8862ab075d7fa",
+    "narHash": "sha256-gEqMfvEdn2mhGU+SlWTHXVMbi1I5pBmtUiYNlRrurPk=",
+    "lastModified": 1797042566,
     "archive": {
-      "hash": "sha256-RU0K1XyqGMqdSTISTzttIbPA9wjjghCNGycvgqTBlFY=",
-      "outHash": "sha256-tC6N2jOSYf5kiBS9u1mfoSzaz+RIYLYyuev9rXTDSIU="
+      "hash": "sha256-YCjYYq9IqZ6k+U8mH+HGjs4bWN943TfZrV+n9GI7de0=",
+      "outHash": "sha256-cTAR+c1Vpg+So2NdCMnthyA82BlKmBzj4zvLYNur2mc="
     },
     "public": true
   },
@@ -224,12 +224,12 @@
     "type": "github",
     "owner": "Homebrew",
     "repo": "homebrew-cask",
-    "rev": "3b25631c7cb26f0d58b2f3ce75b82e20af06ad28",
-    "narHash": "sha256-8FJK+cRjv7Mc2fDWsb9OmYD9cD5u4rUfNm4tfO4dCAc=",
-    "lastModified": 1796959030,
+    "rev": "955e333c6357c6dbdcb93a82d55265e32ca1d935",
+    "narHash": "sha256-NuHFEDyRA6GhIfL0ZdKeyf/SDcHvNkNBQj4EPuAF7Bg=",
+    "lastModified": 1797052553,
     "archive": {
-      "hash": "sha256-btmSEOB8E+q+wVabUDJBTtHRFw8TFW3oA7LIQpzuC58=",
-      "outHash": "sha256-4L3BzK1+wR+RSE61fRHT5kRRksjjxQaPM2MsLiSPpOY="
+      "hash": "sha256-eQxjKFM4S9jeEjx5OIbb1CgTBIaxZBZpCfV2MeKUSZw=",
+      "outHash": "sha256-epSN4PAPXBmzin/L7g8yhX9VRW20s383Wmb6lvflj7M="
     },
     "public": true
   },
@@ -237,12 +237,12 @@
     "type": "github",
     "owner": "Homebrew",
     "repo": "homebrew-core",
-    "rev": "f6c737da2efe9a6efeafdcb7eb5204580817c745",
-    "narHash": "sha256-2BIezzkXgs/Tewx2CXN/Ds8V+TwHons7+oR/XgfxsdY=",
-    "lastModified": 1796961024,
+    "rev": "d8460bb55bae11bf9b95e9f23f35b3a104e01e60",
+    "narHash": "sha256-hFGkjAMF2c5Id4TTuLHm5mHxqIQo984yXzj03I4BLng=",
+    "lastModified": 1797052733,
     "archive": {
-      "hash": "sha256-HSK8bpgf4jKgLwAxoGsBG+kn3Q1Kwp8VF6f6a0fZwmI=",
-      "outHash": "sha256-M93sqXI8w50uD3TYUwOM7m5a+g85MRghQt/9ExN4UNo="
+      "hash": "sha256-eSx31Kv4xYxv2luR4n7ucEMfR9s2Pnfls026zcgFoOw=",
+      "outHash": "sha256-HHtNC9UhTzP3qFi3rh80rVwJcdA9oRsPAYDk8WLVaWE="
     },
     "public": true
   },
@@ -250,9 +250,9 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "eb7ead95624268cf59d45f1cb9076a5e15f4c77d",
-    "narHash": "sha256-IAQzgbFdR62fgdX9b4Wx51//UkwGpr2NQnlmKmlkYr8=",
-    "lastModified": 1796934624,
+    "rev": "9728a2f9a925dd06e74503be9fd74493eb39cafe",
+    "narHash": "sha256-IxCXW1gdMJKA6RfHUS5aHzsKx0jt8Kcc/Thq630Tqq4=",
+    "lastModified": 1797015417,
     "public": true
   },
   "impermanence": {
@@ -288,9 +288,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "3c86edb22294daf3848ca9a86b0577276c52abb1",
-    "narHash": "sha256-0ThEGATk7lA6i6XuNk+7shuDdQKscnc73Q73aaS7zh0=",
-    "lastModified": 1796951918,
+    "rev": "a56d4f6e025bd98cbf36a128ad7581a9e39f97bf",
+    "narHash": "sha256-+85yqJz8wc0qVYorRYUoYJBJZegqcu7f0i8qqzbowQE=",
+    "lastModified": 1797051544,
     "public": true
   },
   "mac-toolkit": {
@@ -338,9 +338,9 @@
     "type": "github",
     "owner": "natsukium",
     "repo": "mcp-servers-nix",
-    "rev": "120a121ace4620c4650d3d4fb6dde67af75b56ef",
-    "narHash": "sha256-0etfuHyln2UP9exnhZTN5XPKlvGmiScZfss6zsb22ow=",
-    "lastModified": 1796965750,
+    "rev": "a80414d3d77e380ddb7200377f6754989c29bc19",
+    "narHash": "sha256-3dxeQtuTRfbTqWE3wlqvm8FVi31URREvUTb02rzsOrk=",
+    "lastModified": 1797029163,
     "public": true
   },
   "media-organizer": {
@@ -452,9 +452,9 @@
     "type": "github",
     "owner": "Infinidoge",
     "repo": "nix-minecraft",
-    "rev": "0a180b95c03cb7d00129cd553a20e40eb0468663",
-    "narHash": "sha256-To6q13BgKd+gaqgvA7wIfqDdT4SLa9mHpbeyT1y08fo=",
-    "lastModified": 1796911621,
+    "rev": "c3fae57e86f7a6fa12dafaeeeb9821961e80c75d",
+    "narHash": "sha256-XDqQrWiTh94vVVGEsCW/Dm9NGTDI2dKGlr+X6prLRd4=",
+    "lastModified": 1797000092,
     "public": true
   },
   "nix-topology": {
@@ -513,9 +513,9 @@
   },
   "rex": {
     "type": "tarball",
-    "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3133.tar.gz",
-    "narHash": "sha256-KsOwNKgwyN/2gPp7ucww8malXXGE/hk6cSiOkctJdao=",
-    "lastModified": 1796942982
+    "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3175.tar.gz",
+    "narHash": "sha256-Di5UsftYILzeRBISrX6zw61P/5tYTLnbjQ4LogGDc9I=",
+    "lastModified": 1797034379
   },
   "ripper": {
     "type": "github",
