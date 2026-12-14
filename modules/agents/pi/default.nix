@@ -173,7 +173,7 @@
   };
 
   # The agents in pi-extensions load their extensions by these names.
-  ownExtensions = ["browser" "check" "codemode" "emphasis" "footer" "github" "goal" "guards" "hints" "images" "lint" "loadout" "lsp" "nix" "papercuts" "plan" "questionnaire" "retry" "runlog" "scratch" "server-compaction" "skill-mentions" "tool-docs" "turn-time" "usage" "workspace"];
+  ownExtensions = ["atel" "browser" "check" "codemode" "emphasis" "footer" "github" "goal" "guards" "hints" "images" "lint" "loadout" "lsp" "nix" "papercuts" "plan" "questionnaire" "retry" "runlog" "scratch" "server-compaction" "skill-mentions" "tool-docs" "turn-time" "usage" "workspace"];
 
   # Kept out of the model's tool list; scripts still call them.
   loadout.hidden = [
@@ -197,7 +197,7 @@ in {
       (builtins.readDir "${inputs.pi-extensions}/${kind}");
   in {
     # The terminal-browser skill drives the CLI directly; the browser tool uses the same package.
-    environment.systemPackages = [self.packages.${system}.pi inputs.pi-extensions.packages.${system}.terminal-browser];
+    environment.systemPackages = [self.packages.${system}.atel self.packages.${system}.pi inputs.pi-extensions.packages.${system}.terminal-browser];
 
     hjem.users.${self.lib.facts.userName}.files =
       {
