@@ -11,7 +11,7 @@
   # change reviews always work. The first model is also the checker agent's in pi-extensions.
   check = {
     enabled = false;
-    models = ["anthropic/claude-opus-5-5:medium" "anthropic/claude-fable-5-2:medium" "openai-codex/gpt-6.1-sol:medium" "mistral/deepseek-v4-1-flash-1017:max"];
+    models = ["anthropic/claude-opus-5-5:medium" "anthropic/claude-fable-5-2:medium" "mistral/deepseek-v4-1-flash-1017:max"];
   };
 
   language = languageId: extensions: {inherit languageId extensions;};
@@ -37,7 +37,6 @@
       "mistral/deepseek-v4-1-flash-1017"
       "mistral/mistral-large-4"
       "mistral/zai-glm-5-3"
-      "openai-codex/*"
     ];
     # DeepSeek's thinkingLevelMap offers off, low, high, and max only.
     modelThinkingLevels."mistral/deepseek-v4-1-flash-1017" = "max";
