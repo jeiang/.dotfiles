@@ -37,6 +37,7 @@
       "mistral/deepseek-v4-1-flash-1017"
       "mistral/mistral-large-4"
       "mistral/zai-glm-5-3"
+      "google/*"
     ];
     # DeepSeek's thinkingLevelMap offers off, low, high, and max only.
     modelThinkingLevels."mistral/deepseek-v4-1-flash-1017" = "max";
