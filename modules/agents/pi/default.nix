@@ -14,6 +14,49 @@
     models = ["anthropic/claude-opus-5-5:medium" "anthropic/claude-fable-5-2:medium" "mistral/deepseek-v4-1-flash-1017:max"];
   };
 
+  # qwengine on artemis; zakkart reaches it through `ssh -L 8095:127.0.0.1:8095 artemis.jeiang.vpn`.
+  models.providers.qwengine = {
+    name = "qwengine (artemis)";
+    baseUrl = "http://127.0.0.1:${toString self.lib.qwenginePort}/v1";
+    api = "openai-completions";
+    # qwengine needs no key; pi lists a provider only once it has one.
+    apiKey = "qwengine";
+    compat = {
+      supportsStore = false;
+      supportsReasoningEffort = true;
+      thinkingFormat = "openai";
+      maxTokensField = "max_tokens";
+      # Folding a later prompt or tool change into the first message would re-prefill the whole session.
+      supportsMidConvoSystemMessages = true;
+    };
+    models = [
+      {
+        id = "qwengine";
+        name = "Qwen4 35B A3B";
+        reasoning = true;
+        # The server reasons at off, low, high, or xhigh; minimal and medium send the level it treats them as.
+        thinkingLevelMap = {
+          off = "off";
+          minimal = "low";
+          low = "low";
+          medium = "high";
+          high = "high";
+          xhigh = "xhigh";
+        };
+        input = ["text"];
+        contextWindow = 524288;
+        # The server refuses a larger max_tokens.
+        maxTokens = 8192;
+        cost = {
+          input = 0;
+          output = 0;
+          cacheRead = 0;
+          cacheWrite = 0;
+        };
+      }
+    ];
+  };
+
   language = languageId: extensions: {inherit languageId extensions;};
   # A catalog server runs under pi-devshell-exec: inside the devshell of its root (a worktree's own)
   # and, when that lacks the command, from nixpkgs. The lsp extension starts a server on the first file
@@ -38,6 +81,7 @@
       "mistral/mistral-large-4"
       "mistral/zai-glm-5-3"
       "google/*"
+      "qwengine/qwengine"
     ];
     # DeepSeek's thinkingLevelMap offers off, low, high, and max only.
     modelThinkingLevels."mistral/deepseek-v4-1-flash-1017" = "max";
@@ -207,6 +251,7 @@ in {
           permissions = "0600";
         };
         "${home}/check.json".source = json pkgs "check.json" check;
+        "${home}/models.json".source = json pkgs "models.json" models;
         "${home}/loadout.json".source = json pkgs "loadout.json" loadout;
         "${home}/subagent.json".source = json pkgs "subagent.json" {maxConcurrent = 3;};
         # pi rewrites mcp.json when /mcp changes exposure; sign in once with `pi mcp login superlogical` (Rex Beta Discord).
