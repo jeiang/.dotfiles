@@ -1,11 +1,6 @@
 {self, ...}: {
-  flake.lib.qwenginePort = 8095;
-
-  # qwengine runs by hand on artemis; these keep its files and its memory across reboots and load.
+  # Memory and power settings for running qwengine by hand on artemis.
   nixos.modules.workstation = {lib, ...}: {
-    # Model files and saved sessions for `qwengine serve --session-dir`.
-    persistence.data.directories = ["qwengine"];
-
     boot = {
       # Huge pages only where asked for: qwengine marks its n-gram table and KV.
       kernelParams = ["transparent_hugepage=madvise"];
