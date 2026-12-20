@@ -211,12 +211,12 @@
     "type": "github",
     "owner": "Homebrew",
     "repo": "brew",
-    "rev": "72d39354bad5dab5fa47756bbfaa8fecda762cab",
-    "narHash": "sha256-Tbr0d7vAeXWHhBUcOGAGj9hxPtocT/vWI1zcSienGBU=",
-    "lastModified": 1797654969,
+    "rev": "f629e4d96a56b10d8e2f77ddf1095d03bec35b9f",
+    "narHash": "sha256-qXH/nojDvSQNlnwMV6hXtHfSmFSCgekGLSYcbXqhQBs=",
+    "lastModified": 1797737971,
     "archive": {
-      "hash": "sha256-WTKS6a7uA/yXWk3ktPkC5HNotf7sbjnBVCQXpaqLiAE=",
-      "outHash": "sha256-n6A2xJwuEE23UwBZyHRxP3+nXZP6q9/W8eZ0Y7PtpYM="
+      "hash": "sha256-//WVtBKcW2LS+5pWvJgaSGE+OXPQ7GqehC52qbWQNvQ=",
+      "outHash": "sha256-d6S2D3bWDV8+0KUFPP4oj76DS9thF5PAKeLOwnm+fp4="
     },
     "public": true
   },
@@ -224,12 +224,12 @@
     "type": "github",
     "owner": "Homebrew",
     "repo": "homebrew-cask",
-    "rev": "51859076b7eff81cbec6ec47a081d0a92e30d263",
-    "narHash": "sha256-6lX/IyUe9xl+mfIKVw59SFpwvSXffhRUOoF21twVp64=",
-    "lastModified": 1797657897,
+    "rev": "4b46665e2d689404be0c1e3783c4c57ab5c0b36e",
+    "narHash": "sha256-D2HfKmCXEMDI0NBlT5FJ6Awy2k0kChyHc2/8eMrdMnQ=",
+    "lastModified": 1797737239,
     "archive": {
-      "hash": "sha256-8xCI4ACrHBtBWckPI2Io6LlDvOcRWFa7xXtpUvtRUfk=",
-      "outHash": "sha256-tKsDzaFE4UeJftTD5szbfvr3ghVnhk05J87klArmP9g="
+      "hash": "sha256-QILemIiT3bhe+MIwRxAxaB2JnJfxKS5gpXyhPw3iarA=",
+      "outHash": "sha256-IbD0mWAksAy/QWxLfaMFDExgiSoipHpXhp6dczrlZDM="
     },
     "public": true
   },
@@ -237,12 +237,12 @@
     "type": "github",
     "owner": "Homebrew",
     "repo": "homebrew-core",
-    "rev": "cf14293b9fd504b04cb011540b6521afec37854a",
-    "narHash": "sha256-Gd58Ua/XuBMwfGJUSOVCg1fAF+qzBTO05Nt551107/c=",
-    "lastModified": 1797657672,
+    "rev": "321fdedd502a9d69f041e5d69687ffe253fb5e22",
+    "narHash": "sha256-f9hf9kITHQ9H6jTMS3e8DuYC7FQ/kR+Uj7QUHTL87RM=",
+    "lastModified": 1797743013,
     "archive": {
-      "hash": "sha256-v5LB8ZtM+kfIZgu5zBTMQjOCAyvPXKR2iyEws9f+DUI=",
-      "outHash": "sha256-0oh4Z5sYqMgEnjit6DLM900xGajYN9qXwutwPek3Rso="
+      "hash": "sha256-ktMpn1nb3RR627uCd6j2kDBzd4HRFbygex4OcuTnOXw=",
+      "outHash": "sha256-LrSyv/S4/YlHTZ9t0gi3I/kFIAZZ3n55amDIbtrjdsc="
     },
     "public": true
   },
@@ -250,9 +250,9 @@
     "type": "github",
     "owner": "hyprwm",
     "repo": "Hyprland",
-    "rev": "d709fb08229598b992fdaf579a249ea408ea47df",
-    "narHash": "sha256-CBQRoMe/Ib3OLNocX3iablK7OusMPs7fISvEu/Dy6zM=",
-    "lastModified": 1797616390,
+    "rev": "4e734b41349341dd8453834a1dcd5ce7406e2129",
+    "narHash": "sha256-TJM+BZkrKdTe+koK89VL31FaFq8TdcWlkTY5UHpbNII=",
+    "lastModified": 1797706322,
     "public": true
   },
   "impermanence": {
@@ -289,9 +289,9 @@
     "type": "github",
     "owner": "numtide",
     "repo": "llm-agents.nix",
-    "rev": "9343ca96b1da1a6b6b8674b2c004cbbfdb0799aa",
-    "narHash": "sha256-nYrFcALpeVbhKBiIHAhUuQfiTJlF3mnRADLXWe1F6vw=",
-    "lastModified": 1797656252,
+    "rev": "2aba2cbf9dbacc21b5bef1b07dc3ac64178449f5",
+    "narHash": "sha256-0ygJ2PC989lwt3gtBCYCCJUcCJihj7ExJPWvkYfYbow=",
+    "lastModified": 1797739758,
     "public": true
   },
   "mac-toolkit": {
@@ -453,9 +453,9 @@
     "type": "github",
     "owner": "Infinidoge",
     "repo": "nix-minecraft",
-    "rev": "7696b3bb7beb5c19386679811cd1a318a62fac39",
-    "narHash": "sha256-S8yjC8WbtQ7WjpmK/CESab7bcPfTArRPh5tThv2RN00=",
-    "lastModified": 1797655726,
+    "rev": "677adc1efe5da190dc3206ee21f05c13cf72cc59",
+    "narHash": "sha256-SyKCDuYGzM50buOTN7E5lTBCG/o9ZfNX0AWGad1O0m0=",
+    "lastModified": 1797741502,
     "public": true
   },
   "nix-topology": {
@@ -514,9 +514,9 @@
   },
   "rex": {
     "type": "tarball",
-    "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.1.0-snapshot.3518.tar.gz",
-    "narHash": "sha256-SMdQzzUdTzfDqIBzEzLIjv4Ov2EffjWd/eG7rGk1rOc=",
-    "lastModified": 1797633333
+    "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.1.0-snapshot.3539.tar.gz",
+    "narHash": "sha256-b6S+/v9wCMcCpPxt8NGyciadMlAljQPvS7YaLjOwMrY=",
+    "lastModified": 1797742684
   },
   "ripper": {
     "type": "github",
