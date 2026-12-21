@@ -55,7 +55,7 @@ in {
         wantedBy = ["multi-user.target"];
         serviceConfig = {
           ExecStart = lib.escapeShellArgs [
-            (lib.getExe pkgs.hath-rust)
+            (lib.getExe self.packages.${pkgs.stdenv.hostPlatform.system}.hath-rust)
             "--port"
             (toString port)
             "--cache-dir"
