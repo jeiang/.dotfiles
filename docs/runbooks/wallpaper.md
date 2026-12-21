@@ -101,5 +101,6 @@ Every scripted route for zakkart was tested live on macOS 26 and failed:
 - Editing `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist`
   directly made WallpaperAgent reset the entire store to factory defaults.
 
-With the artemis desktop aspect imported, `hyprctl hyprpaper reload` no longer exists in hyprpaper 0.8;
-the directory `path` with `timeout` and `order` is the only rotation surface.
+With the artemis desktop aspect imported, hyprpaper 0.8 has no
+`hyprctl hyprpaper reload`; the directory `path` with `timeout` and `order`
+is the only rotation surface.
