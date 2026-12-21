@@ -36,6 +36,8 @@
       "anthropic/claude-fable-5-2"
       "mistral/deepseek-v4-1-flash-1017"
       "mistral/mistral-large-4"
+      "mistral/mistral-5-flash"
+      "mistral/mistral-5-nano"
       "mistral/zai-glm-5-3"
       "google/*"
     ];
@@ -62,6 +64,8 @@
       "anthropic/claude-fable-5-2"
       "mistral/deepseek-v4-1-flash-1017"
       "mistral/mistral-large-4"
+      "mistral/mistral-5-flash"
+      "mistral/mistral-5-nano"
       "mistral/zai-glm-5-3"
     ] (_: {reserveTokens = 300000;});
     lsp = {
