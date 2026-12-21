@@ -11,7 +11,7 @@
   # change reviews always work. The first model is also the checker agent's in pi-extensions.
   check = {
     enabled = false;
-    models = ["anthropic/claude-opus-5-5:medium" "anthropic/claude-fable-5-2:medium" "mistral/deepseek-v4-1-flash-1017:max"];
+    models = ["anthropic/claude-opus-5-5:medium" "anthropic/claude-fable-5-2:medium" "opencode-go/deepseek-v4.1-flash:max"];
   };
 
   language = languageId: extensions: {inherit languageId extensions;};
@@ -26,23 +26,24 @@
 
   # pi rewrites settings.json when a session changes a setting, so it is a copy.
   settings = pkgs: {
-    defaultProvider = "mistral";
-    defaultModel = "deepseek-v4-1-flash-1017";
+    defaultProvider = "opencode-go";
+    defaultModel = "deepseek-v4.1-flash";
     # /model opens on these; Tab there shows every model.
     enabledModels = [
       "anthropic/claude-opus-5-5"
       "anthropic/claude-sonnet-5-5"
       "anthropic/claude-haiku-5-5"
       "anthropic/claude-fable-5-2"
-      "mistral/deepseek-v4-1-flash-1017"
-      "mistral/mistral-large-4"
-      "mistral/mistral-5-flash"
-      "mistral/mistral-5-nano"
-      "mistral/zai-glm-5-3"
-      "google/*"
+      "google/gemini-4-carbon"
+      "google/gemini-4-neon"
+      "google/gemini-helium"
+      "opencode-go/*-free"
+      "opencode-go/glm-5.4"
+      "opencode-go/kimi-k3.1-pro"
+      "opencode-go/deepseek*"
     ];
-    # DeepSeek's thinkingLevelMap offers off, low, high, and max only.
-    modelThinkingLevels."mistral/deepseek-v4-1-flash-1017" = "max";
+    # DeepSeek V4.1 Flash's thinkingLevelMap offers low, high, and max only.
+    modelThinkingLevels."opencode-go/deepseek-v4.1-flash" = "max";
     # pi's own bash stays off; scripts run commands with run(). pi starts grep inactive.
     defaultTools = ["-bash" "+codemode" "+grep"];
     # The codemode extension in pi-extensions wraps the built-in one.
@@ -62,11 +63,7 @@
       "anthropic/claude-sonnet-5-5"
       "anthropic/claude-haiku-5-5"
       "anthropic/claude-fable-5-2"
-      "mistral/deepseek-v4-1-flash-1017"
-      "mistral/mistral-large-4"
-      "mistral/mistral-5-flash"
-      "mistral/mistral-5-nano"
-      "mistral/zai-glm-5-3"
+      "opencode-go/deepseek-v4.1-flash"
     ] (_: {reserveTokens = 300000;});
     lsp = {
       # The first start of a catalog server can fetch it from the binary cache.
