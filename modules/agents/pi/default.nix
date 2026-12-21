@@ -30,6 +30,7 @@
     defaultModel = "deepseek-v4.1-flash";
     # /model opens on these; Tab there shows every model.
     enabledModels = [
+      "anthropic/claude-opus-5-6"
       "anthropic/claude-opus-5-5"
       "anthropic/claude-sonnet-5-5"
       "anthropic/claude-haiku-5-5"
@@ -59,6 +60,7 @@
     # pi compacts mid-run at the window minus the reserve: 700k on these 1M models. Without one it
     # waits for pi's 16k default and compacts at 98.4%.
     compaction.modelOverrides = lib.genAttrs [
+      "anthropic/claude-opus-5-6"
       "anthropic/claude-opus-5-5"
       "anthropic/claude-sonnet-5-5"
       "anthropic/claude-haiku-5-5"
