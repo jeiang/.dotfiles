@@ -94,7 +94,7 @@ in {
             exit 1
           fi
 
-          # Anyone with repository access can write a status, so it only says when to look. The system is what main evaluates to.
+          # A commit status only says when to look; the system is what main evaluates to.
           new=$(nix eval --option allow-import-from-derivation false --raw "github:${repo}/$rev#nixosConfigurations.${host}.config.system.build.toplevel.outPath")
           if [[ $new != "$reported" ]]; then
             echo "CI reported $reported for $rev, which evaluates to $new" >&2

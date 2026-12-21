@@ -56,22 +56,22 @@ on its `legion.services.<name>.node`.
 - `modules/<domain>/`: related features grouped by domain, not by host:
   `flake/` (flake-parts plumbing), `base/` (every host), `netbird/`,
   `edge/`, `observability/`, `services/`, `backups/`, `desktop/`,
-  `gaming/`, `media/`, `ai/`, `shell/`, `agents/`, `darwin/`. A feature is
+  `gaming/`, `media/`, `shell/`, `agents/`, `darwin/`. A feature is
   `<domain>/<feature>.nix` or `<domain>/<feature>/`, holding every class it
   applies to and its package (`package.nix`). It contributes to aspects,
   never to a host it does not own:
   - every host: `shared.modules.base`, `nixos.modules.base`,
     `darwin.modules.base`;
-  - artemis and zakkart: `shared.modules.workstation`,
-    `nixos.modules.workstation`, `darwin.modules.workstation`;
+  - artemis and zakkart share `shared.modules.workstation`; artemis
+    imports `nixos.modules.workstation`, and zakkart imports
+    `darwin.modules.workstation`;
   - artemis: `gaming`, `media`, and `impermanence`; no host imports
-    `nixos.modules.desktop` (Hyprland, Sunshine, hypr-rdp, PipeWire), so
-    its features stay off until one does. Without a session, `gaming`'s
-    client side (Steam, gamescope, gamemode, MangoHud) never runs and
-    `gaming.pauseUnits` never fires; only its Minecraft and Factorio
-    servers are live;
-    `nixos.modules.artemis` holds only artemis's own hardware, persist
-    backup, GitHub mirror, and pairings;
+    `nixos.modules.desktop`, so no graphical session starts by default.
+    Minecraft is enabled and Factorio is disabled. The `gaming` aspect
+    still installs its client packages; `gaming.pauseUnits` fires only
+    when gamemode runs;
+    `nixos.modules.artemis` owns artemis's hardware, boot, networking,
+    services, persistence backup, GitHub mirror, and pairings;
   - Legion: `nixos.modules.legion` and `nixos.modules.<service>`.
 - A registration option (`persistence.*`, `backups.persist.*`,
   `gaming.pauseUnits`, `monitoredUnits`) is declared in
@@ -205,7 +205,6 @@ on its `legion.services.<name>.node`.
   makes IPv4 inbound impossible; peers arrive over IPv6.
 - Minecraft enters only through ricklent's stream proxy, never a home
   firewall opening. Its whitelist is declared in Nix.
-- Model weights and caches never go in the Nix store.
 
 ### zakkart and agent tooling
 

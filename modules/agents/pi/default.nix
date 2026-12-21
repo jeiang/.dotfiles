@@ -47,7 +47,7 @@
     defaultTools = ["-bash" "+codemode" "+grep"];
     # The codemode extension in pi-extensions wraps the built-in one.
     extensions = ["-builtin:codemode"];
-    # pi waits five minutes on a silent provider by default; two retries a stalled request sooner.
+    # Set the silent-provider idle timeout to two minutes.
     httpIdleTimeoutMs = 120000;
     # only: the model sees codemode plus model-only tools (check); every other tool is called from scripts.
     # The budget lists every callable tool (about 10k tokens); unlisted ones lose their guidelines.

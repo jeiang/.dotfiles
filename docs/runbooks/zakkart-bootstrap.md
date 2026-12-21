@@ -26,10 +26,10 @@ It owns the daemon and `/etc/nix/nix.conf` from here on; nix-darwin's own
 
 ## 3. Sign into the App Store
 
-Sign in before the first activation. Install Bitwarden, Wipr 2, Xcode and
-Yubico Authenticator from the App Store by hand: Spotlight does not index
-Bitwarden and Wipr 2, so `mas` would reinstall them on every switch, and the
-flake installs no App Store apps.
+Sign in before the first activation. Install Bitwarden, Wipr 2, Xcode,
+Yubico Authenticator, and Office from the App Store by hand: Spotlight does
+not index Bitwarden and Wipr 2, so `mas` would reinstall them on every switch,
+and the flake installs no App Store apps.
 
 ## 4. Clone the repo
 
@@ -105,7 +105,7 @@ dscl . -read /Users/aidanp UserShell   # should end in .../bin/fish (the wrapped
 echo $SSH_AUTH_SOCK                     # .../Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock
 brew list --cask                        # matches modules/darwin/homebrew.nix's `casks`
 brew list --formula                     # matches `brews`
-mas list                                # Yubico Authenticator and Xcode; Spotlight may omit Bitwarden and Wipr 2
+mas list                                # Office, Yubico Authenticator and Xcode; Spotlight may omit Bitwarden and Wipr 2
 ```
 
 NetBird is nix-managed (`modules/netbird/client-darwin.nix`): nix-darwin's

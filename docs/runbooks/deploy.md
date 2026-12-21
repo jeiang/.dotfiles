@@ -19,7 +19,7 @@ user's approval for that action and target.
   minutes. A system that was rolled back is not tried again. It never
   reboots a host, so a new kernel waits for the operator. On artemis it
   fails instead of switching when the kernel, the initrd or a persistence
-  entry differs from the booted system, and its timer stops while a game
+  entry differs from the booted system, and its timer stops when gamemode
   runs. An updater failure raises `SystemdUnitFailed`. `just status`
   compares each host with `main`.
 - A manual deploy is for what the upgrade cannot do: artemis with `--boot`,

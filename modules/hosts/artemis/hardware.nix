@@ -11,7 +11,6 @@ in {
       # MangoHud's own pci_dev format drops the domain's leading zeros.
       short = lib.removePrefix "000" dgpuPci;
     };
-    artemisDgpuTarget = "gfx1201";
     artemisDgpuDevice = {
       # card* and renderD* numbering is not boot-stable, so consumers that take
       # a path use these by-PCI-address names.

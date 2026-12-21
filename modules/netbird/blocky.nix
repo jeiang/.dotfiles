@@ -37,7 +37,7 @@
           loading = {
             # Answer from the cache and upstreams while the lists download.
             strategy = "fast";
-            # hagezi's tif list is ~2M lines; the 5s default cuts it off mid-download.
+            # The large hagezi list needs longer than the 5s default download timeout.
             downloads.timeout = "2m";
           };
           denylists.ads = [
@@ -84,7 +84,7 @@
       {
         after = [self.lib.netbirdUnit];
         wants = [self.lib.netbirdUnit];
-        # The hagezi lists hold ~2.4M entries (~390 MB resident); a refresh parses the new set while the old one is live.
+        # A refresh parses the new hagezi lists while the old ones are live, so allow memory headroom.
         serviceConfig.MemoryMax = "1G";
       }
       (lib.mkIf meshOnly {

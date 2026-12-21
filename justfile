@@ -79,7 +79,8 @@ deploy system *args:
   done
   exec deploy ".#$system" "$@" -- --max-jobs 0 --option builders ""
 
-# Regenerate .sops.yaml from the shards each host reads; the sops-config check fails while it is stale
+# Regenerate .sops.yaml from consumer shards, the admin stash, and disabled shards.
+# The sops-config check fails while it is stale.
 sops-config:
   nix eval --raw '.#lib.sopsConfig' > .sops.yaml.tmp && mv .sops.yaml.tmp .sops.yaml
 
@@ -123,7 +124,8 @@ linode-drift:
 disko-format system sudo="sudo":
   {{sudo}} disko -f .#{{system}} --mode destroy,format,mount
 
-# Run ON artemis, as root, BEFORE switching to a persistence.* change — impermanence never migrates data into /persist on its own
+# Run ON artemis, as root, BEFORE switching to a persistence.* change.
+# Deploy with --boot and reboot: impermanence never migrates data into /persist on its own
 migrate-persist flake="." sudo="sudo":
   {{sudo}} nix shell nixpkgs#jq nixpkgs#rsync -c ./modules/hosts/artemis/migrate-persist.sh {{flake}}
 
@@ -171,16 +173,6 @@ prepush target="":
     "$g" whoami >/dev/null 2>&1 || "$g" login "$push"
     "$g" push "$out"
   fi
-
-# Generate an image with Qwen-Image 2.1 (sd-cli args, e.g. -p "..." -o out.png; add -r in.png to edit); the first run downloads the weights to ~/.cache/qwen-image-2.1
-[no-cd, positional-arguments]
-qwen-image *args:
-  nix run {{justfile_directory()}}#qwen-image -- "$@"
-
-# Copy iCloud movie files or show folders into artemis's media import queue, one verified file at a time; deletes nothing
-[no-cd, positional-arguments]
-icloud-media-import +paths:
-  nix shell {{justfile_directory()}}#rsync -c {{justfile_directory()}}/modules/media/icloud-import.sh "$(nix eval --raw {{justfile_directory()}}#deploy.nodes.artemis.hostname)" "$(nix eval --raw {{justfile_directory()}}#lib.mediaImportDir)" "$(nix eval --raw {{justfile_directory()}}#lib.mediaIncomingDir)" "$@"
 
 # The nb-nix token: $NETBIRD_TOKEN_FILE, else the one in the admin stash
 _netbird-token:
@@ -271,7 +263,7 @@ deploy-legion *args:
   printf '%s' "$summary"
   exit "$failed"
 
-# Query VictoriaMetrics with MetricsQL, e.g. `just metrics 'up == 0'`; answers over NetBird to zakkart only
+# Query VictoriaMetrics on zantark over NetBird, e.g. `just metrics 'up == 0'`; run from zakkart
 metrics query:
   curl --fail-with-body -sS --connect-timeout 5 "$(nix eval --raw '.#lib.victoriaMetricsMeshUrl')/api/v1/query" --data-urlencode query={{quote(query)}}
 
@@ -343,7 +335,3 @@ mcp-register-codex:
 
 # Register ~/.config/mcp/mcp.json's servers with Claude Code and Codex
 mcp-register: mcp-register-claude mcp-register-codex
-
-# Render mononoki-liga's built ligatures beside plain mononoki and Fira Code, and the Fira Code ones left out
-font-preview:
-  @printf '%s\n' "$(nix build --no-link --print-out-paths .#mononoki-liga-preview)"/*.png

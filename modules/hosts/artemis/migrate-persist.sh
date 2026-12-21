@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copies artemis's existing state into /persist before a persistence.* change.
-# Run on artemis as root from a checkout of the new revision, then deploy, then reboot.
+# Run on artemis as root from a checkout of the new revision, then deploy with --boot and reboot.
 # Usage: sudo ./migrate-persist.sh /path/to/flake-checkout
 
 set -euo pipefail

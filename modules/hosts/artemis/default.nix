@@ -87,7 +87,7 @@ in {
         };
       };
       kernelParams = [
-        # This host streams unattended: let amdgpu attempt an engine reset instead of leaving the GPU wedged until reboot.
+        # Let amdgpu attempt an engine reset instead of leaving the GPU wedged until reboot.
         "amdgpu.gpu_recovery=1"
         # Raphael iGPU's PSP rejects SETUP_TMR (0x80000306) on some boots, killing the amdgpu probe and deadlocking udev; stubbing the display function (19:00.0 only) removes the trigger.
         "pci-stub.ids=1002:164e"
@@ -115,7 +115,7 @@ in {
       variables = {
         AMD_VULKAN_ICD = "RADV";
         MESA_SHADER_CACHE_MAX_SIZE = "12G";
-        # Pin aquamarine to the dGPU: left alone it makes the iGPU primary and renders the whole session there.
+        # Pin aquamarine to the dGPU for graphical sessions.
         AQ_DRM_DEVICES = self.lib.artemisDgpuDevice.card;
       };
     };
@@ -167,7 +167,7 @@ in {
       # The HomeKit Wake-on-LAN Switch resolves artemis.local over mDNS before pinging it.
       avahi.enable = true;
 
-      # No screen reader on a headless box; the graphical-desktop default pulls this in.
+      # No screen reader on a headless box.
       speechd.enable = false;
 
       # The CGNAT leaves no IPv4 inbound and the ISP passes IPv6, so the default

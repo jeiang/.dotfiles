@@ -1,23 +1,29 @@
-{self, ...}: let
+{
+  self,
+  lib,
+  ...
+}: let
   target = self.lib.netbirdPeers.artemis;
-  gamePorts = [
-    {
-      port = self.lib.minecraftJavaPort;
-      proto = "tcp";
-    }
-    {
-      port = self.lib.minecraftBedrockPort;
-      proto = "tcp";
-    }
-    {
-      port = self.lib.minecraftBedrockPort;
-      proto = "udp";
-    }
-    {
+  factorioEnabled = self.nixosConfigurations.artemis.config.services.factorio.enable;
+  gamePorts =
+    [
+      {
+        port = self.lib.minecraftJavaPort;
+        proto = "tcp";
+      }
+      {
+        port = self.lib.minecraftBedrockPort;
+        proto = "tcp";
+      }
+      {
+        port = self.lib.minecraftBedrockPort;
+        proto = "udp";
+      }
+    ]
+    ++ lib.optional factorioEnabled {
       port = self.lib.factorioPort;
       proto = "udp";
-    }
-  ];
+    };
 in {
   # The proxy forwards to artemis over the mesh.
   netbird.meshFlows.game-ingress = gamePorts;
@@ -27,7 +33,7 @@ in {
     module = "game-ingress";
     units = ["nginx"];
     # UDP game traffic cannot pass the Cloudflare proxy.
-    publicHostnames = ["factorio.jeiang.dev" "mc.jeiang.dev"];
+    publicHostnames = ["mc.jeiang.dev"] ++ lib.optional factorioEnabled "factorio.jeiang.dev";
     publicPorts = gamePorts;
   };
 

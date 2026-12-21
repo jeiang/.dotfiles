@@ -5,6 +5,6 @@ puller_endpoint = "https://cache.jeiang.dev"
 
 [oidc]
 # Must match the `audience` on the github-actions issuer in
-# modules/garret/default.nix; the Pusher rejects a token minted for
+# modules/services/garret/default.nix; the Pusher rejects a token minted for
 # anything else.
 audience = "https://cache-push.jeiang.dev/"
