@@ -312,13 +312,13 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "mail-organizer",
-    "rev": "2f7963d11b2e70a9c1783b8fbc3c42c4c5d6073a",
-    "narHash": "sha256-p5xisPiROo5q4Nyod1xr8NdxNTpzUzfWYr7k+XWFGyA=",
-    "lastModified": 1796736479,
+    "rev": "36aeceea3be2bdc7021926f11e3a8faea022c08e",
+    "narHash": "sha256-vODcHReOrA30xCTen51HgA3eS/n3Hg0M81bFxTJezTo=",
+    "lastModified": 1797814821,
     "public": true,
     "signedBy": {
-      "signer": "github",
-      "keys": "sha256-07ad7dc8dda57f83100e20f7c27d27aca3fd5289fbba46bca82b96b7f039f3b1",
+      "signer": "aidan",
+      "keys": "sha256-a309787aabbf375af366919026efa34968a234c0c926e24cc22ec17088163c3f",
       "since": "cf160804973557f1c66551ff6e0c37418c451118"
     }
   },
