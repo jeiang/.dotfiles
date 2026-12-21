@@ -34,7 +34,7 @@
 in {
   flake.lib.garretHighWatermark = watermarks.high;
 
-  # The client's group restriction is garret's only push gate.
+  # The Pocket ID client's group restriction gates browser/OIDC pushes.
   pocketId = {
     groups.garret_admin.friendlyName = "Garret Admin";
     clients.garret = {
@@ -138,9 +138,9 @@ in {
 
     sopsFile = ./secrets.yaml;
 
-    # garret grants no read/write tiers -- any accepted token means full
-    # push; the real gate is Pocket ID's per-client group restriction,
-    # hence the empty allowed_groups.
+    # For this Pocket ID issuer, any accepted token means full push; the
+    # per-client group restriction is the gate, hence empty allowed_groups.
+    # GitHub Actions uses the repository/workflow allowlists below.
     pocketIdIssuer = {
       issuer = self.lib.pocketIdUrl;
       audience = pocketIdAudience;

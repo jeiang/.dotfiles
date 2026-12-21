@@ -1,6 +1,6 @@
 # Runbook: Wallpaper set
 
-Operator runbook for the rotating wallpaper set on artemis and zakkart.
+Operator runbook for the wallpaper set on zakkart and the optional artemis desktop.
 Review [`AGENTS.md`](../../AGENTS.md) before running any command here.
 The artemis parts apply only while a host imports `nixos.modules.desktop`;
 none does now.
@@ -8,8 +8,8 @@ none does now.
 | Path | Role |
 | --- | --- |
 | `assets/wallpapers/` | pristine photos, the only thing you edit by hand |
-| `assets/wallpapers-kanabox/` | what both hosts read; recolored or copied originals |
-| `modules/desktop/hyprland/default.nix` | artemis: hyprpaper reads the directory, 30 min, random |
+| `assets/wallpapers-kanabox/` | zakkart: read always; artemis: read only with desktop; recolored or copied originals |
+| `modules/desktop/hyprland/default.nix` | artemis (desktop only): hyprpaper reads the directory, 30 min, random |
 | `modules/darwin/macos-defaults.nix` | zakkart: symlinks `~/Pictures/Wallpapers` to the directory |
 
 `just wallpaper` recolors every image in `assets/wallpapers/` whose name is
@@ -40,7 +40,7 @@ alone, so a photo kept in its original colors is just a copy.
     ```
 
 5. To remove a photo, delete it from both directories.
-6. Commit both directories, deploy, then follow the two host sections below.
+6. Commit both directories, deploy, then follow the applicable host sections below.
 
 ## Palette change
 
@@ -54,7 +54,7 @@ just wallpaper
 
 Then re-copy any photo that is meant to stay original (step 4 above).
 
-## artemis after a deploy
+## artemis after a deploy (desktop aspect only)
 
 hjem only relinks `~/.config/hypr/hyprpaper.conf`; the running hyprpaper
 keeps its old config and its old image list. Restart it from a shell on the
@@ -101,5 +101,5 @@ Every scripted route for zakkart was tested live on macOS 26 and failed:
 - Editing `~/Library/Application Support/com.apple.wallpaper/Store/Index.plist`
   directly made WallpaperAgent reset the entire store to factory defaults.
 
-On artemis, `hyprctl hyprpaper reload` no longer exists in hyprpaper 0.8;
+With the artemis desktop aspect imported, `hyprctl hyprpaper reload` no longer exists in hyprpaper 0.8;
 the directory `path` with `timeout` and `order` is the only rotation surface.

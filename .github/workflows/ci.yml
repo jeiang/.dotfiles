@@ -58,7 +58,7 @@ jobs:
     needs: discover
     permissions:
       contents: read
-      # Exchanged for a short-lived push token; the server only grants push to main and v* tags.
+      # Exchanged for a short-lived push token; repository, workflow, and ref allowlists limit its use.
       id-token: write
       # A main run reports each host's system as a commit status.
       statuses: write

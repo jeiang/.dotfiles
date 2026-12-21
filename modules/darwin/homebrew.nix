@@ -29,7 +29,7 @@
         cleanup = "zap";
       };
 
-      # Bitwarden, Wipr 2, Xcode, Yubico Authenticator and Office come from the App Store by hand: Spotlight does not index Bitwarden and Wipr 2, so mas would reinstall them on every switch, brew bundle cannot verify App Store apps without mas, and the Office cask keeps a 3.5 GB installer payload in Caskroom.
+      # Install Bitwarden, Wipr 2, Xcode, Yubico Authenticator and Office manually from the App Store; keep them out of casks.
       casks = [
         "helium-browser"
         "gimp"

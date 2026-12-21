@@ -125,7 +125,7 @@ in {
           extra-trusted-public-keys = keys (caches ++ workstationCaches);
           # @admin, not @wheel: macOS's wheel group has no members besides root.
           extra-trusted-users = ["@admin"];
-          # Nix keeps the .drv of every live path by default, and a live .drv keeps its whole build closure: 20,313 of this host's 28,155 store paths were derivations pinning compilers, sources, and packages no generation runs any more.
+          # Keep runtime closures without pinning derivations and build-time inputs.
           keep-derivations = false;
         };
     };
@@ -152,7 +152,7 @@ in {
       ];
     };
 
-    # determinate-nixd appends a line per client connection here and rotates nothing: 160 MB after ten weeks.
+    # determinate-nixd appends per client connection and does not rotate this log.
     environment.etc."newsyslog.d/determinate-nix.conf".text = ''
       /var/log/determinate-nix-daemon.log 640 3 10000 * J
     '';
@@ -186,7 +186,7 @@ in {
       };
 
       nix = {
-        # Builds yield to games and streaming.
+        # Keep workstation builds at idle CPU and I/O scheduling priority.
         daemonCPUSchedPolicy = "idle";
         daemonIOSchedClass = "idle";
 

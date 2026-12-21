@@ -1,7 +1,6 @@
 {self, ...}: let
   mediaDir = "/var/lib/media";
   importDir = "${mediaDir}/import";
-  incomingDir = "${mediaDir}/.incoming";
   group = "media";
   # One darkhttpd per library root, so the URL path is the library path.
   libraryServers = {
@@ -16,7 +15,6 @@ in {
     mediaGroup = group;
     mediaDownloadDir = "${mediaDir}/downloads";
     mediaImportDir = importDir;
-    mediaIncomingDir = incomingDir;
   };
 
   nixos.modules.media = {

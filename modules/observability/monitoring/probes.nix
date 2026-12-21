@@ -53,8 +53,8 @@ in {
   (lib.filterAttrs (module: _: probesFor module != []) jobs);
 
   nixos.modules.monitoring = {pkgs, ...}: let
-    # blackbox otherwise attempts ip6 first; every probe target is an IPv4
-    # literal on the private network.
+    # blackbox otherwise attempts ip6 first; targets are IPv4 literals on
+    # the Hetzner private network or the NetBird mesh.
     blackboxConfig = (pkgs.formats.yaml {}).generate "blackbox-exporter.yml" {
       modules = {
         http_2xx = {

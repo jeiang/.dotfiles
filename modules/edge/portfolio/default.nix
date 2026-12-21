@@ -30,8 +30,7 @@ in {
   };
 
   legion.services.portfolio = {
-    # Off the edge node: alda has no restic credentials, and this is
-    # the node with the most memory headroom.
+    # Off the edge node: alda has no restic credentials.
     node = "vida";
     module = "portfolio";
     stateful = true;

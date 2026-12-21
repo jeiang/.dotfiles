@@ -7,7 +7,7 @@
   node = "ricklent";
 in {
   # Linode's firewall API has no plan/apply tool here: this is the read-only
-  # half, so a rule the console sports and the flake does not declare shows up
+  # half, so a rule the console has and the flake does not declare shows up
   # as drift instead of staying invisible.
   flake.lib.linodeFirewallExpectedJson =
     builtins.toJSON {
