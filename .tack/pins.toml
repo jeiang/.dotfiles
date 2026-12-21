@@ -115,7 +115,6 @@ group = "jeiang"
 [inputs.llm-agents]
 url = "github:numtide/llm-agents.nix"
 exclude_follow = ["nixpkgs"]
-patches = ["patches/llm-agents/pi-1.11.0.patch"]
 
 [inputs.pi-extensions]
 url = "jeiang:pi-extensions"

@@ -292,20 +292,7 @@
     "rev": "f740d716ab38d02dad1859acb6651581acf1b861",
     "narHash": "sha256-6ftYdHFzzwbOXtFf+W6SkzoKixMfJo7+ReRvgvuC1Ao=",
     "lastModified": 1797889543,
-    "public": true,
-    "patched": {
-      "path": "/nix/store/p7xnfy77mp3nlnqv9cdsfn94gvqsicd0-source",
-      "narHash": "sha256-I4kv1XJEkQTsonWAKrbLkNLR9YORL+YxdHrTu+7EC2M=",
-      "lastModified": 1797889543,
-      "patches": [
-        {
-          "source": "patches/llm-agents/pi-1.11.0.patch",
-          "file": "patches/llm-agents/pi-1.11.0.patch",
-          "sha256": "fa02d65ae5e4a25473a6da1ff9e7c23cd125455c36c6fa04f1615b43d1f5c53c"
-        }
-      ],
-      "diff": "f4ffec288fce19df46d3a4862068a98e2a69f62062aabb5d45af0e6aa814da1e"
-    }
+    "public": true
   },
   "mac-toolkit": {
     "type": "github",

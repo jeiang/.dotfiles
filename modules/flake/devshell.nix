@@ -51,8 +51,8 @@
         hooks = {
           editorconfig-checker = {
             enable = true;
-            # sops owns the shards' bytes; .tack holds generated patches and diffs.
-            excludes = [self.lib.sopsShardRegex ".tack/"];
+            # sops owns the shards' bytes.
+            excludes = [self.lib.sopsShardRegex];
           };
           gitleaks.enable = true;
           statix = {
