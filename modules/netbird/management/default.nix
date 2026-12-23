@@ -65,7 +65,8 @@
   netbird = {
     netbird = {
       server = "https://${self.lib.netbirdDomain}";
-      prune = lib.genAttrs ["posture_checks" "groups" "dns_zones" "dns_records" "networks" "network_resources" "network_routers" "nameserver_groups" "policies" "setup_keys" "proxy_domains" "proxy_tokens" "services" "service_users" "tokens"] (_: true);
+      # proxy_tokens is left out: pruning it would revoke the account's undeclared ones.
+      prune = lib.genAttrs ["posture_checks" "groups" "dns_zones" "dns_records" "networks" "network_resources" "network_routers" "nameserver_groups" "policies" "setup_keys" "proxy_domains" "services" "service_users" "tokens"] (_: true);
 
       account.settings = {
         network_range = self.lib.netbirdMeshCidrv4;
@@ -176,6 +177,14 @@
             };
           };
         };
+      };
+
+      # The server keeps the client secret, so none is declared here.
+      identity_providers.pocket-id = {
+        name = "PocketID";
+        type = "pocketid";
+        issuer = self.lib.pocketIdUrl;
+        client_id = config.pocketId.clients.netbird.id;
       };
 
       setup_keys.legion = {
