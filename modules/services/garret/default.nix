@@ -110,7 +110,7 @@ in {
     node = "peria";
     module = "garret";
     stateful = true;
-    units = ["garret-pusher" "garret-puller"];
+    units = ["garret-pusher" "garret-puller" "caddy"];
     ports = {
       puller = pullerPort;
       pusher-metrics = pusherMetricsPort;

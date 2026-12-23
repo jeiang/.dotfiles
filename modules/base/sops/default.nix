@@ -55,9 +55,9 @@
 
   # shard -> hosts that declare a secret from it
   readers = lib.zipAttrs (lib.concatLists (lib.mapAttrsToList (host: cfg:
-    map (shard: {${shard} = host;})
-    (lib.unique (map (secret: shardPath host secret.sopsFile) (lib.attrValues cfg.config.sops.secrets))))
-  (self.nixosConfigurations // self.darwinConfigurations)));
+      map (shard: {${shard} = host;})
+      (lib.unique (map (secret: shardPath host secret.sopsFile) (lib.attrValues cfg.config.sops.secrets))))
+    (self.nixosConfigurations // self.darwinConfigurations)));
 
   hostAnchor = host:
     if hostKeys ? ${host}

@@ -1,4 +1,8 @@
-{inputs, ...}: let
+{
+  self,
+  inputs,
+  ...
+}: let
   hostname = "bbbr.jeiang.dev";
   port = 8787;
 in {
@@ -14,6 +18,13 @@ in {
     group = "Web";
     url = "https://${hostname}";
     conditions = ["[STATUS] == 200" "[BODY] == pat(*BBBR*)" "[CERTIFICATE_EXPIRATION] > 240h"];
+  };
+
+  nixos.modules.edge = {config, ...}: {
+    edge.sites.${hostname} = {
+      content = true;
+      config = "reverse_proxy ${self.lib.serviceAddress config.networking.hostName "bbbr"}:${toString port}";
+    };
   };
 
   nixos.modules.bbbr = {

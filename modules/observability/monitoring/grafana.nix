@@ -28,12 +28,7 @@ in {
     };
   };
 
-  flake.lib = {
-    # Mesh address, not the public hostname: probing the edge gets the client banned by CrowdSec.
-    grafanaMeshUrl = "http://${self.lib.serviceMeshAddress "monitoring"}:${toString port}";
-    grafanaMetricsDatasourceUid = "victoriametrics";
-    grafanaPublicUrl = "https://${hostname}";
-  };
+  flake.lib.grafanaPublicUrl = "https://${hostname}";
 
   gatus.endpoints.Grafana = {
     group = "Services";
@@ -61,10 +56,7 @@ in {
           http_addr = "0.0.0.0";
           http_port = port;
         };
-        auth = {
-          disable_login_form = true;
-          oauth_auto_login = true;
-        };
+        auth.disable_login_form = true;
         security = {
           # nixpkgs 26.05 asserts a value is set; $__file{} keeps the
           # secret itself out of the Nix-store-rendered ini.
@@ -72,6 +64,7 @@ in {
         };
         "auth.generic_oauth" = {
           enabled = true;
+          auto_login = true;
           name = "Pocket ID";
           allow_sign_up = true;
           client_id = clientId;
@@ -93,7 +86,7 @@ in {
           {
             name = "VictoriaMetrics";
             type = "prometheus";
-            uid = self.lib.grafanaMetricsDatasourceUid;
+            uid = "victoriametrics";
             url = "http://127.0.0.1${config.services.victoriametrics.listenAddress}";
             isDefault = true;
           }

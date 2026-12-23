@@ -15,7 +15,6 @@
     "homebrew-brew": "github:Homebrew/brew",
     "homebrew-cask": "github:Homebrew/homebrew-cask",
     "homebrew-core": "github:Homebrew/homebrew-core",
-    "hyprland": "github:hyprwm/Hyprland",
     "impermanence": "github:nix-community/impermanence",
     "import-tree": "github:vic/import-tree",
     "learn-content": "github:joshua-noel/learn-content",
@@ -246,15 +245,6 @@
     },
     "public": true
   },
-  "hyprland": {
-    "type": "github",
-    "owner": "hyprwm",
-    "repo": "Hyprland",
-    "rev": "34a022239b08a9b62b02cf1edba0ade660db2e10",
-    "narHash": "sha256-ThKjoLLr3E7IbYGyKkozuo7kNxYy/gy28Mc1DKt/7so=",
-    "lastModified": 1797973850,
-    "public": true
-  },
   "impermanence": {
     "type": "github",
     "owner": "nix-community",
@@ -403,9 +393,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "nb-nix",
-    "rev": "595438ec16a3d413eb6cf7b6b35949dabac176a1",
-    "narHash": "sha256-sClKbMwgXq+gdhVwK+lE7g6pxWYW3y3P38lSLW+zLBw=",
-    "lastModified": 1796063773,
+    "rev": "3c51e64793a1725ba98579986d3ac2101b3ef24e",
+    "narHash": "sha256-MmSx1C8SJFno7qiJPJoAW1tp3CvPdF/O6RQSNRJBgFU=",
+    "lastModified": 1798029217,
     "public": true,
     "signedBy": {
       "signer": "github",
@@ -417,18 +407,18 @@
     "type": "github",
     "owner": "xddxdd",
     "repo": "nix-cachyos-kernel",
-    "rev": "51547019bd1763a699d58094eb390b00958a25a9",
-    "narHash": "sha256-eICOYuuZVFOFyuw5u1Qocmi6vr28X+A7cjqOlCdOQeE=",
-    "lastModified": 1796430001,
+    "rev": "1e39e1a21e2e6452cf797b305929956fce6b8779",
+    "narHash": "sha256-bw2ZUPLhIS1qK347hxzJED/LCZLrJV8zZ0DmY5VEcMk=",
+    "lastModified": 1797978802,
     "public": true
   },
   "nix-darwin": {
     "type": "github",
     "owner": "nix-darwin",
     "repo": "nix-darwin",
-    "rev": "577bc862f3874459327c8b4cdf40c276c7e3f496",
-    "narHash": "sha256-WCJhx2FSyKfD6WUafVV0uQdMSzxHh6deihCY1P5zvRg=",
-    "lastModified": 1796352728,
+    "rev": "b5cf18e386c429d26c9e53d47b03da68cf2121a0",
+    "narHash": "sha256-F3Q/AtsAfCZYh64tM68Z9QYr+jjX+nSj7g2GjlFd0eo=",
+    "lastModified": 1797826184,
     "public": true
   },
   "nix-homebrew": {
@@ -470,9 +460,9 @@
     "type": "github",
     "owner": "nixos",
     "repo": "nixpkgs",
-    "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
-    "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
-    "lastModified": 1796087880,
+    "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
+    "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
+    "lastModified": 1797460341,
     "public": true
   },
   "pi-extensions": {

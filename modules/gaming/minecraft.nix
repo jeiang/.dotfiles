@@ -55,8 +55,10 @@ in {
         serverProperties = {
           server-port = javaPort;
           motd = "Gooncraft";
-          level-name = "world-7728672820586227199";
-          level-seed = "7728672820586227199";
+          level-name = "world-amplified";
+          level-seed = "-1624022916379694412";
+          # Read only when the world is created. Terralith replaces Minecraft's own amplified terrain.
+          level-type = "minecraft:amplified";
           # Bedrock players cannot sign chat.
           enforce-secure-profile = false;
           white-list = true;
@@ -86,8 +88,8 @@ in {
 
         # Broadcasts the server as a joinable Xbox Live session, so consoles can join from the Friends tab.
         symlinks."config/Geyser-Fabric/extensions/MCXboxBroadcastExtension.jar" = pkgs.fetchurl {
-          url = "https://github.com/MCXboxBroadcast/Broadcaster/releases/download/162/MCXboxBroadcastExtension.jar";
-          sha256 = "71237d611de81a5563ee5ecc4adb5139e0dee841e64dd0e5b1b3a2f29fd36af8";
+          url = "https://github.com/MCXboxBroadcast/Broadcaster/releases/download/167/MCXboxBroadcastExtension.jar";
+          sha256 = "cc094853495484e00e5d4f8836dfc079193d85692c4ca5ed11c177ec6418ea5b";
         };
         files."config/Geyser-Fabric/extensions/mcxboxbroadcast/config.yml".value = {
           friend-sync.expiry.enabled = false;
@@ -95,20 +97,30 @@ in {
 
         symlinks.mods = pkgs.linkFarmFromDrvs "mods" (builtins.attrValues {
           Fabric-API = pkgs.fetchurl {
-            url = "https://cdn.modrinth.com/data/P7dR8mSH/versions/LEklt8GT/fabric-api-0.164.0%2B26.3.jar";
-            sha512 = "2ce7b0826f75801a56e8150eb5ceca467cdf8b4b44e160b5a5381e5412567d024f46a16c679f29c4a9346b2687fa1740f91ed6026a31b2ed1f3d4b5035968d69";
+            url = "https://cdn.modrinth.com/data/P7dR8mSH/versions/uim1dISX/fabric-api-0.170.0%2B26.3.jar";
+            sha512 = "a6788f663f7ab3744611952a1515d61373beb09d8db2f2646003c0260773da8300f6081eb8b67d485a2a7472b42093b85fb8fade63c4cd0284e24c755c49e854";
           };
           Ferrite-Core = pkgs.fetchurl {
             url = "https://cdn.modrinth.com/data/uXXizFIs/versions/d5ddUdiB/ferritecore-9.0.0-fabric.jar";
             sha512 = "d81fa97e11784c19d42f89c2f433831d007603dd7193cee45fa177e4a6a9c52b384b198586e04a0f7f63cd996fed713322578bde9a8db57e1188854ae5cbe584";
           };
           Lithium = pkgs.fetchurl {
-            url = "https://cdn.modrinth.com/data/gvQqBUqZ/versions/xS0Q8LSi/lithium-fabric-0.26.2%2Bmc26.3.jar";
-            sha512 = "4d7fee66132eedc71feab9390b92c95d7058edbdad0fecfac1d836a2950b97a7ca463afbede61c7ef361ce65e1f927ab9e89dde5bf2e0e0ce486afb5c5dbee40";
+            url = "https://cdn.modrinth.com/data/gvQqBUqZ/versions/W9og9eYF/lithium-fabric-0.26.6%2Bmc26.3.jar";
+            sha512 = "4c607a6088867b424d3b1ada329dc073090c617f85ca4eb8311bf415e57a499d4c0b02d6fbe3a54cadbe57b36cca6e16871371982dc4316bf37075fa95558403";
           };
           Dungeons-And-Taverns = pkgs.fetchurl {
-            url = "https://cdn.modrinth.com/data/tpehi7ww/versions/WilF7nqU/dungeons-and-taverns-6.0.2.jar";
-            sha512 = "b0ccf52512560a8115b356c5a3e585c71966af10729f2d43641af268258272bb9f9c68c53c49eb79a5d5f645ba9e0dff6e4ae2b654eaf6a6d146977de435c025";
+            url = "https://cdn.modrinth.com/data/tpehi7ww/versions/SeFWyzVX/dungeons-and-taverns-6.2.0.jar";
+            sha512 = "50026030aad407fac8cb461d3bc334fd53fc938ead4d80d618fa71c8d020c91c66e77649dea2331e977831d0363e6a39cdb734b8d91060364528baf1ecfc9a0a";
+          };
+          # A world generated with Terralith cannot run without it.
+          Terralith = pkgs.fetchurl {
+            url = "https://cdn.modrinth.com/data/8oi3bsk5/versions/aGE3hYAA/Terralith_26.3_v2.6.5%2B26.3.jar";
+            sha512 = "918b232df7a855bae89c7fa85affb5ce134e236c4726fa14a5bdaa179eb1e010f040a9fa981f006a0e26e421a2a961bc29a75e99a4500fd18361a8ba81478071";
+          };
+          # Terralith needs it.
+          Lithostitched = pkgs.fetchurl {
+            url = "https://cdn.modrinth.com/data/XaDC71GB/versions/bP80o08Y/lithostitched-2.0.8-fabric-26.3.jar";
+            sha512 = "2d0f5e68dd7534353fcd94e0b22237d05d7a175a19484fc5f836709ac7144c9e6d3748c0d4d425d59d3cee96f52d1abfa31d9b9974543523f7695f70957ff612";
           };
           Essential-Commands = pkgs.fetchurl {
             url = "https://cdn.modrinth.com/data/6VdDUivB/versions/KANmt7ie/essential_commands-0.42.0-mc26.3.jar";
@@ -116,8 +128,8 @@ in {
           };
           # Floodgate authentication and the shared Bedrock port are Geyser defaults.
           Geyser = pkgs.fetchurl {
-            url = "https://cdn.modrinth.com/data/wKkoqHrH/versions/FJEiET7L/Geyser-Fabric-2.12.1-b1295.jar";
-            sha512 = "b050a5697beccb5b1bf66358aaaf21e99585b1f41b8efc35e5a2a353fc91acf587105290069cbba36b3123e70fb1a52b05a682f4f113abee0158bb26bd55607c";
+            url = "https://cdn.modrinth.com/data/wKkoqHrH/versions/lynfGtak/Geyser-Fabric-2.12.2-b1350.jar";
+            sha512 = "32a69aec6cdc99e45bcd2c40863a103878f6f06a5e5b3633325afe0ae0dd5cc84207952b6ae901db345d0c59db4eb788969d029095d47152f5427043acae1773";
           };
           Floodgate = pkgs.fetchurl {
             url = "https://cdn.modrinth.com/data/bWrNNfkb/versions/m9eO07Zi/Floodgate-Fabric-2.2.7-b69.jar";

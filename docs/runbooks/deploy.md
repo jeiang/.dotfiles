@@ -21,7 +21,9 @@ user's approval for that action and target.
   fails instead of switching when the kernel, the initrd or a persistence
   entry differs from the booted system, and its timer stops when gamemode
   runs. An updater failure raises `SystemdUnitFailed`. `just status`
-  compares each host with `main`.
+  compares each host with `main` and names the ones that wait for a reboot.
+  `just reboot-legion` reboots those Legion nodes one at a time and stops at
+  the first that does not come back healthy.
 - A manual deploy is for what the upgrade cannot do: artemis with `--boot`,
   a host whose upgrade failed, and zakkart. The next run puts a host that
   runs anything else back on `main`; stop `auto-upgrade.timer` on the host
@@ -58,6 +60,7 @@ user's approval for that action and target.
   `just migrate-persist <checkout>` on artemis as root from a checkout of
   the new revision, then deploy with `--boot` and reboot. After the reboot
   the old data is only in `old_roots`.
+- `just persist-orphans` lists what is left in `/persist` that nothing declares.
 - Persisting a path does not back it up. A backup set is an explicit
   allowlist, and every path in it must also be a `persistence.*` path: each
   module adds its own paths, excludes and snapshot-stop units to

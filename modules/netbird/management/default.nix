@@ -65,7 +65,8 @@
   netbird = {
     netbird = {
       server = "https://${self.lib.netbirdDomain}";
-      prune = lib.genAttrs ["posture_checks" "groups" "networks" "network_resources" "network_routers" "nameserver_groups" "policies" "setup_keys" "services" "service_users" "tokens"] (_: true);
+      # proxy_tokens is left out: pruning it would revoke the account's undeclared ones.
+      prune = lib.genAttrs ["posture_checks" "groups" "dns_zones" "dns_records" "networks" "network_resources" "network_routers" "nameserver_groups" "policies" "setup_keys" "proxy_domains" "services" "service_users" "tokens"] (_: true);
 
       account.settings = {
         network_range = self.lib.netbirdMeshCidrv4;
@@ -90,8 +91,11 @@
         lazy_connection_enabled = false;
         agent_network_only = false;
         metrics_push_enabled = true;
-        auto_update_version = "disabled";
-        auto_update_always = false;
+        # Post-quantum preshared keys on every peer that supports them; the others stay on plain WireGuard.
+        pq_mlkem_mode = "permissive";
+        # Clients from NetBird's own Windows or macOS installer follow the servers; NixOS and a Mac without that installer's receipt ignore this.
+        auto_update_version = self.packages.x86_64-linux.netbird.version;
+        auto_update_always = true;
         local_mfa_enabled = false;
         extra = {
           peer_approval_enabled = false;
@@ -173,6 +177,14 @@
             };
           };
         };
+      };
+
+      # The server keeps the client secret, so none is declared here.
+      identity_providers.pocket-id = {
+        name = "PocketID";
+        type = "pocketid";
+        issuer = self.lib.pocketIdUrl;
+        client_id = config.pocketId.clients.netbird.id;
       };
 
       setup_keys.legion = {

@@ -4,7 +4,7 @@
   lib,
   ...
 }: let
-  home = self.lib.agentHomes.pi;
+  home = self.lib.piHome;
   json = pkgs: name: value: (pkgs.formats.json {}).generate name value;
 
   # `enabled` is the review of each run and plan, off until `/check on` in a session; questions and

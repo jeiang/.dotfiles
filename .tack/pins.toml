@@ -130,9 +130,6 @@ url = "github:nix-community/nix-wrapper-modules"
 url = "github:xddxdd/nix-cachyos-kernel/release"
 group = "heavy"
 
-[inputs.hyprland]
-url = "github:hyprwm/Hyprland"
-
 [inputs.nix-minecraft]
 url = "github:Infinidoge/nix-minecraft"
 

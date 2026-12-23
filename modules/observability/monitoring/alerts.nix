@@ -1,11 +1,15 @@
 {self, ...}: {
   nixos.modules.monitoring = {config, ...}: let
     sopsFile = ./secrets.yaml;
+    metricsUrl = "http://127.0.0.1${config.services.victoriametrics.listenAddress}";
   in {
     services.vmalert.instances.default = {
       enable = true;
       settings = {
-        "datasource.url" = "http://127.0.0.1${config.services.victoriametrics.listenAddress}";
+        "datasource.url" = metricsUrl;
+        # Alert state survives a restart, and the ALERTS series records what fired.
+        "remoteWrite.url" = metricsUrl;
+        "remoteRead.url" = metricsUrl;
         "notifier.url" = ["http://127.0.0.1:${toString config.services.prometheus.alertmanager.port}"];
         rule = [config.services.mail-organizer.monitoring.ruleFile];
       };
@@ -75,14 +79,36 @@
               };
             }
             {
-              # One restart is routine: the journal uploader exits whenever VictoriaLogs restarts. Three in an hour is a loop.
+              # A deploy resets failed units, so the failed state clears by itself. The window matches the weekly timer.
+              alert = "ResticMaintenanceFailed";
+              expr = ''max_over_time(node_systemd_unit_state{name=~"restic-maintenance-.*",state="failed"}[7d]) > 0'';
+              for = "0m";
+              labels.severity = "warning";
+              annotations = {
+                summary = "{{ $labels.name }} failed on {{ $labels.instance }}";
+                description = "{{ $labels.name }} on {{ $labels.instance }} failed within the last week, so its repository was not pruned or checked. This clears a week after the last failure.";
+              };
+            }
+            {
+              # These servers idle below 10%. artemis is left out: games and builds load it for hours.
+              alert = "LegionCpuHigh";
+              expr = ''sum by (instance) (rate(node_cpu_seconds_total{mode!~"idle|iowait|steal",instance!~"${self.lib.netbirdPeers.artemis}:.*"}[6h])) / count by (instance) (node_cpu_seconds_total{mode="idle"}) > 0.2'';
+              for = "0m";
+              labels.severity = "warning";
+              annotations = {
+                summary = "High CPU use on {{ $labels.instance }}";
+                description = "{{ $labels.instance }} has averaged {{ $value | humanizePercentage }} CPU over the last 6 hours.";
+              };
+            }
+            {
+              # The journal uploader restarts whenever VictoriaLogs does. Any other unit restarting twice in a day is failing.
               alert = "SystemdUnitRestartLoop";
-              expr = "increase(node_systemd_service_restart_total[1h]) > 2";
+              expr = ''increase(node_systemd_service_restart_total[1h]) > 2 or increase(node_systemd_service_restart_total{name!="systemd-journal-upload.service"}[24h]) > 1'';
               for = "0m";
               labels.severity = "warning";
               annotations = {
                 summary = "systemd keeps restarting {{ $labels.name }} on {{ $labels.instance }}";
-                description = "{{ $labels.name }} on {{ $labels.instance }} was restarted {{ $value }} times in the last hour by its Restart= policy.";
+                description = "{{ $labels.name }} on {{ $labels.instance }} was restarted {{ $value }} times by its Restart= policy. After two restarts this keeps firing for a day.";
               };
             }
             {

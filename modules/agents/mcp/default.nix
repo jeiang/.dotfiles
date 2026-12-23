@@ -17,7 +17,7 @@
     };
 in {
   shared.modules.workstation = {pkgs, ...}: {
-    # Claude Code and Codex rewrite their own config, so `just mcp-register` copies these in.
+    # Claude Code rewrites its own config, so `just mcp-register` copies these in.
     hjem.users.${self.lib.facts.userName}.files.".config/mcp/mcp.json".source = servers pkgs;
   };
 }

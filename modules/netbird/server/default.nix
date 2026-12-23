@@ -119,6 +119,7 @@ in {
       ...
     }: let
       system = pkgs.stdenv.hostPlatform.system;
+      edge = self.lib.serviceAddress config.networking.hostName "caddy";
       serverPkg = self.packages.${system}.netbird-server;
       relayPkg = self.packages.${system}.netbird-relay;
 
@@ -153,6 +154,10 @@ in {
             credentialsTTL: "24h"
           disableAnonymousMetrics: true
           disableGeoliteUpdate: false
+          # Client addresses come from X-Forwarded-For, which only the edge may set; unset, the server believes anyone.
+          reverseProxy:
+            trustedHTTPProxies: ["${edge}/32"]
+            trustedPeers: ["${edge}/32"]
           auth:
             # Everyone signs in through the PocketID identity provider (set up
             # in the management database; its Pocket ID client admits only the
@@ -211,15 +216,19 @@ in {
               after = ["network-online.target"];
               wants = ["network-online.target"];
               wantedBy = ["multi-user.target"];
-              serviceConfig = {
-                ExecStart = "${lib.getExe serverPkg} --config ${config.sops.templates."netbird-server-config.yaml".path}";
-                Restart = "on-failure";
-                RestartSec = 5;
-                User = "netbird";
-                Group = "netbird";
-                AmbientCapabilities = ["CAP_NET_BIND_SERVICE"];
-                MemoryMax = "320M";
-              };
+              serviceConfig =
+                self.lib.sandbox
+                // {
+                  ExecStart = "${lib.getExe serverPkg} --config ${config.sops.templates."netbird-server-config.yaml".path}";
+                  Restart = "on-failure";
+                  RestartSec = 5;
+                  User = "netbird";
+                  Group = "netbird";
+                  AmbientCapabilities = ["CAP_NET_BIND_SERVICE"];
+                  CapabilityBoundingSet = ["CAP_NET_BIND_SERVICE"];
+                  ReadWritePaths = [dataDir];
+                  MemoryMax = "320M";
+                };
             }
             (self.lib.mountGuard dataDir {
               inherit pkgs;
@@ -242,14 +251,17 @@ in {
               NB_METRICS_PORT = toString relayMetricsPort;
               NB_HEALTH_LISTEN_ADDRESS = ":${toString relayHealthPort}";
             };
-            serviceConfig = {
-              ExecStart = lib.getExe relayPkg;
-              EnvironmentFile = [config.sops.templates."netbird-relay.env".path];
-              Restart = "on-failure";
-              RestartSec = 5;
-              DynamicUser = true;
-              MemoryMax = "96M";
-            };
+            serviceConfig =
+              self.lib.sandbox
+              // {
+                ExecStart = lib.getExe relayPkg;
+                EnvironmentFile = [config.sops.templates."netbird-relay.env".path];
+                Restart = "on-failure";
+                RestartSec = 5;
+                DynamicUser = true;
+                CapabilityBoundingSet = [""];
+                MemoryMax = "96M";
+              };
           };
         };
       };

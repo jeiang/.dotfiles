@@ -10,8 +10,6 @@
 in {
   flake.lib = {
     inherit mediaDir;
-    mediaMoviesPort = libraryServers.movies;
-    mediaTvPort = libraryServers.tv;
     mediaGroup = group;
     mediaDownloadDir = "${mediaDir}/downloads";
     mediaImportDir = importDir;
@@ -49,39 +47,40 @@ in {
     # no allowedTCPPorts: only the trusted NetBird interface reaches them. The
     # nixpkgs darkhttpd module runs a single instance, hence plain units.
     # `--ipv6` with `::` also takes IPv4.
-    systemd.services = lib.mapAttrs' (library: port:
-      lib.nameValuePair "darkhttpd-${library}" {
-        description = "Dark HTTPd for the ${library} library";
-        wants = ["network.target"];
-        after = ["network.target"];
-        wantedBy = ["multi-user.target"];
-        serviceConfig = {
-          ExecStart = lib.escapeShellArgs [
-            (lib.getExe pkgs.darkhttpd)
-            "${mediaDir}/${library}"
-            "--port"
-            (toString port)
-            "--addr"
-            "::"
-            "--ipv6"
-            "--no-server-id"
-          ];
-          DynamicUser = true;
-          Restart = "on-failure";
-          RestartSec = "2s";
-          NoNewPrivileges = true;
-          ProtectSystem = "strict";
-          ProtectHome = true;
-          PrivateTmp = true;
-          PrivateDevices = true;
-          ProtectKernelTunables = true;
-          ProtectKernelModules = true;
-          ProtectControlGroups = true;
-          RestrictSUIDSGID = true;
-          LockPersonality = true;
-          ReadOnlyPaths = ["${mediaDir}/${library}"];
-        };
-      })
-    libraryServers;
+    systemd.services =
+      lib.mapAttrs' (library: port:
+        lib.nameValuePair "darkhttpd-${library}" {
+          description = "Dark HTTPd for the ${library} library";
+          wants = ["network.target"];
+          after = ["network.target"];
+          wantedBy = ["multi-user.target"];
+          serviceConfig = {
+            ExecStart = lib.escapeShellArgs [
+              (lib.getExe pkgs.darkhttpd)
+              "${mediaDir}/${library}"
+              "--port"
+              (toString port)
+              "--addr"
+              "::"
+              "--ipv6"
+              "--no-server-id"
+            ];
+            DynamicUser = true;
+            Restart = "on-failure";
+            RestartSec = "2s";
+            NoNewPrivileges = true;
+            ProtectSystem = "strict";
+            ProtectHome = true;
+            PrivateTmp = true;
+            PrivateDevices = true;
+            ProtectKernelTunables = true;
+            ProtectKernelModules = true;
+            ProtectControlGroups = true;
+            RestrictSUIDSGID = true;
+            LockPersonality = true;
+            ReadOnlyPaths = ["${mediaDir}/${library}"];
+          };
+        })
+      libraryServers;
   };
 }

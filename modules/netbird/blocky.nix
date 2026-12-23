@@ -105,7 +105,7 @@ in {
     probes.blocky = {
       module = "dns";
       tier = "warning";
-      targets = self.lib.monitoringTargets "blocky" "dns" "";
+      targets = self.lib.monitoringTargets "blocky" "dns" "" ++ self.lib.monitoringTargets "blocky-ricklent" "dns" "";
     };
   };
 

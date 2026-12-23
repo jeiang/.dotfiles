@@ -35,9 +35,9 @@ in {
             # Off so mesh :22 reaches the real sshd: netbird's embedded SSH
             # server has a crippled PATH/env that breaks deploy-rs remote builds.
             ServerSSHAllowed = false;
-            # Post-quantum preshared keys over the tunnel; permissive keeps peers without Rosenpass (phones, the proxy) on plain WireGuard.
-            RosenpassEnabled = true;
-            RosenpassPermissive = true;
+            # Explicitly off: NixOS merges this onto the saved profile, which keeps a key that is merely removed.
+            RosenpassEnabled = false;
+            RosenpassPermissive = false;
           };
 
           login = {

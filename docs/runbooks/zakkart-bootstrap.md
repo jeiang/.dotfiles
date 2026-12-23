@@ -7,8 +7,6 @@ command here.
 Nix itself comes from the Determinate installer rather than from this flake,
 and some apps come from Homebrew or the Mac App Store rather than nixpkgs.
 
-The steps are ordered: 3 before 5, or the App Store installs silently skip.
-
 ## 1. Reset macOS
 
 Erase and reinstall through the normal recovery/Migration Assistant flow. Do
@@ -26,10 +24,8 @@ It owns the daemon and `/etc/nix/nix.conf` from here on; nix-darwin's own
 
 ## 3. Sign into the App Store
 
-Sign in before the first activation. Install Bitwarden, Wipr 2, Xcode,
-Yubico Authenticator, and Office from the App Store by hand: Spotlight does
-not index Bitwarden and Wipr 2, so `mas` would reinstall them on every switch,
-and the flake installs no App Store apps.
+Install Bitwarden, Wipr 2, Xcode, Yubico Authenticator, and Office by hand. The
+flake installs no App Store apps.
 
 ## 4. Clone the repo
 
@@ -38,7 +34,31 @@ git clone <this repo> ~/Projects/cornn-flaek
 cd ~/Projects/cornn-flaek
 ```
 
-## 5. First activation
+## 5. Re-key the secrets
+
+A reset Mac has a new SSH host key and a new Secure Enclave, so it can decrypt
+nothing. This step needs a YubiKey, and runs inside `nix develop`:
+
+```sh
+sudo ssh-keygen -A
+ssh-to-age </etc/ssh/ssh_host_ed25519_key.pub
+
+keys="$HOME/Library/Application Support/sops/age/keys.txt"
+mkdir -p "$(dirname "$keys")"
+age-plugin-se keygen --access-control any-biometry >>"$keys"
+age-plugin-yubikey --identity >>"$keys"
+```
+
+In `modules/base/sops/default.nix`, set `hostKeys.zakkart` to the age key that
+`ssh-to-age` printed, and `aidanp_se` to the Secure Enclave's public key, which
+`keys.txt` holds in a comment. Then re-key and commit:
+
+```sh
+just sops-config
+just sops-updatekeys
+```
+
+## 6. First activation
 
 `darwin-rebuild` isn't installed yet, so the first switch runs it out of the
 upstream nix-darwin flake; the system config still comes from `--flake
@@ -71,7 +91,7 @@ Brewfile already declares `trusted: true` for every tap
 exactly the revisions in `.tack/pins.lock.json`. The `cleanup = "zap"` pass resets
 Homebrew's trust file to the Brewfile on every activation anyway.
 
-## 6. Bitwarden SSH agent
+## 7. Bitwarden SSH agent
 
 Sign into the Bitwarden app (the Mac App Store build) and enable
 its SSH agent in Settings. The socket appears at:
@@ -84,7 +104,7 @@ its SSH agent in Settings. The socket appears at:
 (`modules/shell/fish.nix`), so a fresh shell picks it up as soon as the
 socket exists.
 
-## 7. Wallpaper rotation
+## 8. Wallpaper rotation
 
 Activation symlinks `~/Pictures/Wallpapers` to the recolored wallpaper set
 (`modules/darwin/macos-defaults.nix`). The rotation itself is a macOS setting
@@ -98,14 +118,12 @@ Then, on that folder entry: rotation "Every 30 Minutes", Shuffle on, and
 Adding photos, palette changes, and what to do if rotation stops after a
 switch are in [`wallpaper.md`](wallpaper.md).
 
-## 8. Verify
+## 9. Verify
 
 ```sh
 dscl . -read /Users/aidanp UserShell   # should end in .../bin/fish (the wrapped environment package)
 echo $SSH_AUTH_SOCK                     # .../Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock
 brew list --cask                        # matches modules/darwin/homebrew.nix's `casks`
-brew list --formula                     # matches `brews`
-mas list                                # Office, Yubico Authenticator and Xcode; Spotlight may omit Bitwarden and Wipr 2
 ```
 
 NetBird is nix-managed (`modules/netbird/client-darwin.nix`): nix-darwin's
