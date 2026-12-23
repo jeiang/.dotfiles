@@ -29,6 +29,8 @@
       Type = "oneshot";
       EnvironmentFile = environmentFile;
       ExecStart = [
+        # A run that could not remove its lock would fail every later prune; unlock removes only stale locks.
+        "${lib.getExe pkgs.restic} unlock"
         "${lib.getExe pkgs.restic} forget --retry-lock 2h --prune ${retention}"
         # The ISO week picks one of 52 fixed slices, so every pack is read about once a year.
         # A copy killed mid-run leaves a stale lock that would fail the check; unlock removes only stale ones.
@@ -95,8 +97,6 @@ in {
   netbird.meshFlows.backups = [{port = copyPort;}];
 
   nixos.modules = {
-    # The backup-freshness alert reads the timers' last trigger.
-
     legion = {
       config,
       lib,
