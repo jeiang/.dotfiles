@@ -87,8 +87,6 @@ in {
           # The `netbird` group.
           SIGNUP_DEFAULT_USER_GROUP_IDS = builtins.toJSON ["b652bdf8-f4c7-4c25-9552-7d93912fec40"];
           EMAIL_VERIFICATION = "optional";
-          EMAIL_LOGIN_NOTIFICATION_ENABLED = true;
-          EMAIL_API_KEY_EXPIRATION_ENABLED = true;
           SMTP_ENABLED = true;
           SMTP_HOST = "smtp.mail.me.com";
           SMTP_PORT = 587;
