@@ -58,6 +58,13 @@ in {
       })
     replicas
     // {
+      # A proxy can lose its mesh listeners while its public port stays up.
+      "NetBird proxy (mesh)" = {
+        group = "Services";
+        url = "https://${self.lib.netbirdProxyHost "status"}";
+        # The proxy answers 421 to the node that serves the page.
+        conditions = ["[STATUS] == any(200, 421)"];
+      };
       # ${domain} has its own security.acme cert on each replica,
       # renewed separately from the edge wildcard; each run reaches one of them.
       "${domain} certificate" = {
