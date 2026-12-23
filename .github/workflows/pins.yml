@@ -92,3 +92,13 @@ jobs:
         run: |
           echo "::error::One or more pins could not move; see the update steps. Every other pin still landed."
           exit 1
+
+      # The heavy pins move only by hand, so an old nixpkgs must not pass quietly either.
+      - name: Report an old nixpkgs
+        if: always()
+        run: |
+          age=$((($(date +%s) - $(jq .nixpkgs.lastModified .tack/pins.lock.json)) / 86400))
+          if [ "$age" -gt 30 ]; then
+            echo "::error::nixpkgs is $age days old; run just pins-heavy, then just prepush."
+            exit 1
+          fi
