@@ -40,7 +40,7 @@ in {
     clients.garret = {
       id = pocketIdAudience;
       name = "Garret";
-      description = "Personal Nix Cache Server";
+      notes = "Personal Nix Cache Server";
       isPublic = true;
       pkceEnabled = true;
       skipConsent = true;

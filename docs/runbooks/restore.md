@@ -76,6 +76,43 @@ Only after the scratch copy passes, and only to recover from data loss.
     ssh -t <node>.svr.jeiang.dev sudo systemctl start <pause-units> restic-backups-<service>.timer
     ```
 
+## Pocket ID version 2
+
+Version 2 cannot open a database that version 3 has converted. Going back needs
+a snapshot from before the upgrade, and loses every change made since. A
+snapshot that holds `francis.db` is from version 3:
+
+```sh
+ssh -t vida.svr.jeiang.dev "sudo restic-pocket-id ls <snapshot-id> | grep francis"
+```
+
+The weekly prune removes the last version 2 snapshot from S4, but
+[artemis](#second-copies-on-artemis) keeps it.
+
+1. Stop the service, its backup, and the upgrade timer, which would start version
+    2 on the converted database as soon as the revert is on `main`:
+
+    ```sh
+    ssh -t vida.svr.jeiang.dev sudo systemctl stop auto-upgrade.timer restic-backups-pocket-id.timer pocket-id
+    ```
+
+2. Revert the upgrade in `modules/services/pocket-id/`, and merge it.
+3. Move the converted data away. A write-ahead log left beside a restored
+    database corrupts it:
+
+    ```sh
+    ssh -t vida.svr.jeiang.dev sudo mv /mnt/pocket-id/data /mnt/pocket-id/data-3
+    ```
+
+4. Restore the snapshot:
+
+    ```sh
+    ssh -t vida.svr.jeiang.dev sudo restic-pocket-id restore <snapshot-id> --target /
+    ```
+
+5. `just deploy vida --skip-checks` starts all three units again. Sign in, then
+    delete `/mnt/pocket-id/data-3`.
+
 ## Minecraft worlds
 
 Minecraft on artemis selects its world with `level-name` in

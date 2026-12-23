@@ -75,6 +75,7 @@ in {
   in {
     services.pocket-id = {
       enable = true;
+      package = self.packages.${pkgs.stdenv.hostPlatform.system}.pocket-id;
       inherit dataDir;
       settings =
         self.lib.otlpTracesEnv config.networking.hostName "pocket-id"
@@ -85,10 +86,10 @@ in {
           ALLOW_USER_SIGNUPS = "withToken";
           # The `netbird` group.
           SIGNUP_DEFAULT_USER_GROUP_IDS = builtins.toJSON ["b652bdf8-f4c7-4c25-9552-7d93912fec40"];
-          EMAIL_VERIFICATION_ENABLED = true;
+          EMAIL_VERIFICATION = "optional";
           EMAIL_LOGIN_NOTIFICATION_ENABLED = true;
-          EMAIL_ONE_TIME_ACCESS_AS_ADMIN_ENABLED = true;
           EMAIL_API_KEY_EXPIRATION_ENABLED = true;
+          SMTP_ENABLED = true;
           SMTP_HOST = "smtp.mail.me.com";
           SMTP_PORT = 587;
           SMTP_TLS = "starttls";
