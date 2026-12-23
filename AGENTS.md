@@ -22,7 +22,7 @@ on its `legion.services.<name>.node`.
   `.pre-commit-config.yaml` symlink from the main checkout before the first
   commit; pi's `worktree` tool copies it.
 - Validate with `just fmt` and `just check`. Everything evaluates in pure
-  mode: never add `--impure`. `nix flake show` fails on this flake.
+  mode: never add `--impure`.
 - Nix questions go through pi's `nix` tool: `eval`, option defaults, `drv_diff`,
   `dry_run`, `build`, and `log`.
 - `just prepush` pushes the changed host systems to garret (the Nix cache)
@@ -36,8 +36,8 @@ on its `legion.services.<name>.node`.
   It also moves the action pins with pinact, skipping a release younger than a
   week.
   Groups: `heavy` (`nixpkgs`, `nix-cachyos-kernel`, `nix-darwin`) is skipped by
-  `just pins` and the nightly run; move it with `just pins-heavy`, then
-  `just prepush`. `nix-darwin` moves with `nixpkgs` because its release branch
+  `just pins` and the nightly run, which fails once nixpkgs is over 30 days old;
+  move it with `just pins-heavy`, then `just prepush`. `nix-darwin` moves with `nixpkgs` because its release branch
   must match.
   `jeiang` (own repos) sets their signers; `homebrew` holds the darwin taps.
   `tack update <group>` cannot move a frozen member, so never freeze a heavy
