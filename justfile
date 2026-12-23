@@ -11,10 +11,6 @@ fmt:
 check extraArgs="":
   nix flake check --keep-going {{extraArgs}}
 
-# Same checks as `just check`, built in parallel; skips what the substituters already have
-fast-check extraArgs="":
-  nix-fast-build --flake '.#checks' --skip-cached --no-nom {{extraArgs}}
-
 # Show each pin's drift from upstream without writing the lock
 pins-look:
   tack look

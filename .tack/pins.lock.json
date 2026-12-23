@@ -15,7 +15,6 @@
     "homebrew-brew": "github:Homebrew/brew",
     "homebrew-cask": "github:Homebrew/homebrew-cask",
     "homebrew-core": "github:Homebrew/homebrew-core",
-    "hyprland": "github:hyprwm/Hyprland",
     "impermanence": "github:nix-community/impermanence",
     "import-tree": "github:vic/import-tree",
     "learn-content": "github:joshua-noel/learn-content",
@@ -244,15 +243,6 @@
       "hash": "sha256-uxS5O1684K2eBX0v9a6HVT/aqUlm4FVAFrFoFCqKe3g=",
       "outHash": "sha256-OD8RvpBkRYSW+5cwLa7D8YzLR7FTylmx8VUrbZdLIb0="
     },
-    "public": true
-  },
-  "hyprland": {
-    "type": "github",
-    "owner": "hyprwm",
-    "repo": "Hyprland",
-    "rev": "34a022239b08a9b62b02cf1edba0ade660db2e10",
-    "narHash": "sha256-ThKjoLLr3E7IbYGyKkozuo7kNxYy/gy28Mc1DKt/7so=",
-    "lastModified": 1797973850,
     "public": true
   },
   "impermanence": {

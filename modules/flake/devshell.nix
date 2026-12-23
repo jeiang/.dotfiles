@@ -93,7 +93,6 @@
           just
           nh
           nixd
-          nix-fast-build
           nix-update
           sops
           ssh-to-age
@@ -110,7 +109,7 @@
                   {
                     "workspace": {
                       "library": [
-                        "${inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system}.hyprland}/share/hypr/stubs"
+                        "${pkgs.hyprland}/share/hypr/stubs"
                       ]
                     },
                     "diagnostics": {

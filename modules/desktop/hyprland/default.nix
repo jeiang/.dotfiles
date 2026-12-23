@@ -1,8 +1,4 @@
-{
-  self,
-  inputs,
-  ...
-}: {
+{self, ...}: {
   nixos.modules.desktop = {
     pkgs,
     lib,
@@ -14,13 +10,9 @@
     terminal = lib.getExe selfpkgs.ghostty;
   in {
     programs = {
-      hyprland = let
-        hyprpkgs = inputs.hyprland.packages.${pkgs.stdenv.hostPlatform.system};
-      in {
+      hyprland = {
         enable = true;
         withUWSM = true;
-        package = hyprpkgs.hyprland;
-        portalPackage = hyprpkgs.xdg-desktop-portal-hyprland;
       };
     };
 
