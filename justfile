@@ -36,6 +36,21 @@ bump-netbird version:
   update netbird --version {{version}}
   update netbird-ui --version skip
 
+# Move the Minecraft mods to their newest Modrinth build for the pinned server version; the server version and the Broadcaster extension move by hand
+bump-minecraft:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  file=modules/gaming/minecraft.nix
+  version=$(sed -n 's/.*fabricServers\.fabric-\([0-9]*\)_\([0-9]*\).*/\1.\2/p' "$file")
+  sed -n 's/.*sha512 = "\([0-9a-f]\{128\}\)".*/\1/p' "$file" |
+    jq -Rn --arg version "$version" '{hashes: [inputs], algorithm: "sha512", loaders: ["fabric"], game_versions: [$version]}' |
+    curl --fail-with-body -sS --json @- https://api.modrinth.com/v2/version_files/update |
+    jq -r 'to_entries[] | .key as $old | .value.files[] | select(.primary and .hashes.sha512 != $old) | "\($old) \(.hashes.sha512) \(.url)"' |
+    while read -r old new url; do
+      sed -i -z "s|url = \"[^\"]*\";\(\s*\)sha512 = \"$old\"|url = \"$url\";\1sha512 = \"$new\"|" "$file"
+      echo "${url##*/}"
+    done
+
 # Re-render docs/topology/ from the host configurations; commit the result
 topology:
   #!/usr/bin/env bash
@@ -57,7 +72,7 @@ clean-deploy system address *args:
   else
     facter=()
   fi
-  nix run github:nix-community/nixos-anywhere/1.13.0 -- ${facter[@]+"${facter[@]}"} --flake .#{{system}} --target-host root@{{address}} {{args}}
+  nix run github:nix-community/nixos-anywhere/1.14.0 -- ${facter[@]+"${facter[@]}"} --flake .#{{system}} --target-host root@{{address}} {{args}}
 
 # Deploy a NixOS host; Legion profiles must already be available to copy
 [positional-arguments]
@@ -271,7 +286,7 @@ metrics query:
 logs query limit="50":
   curl --fail-with-body -sS --connect-timeout 5 "$(nix eval --raw '.#lib.victoriaLogsMeshUrl')/select/logsql/query" --data-urlencode query={{quote(query)}} --data-urlencode limit={{quote(limit)}}
 
-# Compare each NixOS host's running system with the one CI reported for main
+# Compare each NixOS host's running system with the one CI reported for main, and name hosts that wait for a reboot
 status:
   #!/usr/bin/env bash
   set -euo pipefail
@@ -279,12 +294,13 @@ status:
   for entry in $(nix eval --raw '.#deploy.nodes' --apply 'nodes: builtins.concatStringsSep "\n" (builtins.attrValues (builtins.mapAttrs (name: node: "${name}=${node.hostname}") nodes))'); do
     node=${entry%%=*}
     want=$(awk -v context="system/$node" '$1 == context {print $2}' <<<"$reported")
-    running=$(ssh "${entry#*=}" readlink -f /run/current-system)
+    read -r running pending < <(ssh "${entry#*=}" "bash -c 'echo \$(readlink -f /run/current-system) \$([ /run/booted-system/kernel -ef /run/current-system/kernel ] || echo reboot)'")
     if [ "$running" = "$want" ]; then
       echo "$node: on main"
     else
       echo "$node: runs $running, main is ${want:-not reported yet}"
     fi
+    if [ -n "${pending:-}" ]; then echo "$node: reboot for its new kernel"; fi
   done
 
 # Run a command over SSH on every Legion node; prints a per-node summary and fails if any node failed
@@ -306,12 +322,40 @@ legion-run *command:
   printf '%s' "$summary"
   exit "$failed"
 
+# Reboot Legion nodes one at a time and stop at the first that does not come back healthy; without names, the nodes whose kernel changed
+[positional-arguments]
+reboot-legion *nodes:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  for entry in $(nix eval --raw '.#lib' --apply 'lib: builtins.concatStringsSep "\n" (map (node: "${node}=${lib.nodeHostname node}") (builtins.attrNames lib.legionNodes))'); do
+    node=${entry%%=*}
+    # A shared connection does not survive the reboot.
+    on=(ssh -o ControlPath=none -o ConnectTimeout=5 "${entry#*=}")
+    if [ $# -gt 0 ]; then
+      [[ " $* " == *" $node "* ]] || continue
+    elif "${on[@]}" "bash -c '[ /run/booted-system/kernel -ef /run/current-system/kernel ]'"; then
+      continue
+    fi
+    boot=$("${on[@]}" cat /proc/sys/kernel/random/boot_id)
+    "${on[@]}" sudo systemctl reboot || true
+    state=unreachable
+    for _ in $(seq 60); do
+      sleep 5
+      now=$("${on[@]}" cat /proc/sys/kernel/random/boot_id 2>/dev/null) || continue
+      [ "$now" != "$boot" ] || continue
+      state=$("${on[@]}" systemctl is-system-running --wait) || true
+      break
+    done
+    echo "$node: $state"
+    [ "$state" = running ] || exit 1
+  done
+
 # Recolor new wallpapers from assets/wallpapers/ into assets/wallpapers-kanabox/
 wallpaper:
   @for f in assets/wallpapers/*.jpg assets/wallpapers/*.png; do [ -e "$f" ] || continue; [ -e "assets/wallpapers-kanabox/$(basename "$f")" ] && continue; nix run nixpkgs#lutgen -- apply -o "assets/wallpapers-kanabox/$(basename "$f")" "$f" -- $(nix eval --raw '.#lib.palette.kanaboxDarkHardHex' --apply 'p: builtins.concatStringsSep " " (builtins.attrValues p)'); done
 
 # Register ~/.config/mcp/mcp.json's servers with Claude Code, in user scope
-mcp-register-claude:
+mcp-register:
   #!/usr/bin/env bash
   set -euo pipefail
   config=~/.config/mcp/mcp.json
@@ -319,19 +363,3 @@ mcp-register-claude:
     claude mcp remove --scope user "$s" >/dev/null 2>&1 || true
     claude mcp add-json --scope user "$s" "$(jq -c ".mcpServers.$s" "$config")"
   done
-
-# Register ~/.config/mcp/mcp.json's servers with Codex
-mcp-register-codex:
-  #!/usr/bin/env bash
-  set -euo pipefail
-  config=~/.config/mcp/mcp.json
-  for s in $(jq -r '.mcpServers | keys[]' "$config"); do
-    codex mcp remove "$s" >/dev/null 2>&1 || true
-    mapfile -t args < <(jq -r ".mcpServers.$s.args[]? // empty" "$config")
-    envs=()
-    while IFS= read -r kv; do envs+=(--env "$kv"); done < <(jq -r ".mcpServers.$s.env // {} | to_entries[] | \"\(.key)=\(.value)\"" "$config")
-    codex mcp add "$s" "${envs[@]}" -- "$(jq -r ".mcpServers.$s.command" "$config")" "${args[@]}"
-  done
-
-# Register ~/.config/mcp/mcp.json's servers with Claude Code and Codex
-mcp-register: mcp-register-claude mcp-register-codex
