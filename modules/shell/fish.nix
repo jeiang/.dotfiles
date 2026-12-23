@@ -10,10 +10,6 @@
     self',
     ...
   }: let
-    donefish = pkgs.fetchurl {
-      url = "https://raw.githubusercontent.com/franciscolourenco/done/b86292a52a2b8f646ef8d25daa3cc01ccab60b62/conf.d/done.fish";
-      hash = "sha256-SqaOGBBJZlCd0L/W9zeEI+ISeB0GdNroX9OLHTDjA3I=";
-    };
     fishConf =
       pkgs.writeText "fishy-fishy"
       # fish
@@ -49,7 +45,18 @@
         status is-interactive; and begin
           # gpg's curses pinentry needs the terminal; NixOS only exports this through programs.fish, which this fish does not use.
           set -gx GPG_TTY (tty)
-          source ${donefish}
+
+          # Tells Rex that a command of 10 seconds or more is done or failed (OSC 7501), so it can mark the tab and notify.
+          function __rex_command_done --on-event fish_postexec
+              set -l code $status
+              # 130 is the user's own Ctrl-C.
+              set -q REX_BLOCK; and test "$CMD_DURATION" -ge 10000; and test $code -ne 130; or return
+              set -l state done
+              test $code -ne 0; and set state error
+              set -l line (string replace -ra '[[:cntrl:]]+' ' ' -- "$argv[1]" | string sub -l 200)
+              printf '\e]7501;state=%s:msg=%s\e\\' $state (printf %s "$line" | base64 | string join "")
+          end
+
           zoxide init fish --cmd cd | source
           fzf --fish | source
           atuin init fish | source
