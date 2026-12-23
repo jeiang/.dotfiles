@@ -89,8 +89,8 @@ ssh -t vida.svr.jeiang.dev "sudo restic-pocket-id ls <snapshot-id> | grep franci
 The weekly prune removes the last version 2 snapshot from S4, but
 [artemis](#second-copies-on-artemis) keeps it.
 
-1. Stop the service, its backup, and the upgrade timer, which would put version
-    3 back on the restored database:
+1. Stop the service, its backup, and the upgrade timer, which would start version
+    2 on the converted database as soon as the revert is on `main`:
 
     ```sh
     ssh -t vida.svr.jeiang.dev sudo systemctl stop auto-upgrade.timer restic-backups-pocket-id.timer pocket-id
