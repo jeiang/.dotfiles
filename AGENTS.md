@@ -18,9 +18,9 @@ on its `legion.services.<name>.node`.
   the background.
 - Conventional Commits.
 - Tools come from the devshell: pi's `run` is already inside it; elsewhere
-  `.envrc` or `nix develop -c <cmd>`. In a new worktree, copy the gitignored
+  `.envrc` or `nix develop -c <cmd>`. A new worktree needs the gitignored
   `.pre-commit-config.yaml` symlink from the main checkout before the first
-  commit.
+  commit; pi's `worktree` tool copies it.
 - Validate with `just fmt` and `just check`. Everything evaluates in pure
   mode: never add `--impure`. `nix flake show` fails on this flake.
 - Nix questions go through pi's `nix` tool: `eval`, option defaults, `drv_diff`,
