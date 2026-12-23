@@ -65,8 +65,7 @@
   netbird = {
     netbird = {
       server = "https://${self.lib.netbirdDomain}";
-      # proxy_tokens is left out: pruning it would revoke the account's undeclared ones.
-      prune = lib.genAttrs ["posture_checks" "groups" "dns_zones" "dns_records" "networks" "network_resources" "network_routers" "nameserver_groups" "policies" "setup_keys" "proxy_domains" "services" "service_users" "tokens"] (_: true);
+      prune = lib.genAttrs ["posture_checks" "groups" "dns_zones" "dns_records" "networks" "network_resources" "network_routers" "nameserver_groups" "policies" "setup_keys" "proxy_domains" "proxy_tokens" "services" "service_users" "tokens"] (_: true);
 
       account.settings = {
         network_range = self.lib.netbirdMeshCidrv4;
