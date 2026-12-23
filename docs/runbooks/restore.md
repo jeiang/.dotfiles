@@ -83,12 +83,15 @@ Minecraft on artemis selects its world with `level-name` in
 `level-name` and the requested `level-seed`, then deploy artemis. Changing
 only the seed does not regenerate an existing world.
 
-The current world is `world-7728672820586227199`; the previous `world/`
-remains untouched under `/srv/minecraft/mc/`. Both are persisted and included
-in artemis's `/persist` backup. The new world has fresh player inventories and progress.
-To return to a retained world, restore its `level-name` in the configuration
-and deploy. A generation rollback also restores that generation's world
-selection; it does not undo changes made inside either world.
+The current world is `world-amplified`. The earlier ones,
+`world-7728672820586227199` and `world/`, remain untouched under
+`/srv/minecraft/mc/`. All are persisted and included in artemis's `/persist`
+backup. Each world has its own player inventories and progress.
+
+To return to an earlier world, restore its `level-name` in the configuration,
+remove Terralith and Lithostitched, which it was made without, and deploy. A
+generation rollback also restores that generation's world selection; it does not
+undo changes made inside any world.
 
 ## artemis
 
