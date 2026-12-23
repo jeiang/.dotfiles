@@ -41,7 +41,7 @@ bump-minecraft:
   #!/usr/bin/env bash
   set -euo pipefail
   file=modules/gaming/minecraft.nix
-  version=$(sed -n 's/.*fabricServers\.fabric-\([0-9]*\)_\([0-9]*\).*/\1.\2/p' "$file")
+  version=$(sed -n 's/.*fabricServers\.fabric-\([0-9_]*\).*/\1/p' "$file" | tr _ .)
   sed -n 's/.*sha512 = "\([0-9a-f]\{128\}\)".*/\1/p' "$file" |
     jq -Rn --arg version "$version" '{hashes: [inputs], algorithm: "sha512", loaders: ["fabric"], game_versions: [$version]}' |
     curl --fail-with-body -sS --json @- https://api.modrinth.com/v2/version_files/update |
