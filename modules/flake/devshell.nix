@@ -93,7 +93,6 @@
           just
           nh
           nixd
-          nix-update
           sops
           ssh-to-age
           statix

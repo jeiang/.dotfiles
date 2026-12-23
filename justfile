@@ -29,8 +29,12 @@ pins-verify:
 
 # Move the netbird pin to a release and rewrite its hashes; run on zakkart, which builds the UI whose pnpm hash is one of them
 bump-netbird version:
-  nix-update --flake netbird --version {{version}} --override-filename modules/netbird/package.nix
-  nix-update --flake netbird-ui --version skip --override-filename modules/netbird/package.nix
+  #!/usr/bin/env bash
+  set -euo pipefail
+  # nixpkgs has 1.17.0, which stops on a changed vendor hash and can drop a patch upstream never merged. Not in the devshell: its PYTHONPATH would shadow this release.
+  update() { nix run github:Mic92/nix-update/v1.17.1 -- --flake "$@" --override-filename modules/netbird/package.nix; }
+  update netbird --version {{version}}
+  update netbird-ui --version skip
 
 # Re-render docs/topology/ from the host configurations; commit the result
 topology:
