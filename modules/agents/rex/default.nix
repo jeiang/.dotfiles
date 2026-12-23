@@ -34,10 +34,12 @@
     hjem.users.${user}.files = {
       # Rex over SSH looks in ~/.local/bin; the app keeps its own updated copy of the CLI here.
       ".local/bin/rex".source = "/Users/${user}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex";
-      ".config/rex/init.lua".text = lib.concatStrings (lib.mapAttrsToList (label: host: ''
-          rex.host({ label = "${label}", endpoint = "ssh://${user}@${host}" })
-        '')
-        hosts);
+      ".config/rex/init.lua".text =
+        lib.concatStrings (lib.mapAttrsToList (label: host: ''
+            rex.host({ label = "${label}", endpoint = "ssh://${user}@${host}" })
+          '')
+          hosts)
+        + builtins.readFile ./init.lua;
     };
   };
 }
