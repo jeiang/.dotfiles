@@ -4,57 +4,29 @@
   lib,
   ...
 }: let
-  profile = "personal";
-  homes = {
-    pi = ".pi/agent";
-  };
-
-  # The REA tool is not installed on this host, so its skill has nothing to drive.
-  droppedSkills = ["reverse-engineer-anything"];
+  piHome = ".pi/agent";
 
   # pi takes only skills from agent-skills. Its instructions, agents, and own skills come from
   # pi-extensions (modules/agents/pi), and a skill of the same name there replaces the shared one.
-  ownSkills = name: lib.optionals (name == "pi") (builtins.attrNames (builtins.readDir "${inputs.pi-extensions}/skills"));
-
-  # The clients write inside these directories themselves, so hjem owns the entries, never the directory.
-  harness = pkgs: root: name: let
-    entries = inputs.agent-skills.lib.entries.${name}.${profile};
-    tree = inputs.agent-skills.packages.${pkgs.stdenv.hostPlatform.system}."${name}-${profile}";
-    links = kind: names:
-      lib.listToAttrs (map
-        (entry:
-          lib.nameValuePair "${root}/${kind}/${entry}" {
-            source = "${tree}/${kind}/${entry}";
-          })
-        names);
-  in
-    {
-      "${root}" = {
-        type = "directory";
-        permissions = "0700";
-      };
-      "${root}/skills".type = "directory";
-      "${root}/agents".type = "directory";
-    }
-    // links "skills" (lib.subtractLists (droppedSkills ++ ownSkills name) entries.skills)
-    // links "agents" (entries.agents or [])
-    // lib.optionalAttrs (entries ? instructions) {
-      "${root}/${entries.instructions}" = {
-        source = "${tree}/${entries.instructions}";
-        type = "copy";
-        permissions = "0600";
-      };
-    }
-    // lib.optionalAttrs (entries ? rules) {
-      "${root}/${entries.rules}".source = "${tree}/${entries.rules}";
-    };
-
-  files = pkgs: lib.concatMapAttrs (name: root: harness pkgs root name) homes;
+  ownSkills = builtins.attrNames (builtins.readDir "${inputs.pi-extensions}/skills");
+  skills = lib.subtractLists ownSkills inputs.agent-skills.lib.entries.pi.personal.skills;
 in {
-  flake.lib.agentHomes = homes;
+  flake.lib = {inherit piHome;};
 
-  shared.modules.workstation = {pkgs, ...}: {
-    hjem.users.${self.lib.facts.userName}.files = files pkgs;
+  shared.modules.workstation = {pkgs, ...}: let
+    tree = inputs.agent-skills.packages.${pkgs.stdenv.hostPlatform.system}.pi-personal;
+  in {
+    # pi writes inside these directories itself, so hjem owns the entries, never the directory.
+    hjem.users.${self.lib.facts.userName}.files =
+      {
+        ${piHome} = {
+          type = "directory";
+          permissions = "0700";
+        };
+        "${piHome}/skills".type = "directory";
+        "${piHome}/agents".type = "directory";
+      }
+      // lib.listToAttrs (map (skill: lib.nameValuePair "${piHome}/skills/${skill}" {source = "${tree}/skills/${skill}";}) skills);
   };
 
   # The home holds OAuth tokens: persisted, never in the backup allowlist.
@@ -62,5 +34,5 @@ in {
   nixos.modules.workstation.persistence.data.directories = map (directory: {
     inherit directory;
     mode = "0700";
-  }) (lib.attrValues homes ++ [".claude"]);
+  }) [piHome ".claude"];
 }

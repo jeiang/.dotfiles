@@ -10,18 +10,13 @@
   addresses = builtins.filter (a: a != null) (map (self.lib.legionAddress monitoringNode) (builtins.attrNames self.lib.legionNodes));
   meshOnlyNodes = builtins.attrNames (lib.filterAttrs (_: n: n.privateIPv4 == null) self.lib.legionNodes);
 in {
-  flake.lib = {
-    nodeExporterHosts = addresses ++ [self.lib.netbirdPeers.artemis];
-    nodeExporterTargets =
-      map (ip: "${ip}:${toString (exporterPort monitoringNode)}") addresses
-      ++ ["${self.lib.netbirdPeers.artemis}:${toString (exporterPort "artemis")}"];
-  };
-
   netbird.meshFlows.node-exporter = map (host: {port = exporterPort host;}) (meshOnlyNodes ++ ["artemis"]);
 
   monitoring.scrape.node = {
     type = "node";
-    targets = self.lib.nodeExporterTargets;
+    targets =
+      map (ip: "${ip}:${toString (exporterPort monitoringNode)}") addresses
+      ++ ["${self.lib.netbirdPeers.artemis}:${toString (exporterPort "artemis")}"];
   };
 
   nixos.modules.base = {

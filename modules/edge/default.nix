@@ -1,11 +1,9 @@
 {
   self,
   inputs,
-  config,
   lib,
   ...
 }: let
-  legionServices = config.legion.services;
   metricsPort = 2020;
   httpsPort = 443;
   apex = "jeiang.dev";
@@ -20,9 +18,7 @@
       rivals = "Rivals Randomizer";
     };
 in {
-  flake.lib = {
-    inherit websiteHostnames toolSites;
-  };
+  flake.lib = {inherit websiteHostnames;};
 
   legion.services.caddy = {
     node = "alda";
@@ -99,25 +95,12 @@ in {
   }: let
     host = config.networking.hostName;
     system = pkgs.stdenv.hostPlatform.system;
-    upstream = service: port: "${self.lib.serviceAddress host service}:${toString legionServices.${service}.ports.${port}}";
 
     website = inputs.website.packages.${system}.default;
 
     serveRoot = root: ''
       root * ${root}
       file_server
-    '';
-
-    # The portfolio rate-limits logins on the last X-Forwarded-For hop, and
-    # Caddy appends the Cloudflare PoP (a trusted proxy) there; overwrite it
-    # with the resolved client address instead. Both callers are reached
-    # only over https, and the app trusts X-Forwarded-Proto https alone:
-    # without it every admin form POST fails Astro's origin check.
-    servePortfolio = clientIp: ''
-      reverse_proxy ${upstream "portfolio" "app"} {
-        header_up X-Forwarded-For ${clientIp}
-        header_up X-Forwarded-Proto https
-      }
     '';
 
     # Gatus reaches the content sites over the private network or mesh and
@@ -129,11 +112,8 @@ in {
     # Anubis ALLOW rules: non-browser clients -- ACME HTTP-01 validation,
     # crawler metadata, feed readers -- can never solve a proof-of-work
     # challenge.
-    gate = {
-      serve,
-      unchallenged ? [],
-    }: ''
-      @unchallenged path /.well-known/* /robots.txt /sitemap.xml /favicon.ico /feed.xml /rss.xml /atom.xml ${lib.concatStringsSep " " unchallenged}
+    gate = serve: ''
+      @unchallenged path /.well-known/* /robots.txt /sitemap.xml /favicon.ico /feed.xml /rss.xml /atom.xml
       handle @unchallenged {
         ${serve}
       }
@@ -227,7 +207,7 @@ in {
             config = ''
               @apex host ${apex}
               handle @apex {
-                ${gate {serve = serveRoot website;}}
+                ${gate (serveRoot website)}
               }
 
               handle {
@@ -239,17 +219,9 @@ in {
         // lib.genAttrs (lib.remove apex websiteHostnames) (_: {
           content = true;
           dnsChallenge = true;
-          config = gate {serve = serveRoot website;};
+          config = gate (serveRoot website);
         })
         // {
-          # In its owner's Cloudflare account, proxied, so not in dns/: renews
-          # via HTTP-01 rather than DNS-01.
-          portfolio = {
-            hosts = self.lib.portfolioHostnames;
-            content = true;
-            config = servePortfolio "{client_ip}";
-          };
-
           ${toolSites.bill-split.hostname} = {
             content = true;
             config = serveRoot "${inputs.bill-splitter.packages.${system}.default}/dist";
@@ -260,10 +232,9 @@ in {
             config = serveRoot inputs.markdown-table-live-editor.packages.${system}.default;
           };
 
-          bbbr = {
-            hosts = ["bbbr.${apex}"];
+          ${toolSites.rivals.hostname} = {
             content = true;
-            config = "reverse_proxy ${upstream "bbbr" "app"}";
+            config = serveRoot inputs.character-randomizer.packages.${system}.default;
           };
 
           "github.jeiang.dev".config = "redir https://github.com/jeiang{uri} 301";

@@ -41,6 +41,26 @@ in {
     backupSet = [stateDir];
   };
 
+  # In its owner's Cloudflare account, proxied, so not in dns/: renews via
+  # HTTP-01 rather than DNS-01.
+  nixos.modules.edge = {config, ...}: {
+    edge.sites.${siteHostname} = {
+      hosts = self.lib.portfolioHostnames;
+      content = true;
+      # The portfolio rate-limits logins on the last X-Forwarded-For hop, and
+      # Caddy appends the Cloudflare PoP (a trusted proxy) there; overwrite it
+      # with the resolved client address instead. It is reached only over
+      # https, and the app trusts X-Forwarded-Proto https alone: without it
+      # every admin form POST fails Astro's origin check.
+      config = ''
+        reverse_proxy ${self.lib.serviceAddress config.networking.hostName "portfolio"}:${toString port} {
+          header_up X-Forwarded-For {client_ip}
+          header_up X-Forwarded-Proto https
+        }
+      '';
+    };
+  };
+
   nixos.modules.portfolio = {
     config,
     pkgs,

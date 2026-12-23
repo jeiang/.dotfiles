@@ -10,8 +10,6 @@
 in {
   flake.lib = {
     inherit mediaDir;
-    mediaMoviesPort = libraryServers.movies;
-    mediaTvPort = libraryServers.tv;
     mediaGroup = group;
     mediaDownloadDir = "${mediaDir}/downloads";
     mediaImportDir = importDir;
