@@ -191,17 +191,20 @@ in {
           # service with a country restriction denies all requests.
           NB_PROXY_GEO_DATA_DIR = "/var/cache/netbird-proxy";
         };
-        serviceConfig = {
-          ExecStart = lib.getExe proxyPkg;
-          EnvironmentFile = [config.sops.templates."netbird-proxy.env".path];
-          Restart = "on-failure";
-          RestartSec = 5;
-          User = "netbird-proxy";
-          Group = "netbird-proxy";
-          AmbientCapabilities = ["CAP_NET_BIND_SERVICE"];
-          CacheDirectory = "netbird-proxy";
-          MemoryMax = "256M";
-        };
+        serviceConfig =
+          self.lib.sandbox
+          // {
+            ExecStart = lib.getExe proxyPkg;
+            EnvironmentFile = [config.sops.templates."netbird-proxy.env".path];
+            Restart = "on-failure";
+            RestartSec = 5;
+            User = "netbird-proxy";
+            Group = "netbird-proxy";
+            AmbientCapabilities = ["CAP_NET_BIND_SERVICE"];
+            CapabilityBoundingSet = ["CAP_NET_BIND_SERVICE"];
+            CacheDirectory = "netbird-proxy";
+            MemoryMax = "256M";
+          };
       };
     })
     replicas;
