@@ -22,35 +22,6 @@ in {
       groups = true;
       clients = true;
     };
-
-    # Atrium and Tinyauth run outside this flake.
-    groups = {
-      atrium_access.friendlyName = "atrium access";
-      atrium_admin.friendlyName = "atrium admin";
-    };
-    clients = {
-      atrium = {
-        id = "91089791-ffe4-4826-b616-2ce9f9c0eaa7";
-        name = "Atrium";
-        callbackURLs = ["https://atrium.jeiang.dev/auth/callback"];
-        isPublic = false;
-        pkceEnabled = true;
-        skipConsent = true;
-        isGroupRestricted = true;
-        allowedUserGroups = ["atrium_access" "atrium_admin"];
-      };
-      tinyauth = {
-        id = "97358913-aaea-4890-ad21-21839403f05d";
-        name = "Tinyauth";
-        description = "Tinyauth is the tiniest OpenID Connect™ Certified authentication and authorization server for your self-hosted applications.";
-        callbackURLs = ["https://tinyauth.jeiang.dev/api/oauth/callback/pocketid"];
-        isPublic = false;
-        pkceEnabled = true;
-        skipConsent = true;
-        isGroupRestricted = true;
-        allowedUserGroups = ["atrium_access" "atrium_admin"];
-      };
-    };
   };
 
   perSystem = {pkgs, ...}: let
@@ -112,10 +83,8 @@ in {
           TRUST_PROXY = true;
           UI_CONFIG_DISABLED = true;
           ALLOW_USER_SIGNUPS = "withToken";
-          SIGNUP_DEFAULT_USER_GROUP_IDS = builtins.toJSON [
-            "88b3805f-275a-4f55-b3a9-d31d918d2ac3"
-            "b652bdf8-f4c7-4c25-9552-7d93912fec40"
-          ];
+          # The `netbird` group.
+          SIGNUP_DEFAULT_USER_GROUP_IDS = builtins.toJSON ["b652bdf8-f4c7-4c25-9552-7d93912fec40"];
           EMAIL_VERIFICATION_ENABLED = true;
           EMAIL_LOGIN_NOTIFICATION_ENABLED = true;
           EMAIL_ONE_TIME_ACCESS_AS_ADMIN_ENABLED = true;
