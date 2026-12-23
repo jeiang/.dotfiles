@@ -272,10 +272,10 @@
           domain = self.lib.netbirdProxyHost name;
           mode = "http";
           private = true;
-          access_groups = ["artemis_services"];
+          access_groups = s.groups or ["artemis_services"];
           targets = [
             {
-              target_id = "artemis";
+              target_id = s.peer or "artemis";
               target_type = "peer";
               protocol = "http";
               inherit (s) port;
@@ -293,6 +293,12 @@
             port = self.lib.qbittorrentWebuiPort;
             # qBittorrent rejects a POST whose Origin does not match its Host.
             passHost = true;
+          };
+          # The public status page once more: Gatus watches the listeners through it without access to the apps.
+          status = {
+            peer = services.gatus.node;
+            port = services.gatus.ports.app;
+            groups = ["Legion"];
           };
         };
 
