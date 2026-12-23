@@ -10,8 +10,12 @@
       enable = true;
       package = packages.netbird;
     };
-    # nix-darwin points NB_CONFIG at config.json; the daemon's existing identity is upstream's default profile.
-    launchd.daemons.netbird.serviceConfig.EnvironmentVariables.NB_CONFIG = lib.mkForce "/var/lib/netbird/default.json";
+    launchd.daemons.netbird.serviceConfig.EnvironmentVariables = {
+      # nix-darwin points NB_CONFIG at config.json; the daemon's existing identity is upstream's default profile.
+      NB_CONFIG = lib.mkForce "/var/lib/netbird/default.json";
+      # NetBird rotates its own file at 15 MB; nothing rotates what launchd collects.
+      NB_LOG_FILE = lib.mkForce "/var/log/netbird/client.log";
+    };
 
     environment.systemPackages = [packages.netbird-ui];
     # The app's own launch-at-login registers through SMAppService, which does not take this bundle: its linker signature does not bind the Info.plist.

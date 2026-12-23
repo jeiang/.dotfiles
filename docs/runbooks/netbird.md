@@ -7,9 +7,21 @@ running any command here.
 
 nb-nix (`github:jeiang/nb-nix`, pinned in `.tack/pins.lock.json`) compares that
 declaration with the live management API and makes the difference. It talks
-only to a server that runs the NetBird version it pins; after a NetBird
-upgrade on vida, bump the `nb-nix` input to a release that pins the new
-version.
+only to a server that runs the NetBird version it pins, so its version bump and
+NetBird's merge together: release nb-nix for the new version, then move the
+`nb-nix` pin in the pull request that runs `just bump-netbird`. The nightly pins
+run moves nb-nix by itself, so do not leave a new release unmerged here
+overnight. Until vida runs the new version, plans and the weekly drift check
+refuse to work.
+
+The clients that NetBird's own Windows and macOS installers put on other
+computers update themselves to the version declared in the account settings:
+run `just netbird-apply` after a bump. The hosts in this flake ignore it.
+
+The Pocket ID login is declared under `identity_providers`. nb-nix never deletes
+one, because every user ID contains the ID of its provider. The server keeps the
+client secret. To change it, declare `client_secret_file` and plan with
+`--rotate identity_providers/<name>`.
 
 ## Make a change
 

@@ -119,6 +119,7 @@ in {
       ...
     }: let
       system = pkgs.stdenv.hostPlatform.system;
+      edge = self.lib.serviceAddress config.networking.hostName "caddy";
       serverPkg = self.packages.${system}.netbird-server;
       relayPkg = self.packages.${system}.netbird-relay;
 
@@ -153,6 +154,10 @@ in {
             credentialsTTL: "24h"
           disableAnonymousMetrics: true
           disableGeoliteUpdate: false
+          # Client addresses come from X-Forwarded-For, which only the edge may set; unset, the server believes anyone.
+          reverseProxy:
+            trustedHTTPProxies: ["${edge}/32"]
+            trustedPeers: ["${edge}/32"]
           auth:
             # Everyone signs in through the PocketID identity provider (set up
             # in the management database; its Pocket ID client admits only the

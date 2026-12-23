@@ -393,9 +393,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "nb-nix",
-    "rev": "595438ec16a3d413eb6cf7b6b35949dabac176a1",
-    "narHash": "sha256-sClKbMwgXq+gdhVwK+lE7g6pxWYW3y3P38lSLW+zLBw=",
-    "lastModified": 1796063773,
+    "rev": "3c51e64793a1725ba98579986d3ac2101b3ef24e",
+    "narHash": "sha256-MmSx1C8SJFno7qiJPJoAW1tp3CvPdF/O6RQSNRJBgFU=",
+    "lastModified": 1798029217,
     "public": true,
     "signedBy": {
       "signer": "github",

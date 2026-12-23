@@ -9,14 +9,14 @@
     # Pinned ahead of nixpkgs; one shared override for every component built from the netbird monorepo.
     pin = old:
       rec {
-        version = "0.84.0";
+        version = "0.85.2";
         src = pkgs.fetchFromGitHub {
           owner = "netbirdio";
           repo = "netbird";
           tag = "v${version}";
-          hash = "sha256-lzusWIC9d1yyQ994ZdbPrB5+bp3iW3RjxlN4hBJchCY=";
+          hash = "sha256-XNaP3e31k7KJhheHUU0s37l9INj3FRqK+N19H1hEYL8=";
         };
-        vendorHash = "sha256-PVwfCc3U3Px1IYafpkoC9GRdurwFlysmokO7IQWxbiE=";
+        vendorHash = "sha256-HooQ/3G0dgKlLw8aBdF4hznLjBC8DxdVw/4HJH8WPIE=";
         # Management sends the peer zone as a search domain with no setting to turn it off; keep it a match domain only.
         postPatch =
           (old.postPatch or "")
@@ -46,7 +46,7 @@
 
     # The dashboard's browser RDP client needs /ironrdp-pkg/{ironrdp_web.js,ironrdp_web_bg.wasm}, which only the dashboard's release CI downloads -- nixpkgs' netbird-dashboard ships without them.
     # The IronRDP tag is the one that CI pins for this dashboard version; re-check the workflow when the dashboard moves.
-    dashboardVersion = "2.100.0";
+    dashboardVersion = "2.103.1";
     ironrdpVersion = "0.0.2";
 
     ironrdpAsset = {
@@ -83,13 +83,13 @@
           owner = "netbirdio";
           repo = "dashboard";
           rev = "v${version}";
-          hash = "sha256-Z69uw1WaLyf909xlqqHILC+dlCbgb8WYkRia/YjMusw=";
+          hash = "sha256-kPblLs7W7jxwZ/dt+gQQr7jqW6zlaYjOpmdMmrKqFow=";
         };
         # nixpkgs builds npmDeps from its own rec-bound src, so the override must rebuild it.
         npmDeps = pkgs.fetchNpmDeps {
           inherit src;
           name = "netbird-dashboard-${version}-npm-deps";
-          hash = "sha256-eDitxGn7HprY5TMHtjHwweTruuxMXtbj3tq4d/k6j24=";
+          hash = "sha256-Ug+WBL8kJPwovcx9yKwu3f1m6239Vp7wVHbzY3Gg1Fw=";
         };
         # nixpkgs' --legacy-peer-deps skips peers the lockfile requires, such as eve's `ai`.
         npmFlags = [];
