@@ -117,27 +117,27 @@
       };
 
       persistence.entries = lib.concatLists (lib.mapAttrsToList (root: p: let
-        owners =
-          [(p // {extra = {};})]
-          ++ lib.mapAttrsToList (name: u:
-            u
-            // {
-              extra = {
-                user = name;
-                storedHome = root + config.users.users.${name}.home;
-              };
-            })
-          p.users;
-        entry = kind: extra: live:
-          {
-            inherit kind live root;
-            stored = root + live;
-          }
-          // extra;
-      in
-        lib.concatMap (o: map (e: entry "dir" o.extra e.dirPath) o.directories) owners
-        ++ lib.concatMap (o: map (e: entry "file" o.extra e.filePath) o.files) owners)
-      config.environment.persistence);
+          owners =
+            [(p // {extra = {};})]
+            ++ lib.mapAttrsToList (name: u:
+              u
+              // {
+                extra = {
+                  user = name;
+                  storedHome = root + config.users.users.${name}.home;
+                };
+              })
+            p.users;
+          entry = kind: extra: live:
+            {
+              inherit kind live root;
+              stored = root + live;
+            }
+            // extra;
+        in
+          lib.concatMap (o: map (e: entry "dir" o.extra e.dirPath) o.directories) owners
+          ++ lib.concatMap (o: map (e: entry "file" o.extra e.filePath) o.files) owners)
+        config.environment.persistence);
 
       boot.initrd.systemd = {
         initrdBin = [pkgs.btrfs-progs];

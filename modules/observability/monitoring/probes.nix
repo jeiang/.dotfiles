@@ -19,38 +19,39 @@
   tiersOf = module: lib.zipAttrsWith (_: lib.concatLists) (map (p: {${p.tier} = targetsOf module p;}) (probesFor module));
 in {
   # Each probe target becomes the exporter's ?target= and the instance label.
-  monitoring.scrape = lib.mapAttrs' (module: job:
-    lib.nameValuePair job {
-      type = "probe";
-      settings = {
-        metrics_path = "/probe";
-        params.module = [module];
-        static_configs =
-          lib.mapAttrsToList (tier: targets: {
-            inherit targets;
-            labels = {
-              type = "probe";
-              inherit tier;
-            };
-          })
-          (tiersOf module);
-        relabel_configs = [
-          {
-            source_labels = ["__address__"];
-            target_label = "__param_target";
-          }
-          {
-            source_labels = ["__param_target"];
-            target_label = "instance";
-          }
-          {
-            target_label = "__address__";
-            replacement = "127.0.0.1:${toString blackboxPort}";
-          }
-        ];
-      };
-    })
-  (lib.filterAttrs (module: _: probesFor module != []) jobs);
+  monitoring.scrape =
+    lib.mapAttrs' (module: job:
+      lib.nameValuePair job {
+        type = "probe";
+        settings = {
+          metrics_path = "/probe";
+          params.module = [module];
+          static_configs =
+            lib.mapAttrsToList (tier: targets: {
+              inherit targets;
+              labels = {
+                type = "probe";
+                inherit tier;
+              };
+            })
+            (tiersOf module);
+          relabel_configs = [
+            {
+              source_labels = ["__address__"];
+              target_label = "__param_target";
+            }
+            {
+              source_labels = ["__param_target"];
+              target_label = "instance";
+            }
+            {
+              target_label = "__address__";
+              replacement = "127.0.0.1:${toString blackboxPort}";
+            }
+          ];
+        };
+      })
+    (lib.filterAttrs (module: _: probesFor module != []) jobs);
 
   nixos.modules.monitoring = {pkgs, ...}: let
     # blackbox otherwise attempts ip6 first; targets are IPv4 literals on

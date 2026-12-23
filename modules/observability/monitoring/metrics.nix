@@ -28,18 +28,19 @@ in {
       listenAddress = ":${toString port}";
       # "1" = one month; unsuffixed retentionPeriod values count months.
       retentionPeriod = "1";
-      prometheusConfig.scrape_configs = lib.mapAttrsToList (job_name: job:
-        {
-          inherit job_name;
-          static_configs = [
-            {
-              inherit (job) targets;
-              labels.type = job.type;
-            }
-          ];
-        }
-        // job.settings)
-      scrape;
+      prometheusConfig.scrape_configs =
+        lib.mapAttrsToList (job_name: job:
+          {
+            inherit job_name;
+            static_configs = [
+              {
+                inherit (job) targets;
+                labels.type = job.type;
+              }
+            ];
+          }
+          // job.settings)
+        scrape;
     };
 
     systemd.services.victoriametrics.serviceConfig.MemoryMax = "640M";

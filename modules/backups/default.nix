@@ -233,9 +233,10 @@ in {
             }))
           cfg.jobs;
 
-        systemd.timers = lib.mapAttrs' (name: _:
-          lib.nameValuePair "restic-maintenance-${name}" maintenanceTimer)
-        cfg.jobs;
+        systemd.timers =
+          lib.mapAttrs' (name: _:
+            lib.nameValuePair "restic-maintenance-${name}" maintenanceTimer)
+          cfg.jobs;
       };
     };
 
