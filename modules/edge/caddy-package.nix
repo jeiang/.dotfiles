@@ -45,7 +45,8 @@
         RestrictRealtime = true;
         RestrictSUIDSGID = true;
         SystemCallArchitectures = "native";
-        SystemCallFilter = ["@system-service" "~@privileged"];
+        # The log roller changes the owner of each file it opens or compresses.
+        SystemCallFilter = ["@system-service" "~@privileged" "@chown"];
       };
     };
   };
