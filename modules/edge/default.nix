@@ -103,31 +103,6 @@ in {
       file_server
     '';
 
-    # Gatus reaches the content sites over the private network or mesh and
-    # cannot solve a challenge. remote_ip is the TCP peer, so a forwarded
-    # header cannot claim these sources.
-    monitorSources = lib.concatMapStringsSep " " (ip: "${ip}/32") (builtins.filter (ip: ip != null) (map (self.lib.serviceAddress host) self.lib.gatusServices));
-
-    # Exemptions are enforced here (first matching handle wins), not as
-    # Anubis ALLOW rules: non-browser clients -- ACME HTTP-01 validation,
-    # crawler metadata, feed readers -- can never solve a proof-of-work
-    # challenge.
-    gate = serve: ''
-      @unchallenged path /.well-known/* /robots.txt /sitemap.xml /favicon.ico /feed.xml /rss.xml /atom.xml
-      handle @unchallenged {
-        ${serve}
-      }
-
-      @monitor remote_ip ${monitorSources}
-      handle @monitor {
-        ${serve}
-      }
-
-      handle {
-        import anubis
-      }
-    '';
-
     # Keeps credential-bearing headers off disk and out of the journal;
     # Location routinely embeds OAuth authorization codes.
     logEncoder = ''
@@ -207,7 +182,7 @@ in {
             config = ''
               @apex host ${apex}
               handle @apex {
-                ${gate (serveRoot website)}
+                ${serveRoot website}
               }
 
               handle {
@@ -219,7 +194,7 @@ in {
         // lib.genAttrs (lib.remove apex websiteHostnames) (_: {
           content = true;
           dnsChallenge = true;
-          config = gate (serveRoot website);
+          config = serveRoot website;
         })
         // {
           ${toolSites.bill-split.hostname} = {
@@ -239,13 +214,6 @@ in {
 
           "github.jeiang.dev".config = "redir https://github.com/jeiang{uri} 301";
         };
-
-      anubis.origins = {
-        website = {
-          hosts = websiteHostnames;
-          serve = serveRoot website;
-        };
-      };
 
       services.caddy = {
         enable = true;

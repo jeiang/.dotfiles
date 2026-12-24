@@ -26,18 +26,10 @@
       lib.mapAttrsToList (name: endpoint: {inherit name;} // endpoint) config.gatus.endpoints;
   };
 
-  # The Anubis-protected sites resolve to the edge's private or mesh
-  # address, which the edge serves without a challenge.
-  contentSiteHosts = hostName: {
-    ${self.lib.legionAddress hostName config.legion.services.caddy.node} = self.lib.websiteHostnames ++ self.lib.portfolioHostnames;
-  };
-
   instance = {
     settings,
     alerts ? [],
-  }: {config, ...}: {
-    networking.hosts = contentSiteHosts config.networking.hostName;
-
+  }: {
     services.gatus = {
       enable = true;
       settings =
@@ -48,11 +40,7 @@
         };
     };
 
-    systemd.services.gatus = {
-      serviceConfig.MemoryMax = "64M";
-      # A running Gatus keeps resolving through the hosts table it started with.
-      restartTriggers = [(builtins.toJSON config.networking.hosts)];
-    };
+    systemd.services.gatus.serviceConfig.MemoryMax = "64M";
   };
 
   placement = {
@@ -80,8 +68,6 @@ in {
   };
 
   config = {
-    flake.lib.gatusServices = builtins.attrNames placement;
-
     monitoring.scrape.gatus = {
       type = "probe";
       targets = self.lib.monitoringTargets "gatus" "app" "";
