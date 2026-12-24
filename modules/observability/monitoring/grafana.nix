@@ -35,7 +35,6 @@ in {
     url = "https://${hostname}/api/health";
   };
 
-  # Ungated: its clients are machines, for which a proof-of-work interstitial is an outage.
   nixos.modules.edge = {config, ...}: {
     edge.sites.${hostname}.config = "reverse_proxy ${self.lib.serviceAddress config.networking.hostName "monitoring"}:${toString port}";
   };
