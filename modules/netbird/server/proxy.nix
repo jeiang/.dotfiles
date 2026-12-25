@@ -185,6 +185,8 @@ in {
           # which this user cannot write; without the GeoLite2 database every
           # service with a country restriction denies all requests.
           NB_PROXY_GEO_DATA_DIR = "/var/cache/netbird-proxy";
+          # 90 % of MemoryMax, which Go does not read.
+          GOMEMLIMIT = "345MiB";
         };
         serviceConfig =
           self.lib.sandbox
@@ -198,7 +200,7 @@ in {
             AmbientCapabilities = ["CAP_NET_BIND_SERVICE"];
             CapabilityBoundingSet = ["CAP_NET_BIND_SERVICE"];
             CacheDirectory = "netbird-proxy";
-            MemoryMax = "256M";
+            MemoryMax = "384M";
           };
       };
     })
