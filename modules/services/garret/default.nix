@@ -314,6 +314,11 @@ in {
         garret-pusher = {
           unitConfig = indexPresent;
           serviceConfig.MemoryMax = "960M";
+          # Without fixed thresholds glibc keeps some 200 MiB of freed part buffers after each push.
+          environment = {
+            MALLOC_MMAP_THRESHOLD_ = "131072";
+            MALLOC_TRIM_THRESHOLD_ = "131072";
+          };
         };
         garret-puller = {
           unitConfig = indexPresent;
