@@ -43,8 +43,8 @@ in {
         # A proxy can lose its mesh listeners while its public port stays up.
         "NetBird proxy (mesh)" = {
           url = "https://${self.lib.netbirdProxyHost "lookout"}";
-          # The proxy answers 421 to the node that serves the page.
-          status = null;
+          # The proxy answers 421 to the node that serves the page, and that node is the one asking.
+          status = 421;
         };
         # ${domain} has its own security.acme cert on each replica,
         # renewed separately from the edge wildcard; each run reaches one of them.
