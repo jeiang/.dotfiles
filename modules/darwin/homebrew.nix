@@ -32,10 +32,8 @@
       # Install Bitwarden, Wipr 2, Xcode, Yubico Authenticator and Office manually from the App Store; keep them out of casks.
       casks = [
         "helium-browser"
-        "gimp"
         "whatsapp"
         "steam"
-        "notion-calendar"
       ];
     };
   };
