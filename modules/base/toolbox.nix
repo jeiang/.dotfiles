@@ -11,7 +11,9 @@
         self.packages.${system}.helix
         self.packages.${system}.ouch
         self.packages.${system}.erdtree
+        pkgs.duf
         pkgs.fd
+        pkgs.procs
         pkgs.ripgrep
       ];
       environment.pathsToLink = ["/share/fish"];
@@ -24,6 +26,8 @@
         self.packages.${system}.git
         self.packages.${system}.difft
         pkgs.gh
+        pkgs.glow
+        pkgs.hyperfine
         pkgs.tokei
       ];
     };
@@ -33,9 +37,7 @@
     base = {pkgs, ...}: {
       environment.systemPackages = with pkgs; [
         dig
-        duf
         file
-        procs
       ];
       # trippy needs cap_net_raw for its raw-socket tracing; the module wraps `trip` with it.
       programs.trippy.enable = true;
@@ -44,6 +46,7 @@
     legion = {pkgs, ...}: {
       environment.systemPackages = [
         self.packages.${pkgs.stdenv.hostPlatform.system}.git-minimal
+        pkgs.btop
       ];
     };
 
@@ -55,8 +58,6 @@
       ripper = inputs.ripper.packages.${pkgs.stdenv.hostPlatform.system}.default;
     in {
       environment.systemPackages = with pkgs; [
-        glow
-        hyperfine
         ripper
         # fish sources share/fish/vendor_conf.d from every XDG_DATA_DIRS entry, which includes the system profile.
         (writeTextDir "share/fish/vendor_conf.d/trash.fish" ''
@@ -88,6 +89,8 @@
     environment.systemPackages = with pkgs; [
       age-plugin-se
       age-plugin-yubikey
+      # macOS ships openrsync, which lacks many of rsync's options.
+      rsync
       # trippy needs root on darwin; there is no security.wrappers equivalent, so `trip` is run with sudo.
       trippy
     ];
