@@ -93,10 +93,8 @@ in {
         # The SSD on the second port of this AHCI controller is dead and the kernel retries it without end; remove once it is unplugged.
         "ahci.mask_port_map=0000:17:00.0=0xd"
       ];
-      # facter also loads amdgpu in the initrd; ship pci-stub there too so it can win the race (the softdep below orders modprobe everywhere else).
+      # pci-stub takes the iGPU here, before udev loads amdgpu from the root filesystem.
       initrd.kernelModules = ["pci-stub" "sp5100_tco"];
-      # amdgpu reaches the initrd via two paths and only one respects list order; the softdep makes every modprobe pull pci-stub first.
-      extraModprobeConfig = "softdep amdgpu pre: pci-stub";
       initrd.systemd.settings.Manager.RuntimeWatchdogSec = "30s";
       kernelPackages = let
         helpers = pkgs.callPackage "${inputs.nix-cachyos-kernel.outPath}/helpers.nix" {};
