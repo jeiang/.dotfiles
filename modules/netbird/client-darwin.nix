@@ -21,6 +21,8 @@
     # The app's own launch-at-login registers through SMAppService, which does not take this bundle: its linker signature does not bind the Info.plist.
     launchd.user.agents.netbird-ui.serviceConfig = {
       ProgramArguments = ["/Applications/Nix Apps/NetBird.app/Contents/MacOS/netbird-ui"];
+      # macOS lets an ad hoc login item start one exact build, and notices another only when the plist changes: Nix dates every program 1970.
+      EnvironmentVariables.NIX_PACKAGE = "${packages.netbird-ui}";
       RunAtLoad = true;
       ProcessType = "Interactive";
     };
