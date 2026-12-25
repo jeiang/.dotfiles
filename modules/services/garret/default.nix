@@ -211,15 +211,15 @@ in {
           # every client's use/list/tree unconfigured.
           pullerEndpoint = "https://${hostname}";
 
-          quotaBytes = 268435456000;
+          quotaBytes = 100000000000;
           inherit watermarks;
 
           # maxInFlightBytes is the real memory bound (a process-wide
           # semaphore over part-sized buffers); partSize must stay at or
           # above S3's 5 MiB multipart minimum.
           limits = {
-            maxConcurrentUploads = 16;
-            maxInFlightBytes = 402653184; # 384 MiB
+            maxConcurrentUploads = 32;
+            maxInFlightBytes = 268435456; # 256 MiB
             partSize = 33554432; # 32 MiB
             maxPartsInFlight = 2;
           };
