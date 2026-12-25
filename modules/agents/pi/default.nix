@@ -32,6 +32,7 @@
     enabledModels = [
       "anthropic/claude-opus-5-6"
       "anthropic/claude-opus-5-5"
+      "anthropic/claude-sonnet-5-6"
       "anthropic/claude-sonnet-5-5"
       "anthropic/claude-haiku-5-5"
       "anthropic/claude-fable-5-2"
@@ -62,6 +63,7 @@
     compaction.modelOverrides = lib.genAttrs [
       "anthropic/claude-opus-5-6"
       "anthropic/claude-opus-5-5"
+      "anthropic/claude-sonnet-5-6"
       "anthropic/claude-sonnet-5-5"
       "anthropic/claude-haiku-5-5"
       "anthropic/claude-fable-5-2"
