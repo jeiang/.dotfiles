@@ -102,7 +102,6 @@ in {
         helpers = pkgs.callPackage "${inputs.nix-cachyos-kernel.outPath}/helpers.nix" {};
       in
         helpers.kernelModuleLLVMOverride (pkgs.linuxKernel.packagesFor kernel);
-      blacklistedKernelModules = ["algif_aead"];
     };
     environment = {
       systemPackages = [pkgs.btop-rocm];

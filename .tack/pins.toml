@@ -4,9 +4,12 @@ recomposable = true
 [shorturls]
 jeiang = "github:jeiang/{path}"
 
-# heavy: nix-darwin must match nixpkgs's release branch, and these rebuild every
-# host or the artemis kernel; the nightly run skips them.
+# heavy: rebuilds every host, so the nightly run gives it a pull request of its own.
+# nix-darwin must match nixpkgs's release branch.
 [groups.heavy]
+
+# kernel: artemis compiles it and CI cannot, so it moves only by hand.
+[groups.kernel]
 
 [groups.jeiang]
 signers = ["aidan", "github"]
@@ -116,13 +119,17 @@ exclude_follow = ["nixpkgs"]
 [inputs.pi-extensions]
 url = "jeiang:pi-extensions"
 group = "jeiang"
+# Its build runs tests with time limits, which a busy CI runner misses; this way only its own moves run them.
+exclude_follow = ["nixpkgs"]
 
 [inputs.wrapper-modules]
 url = "github:nix-community/nix-wrapper-modules"
 
 [inputs.nix-cachyos-kernel]
 url = "github:xddxdd/nix-cachyos-kernel/release"
-group = "heavy"
+# Its own nixpkgs, or every move of ours would compile the kernel again.
+exclude_follow = ["nixpkgs"]
+group = "kernel"
 
 [inputs.nix-minecraft]
 url = "github:Infinidoge/nix-minecraft"

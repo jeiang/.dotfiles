@@ -1,0 +1,31 @@
+{lib, ...}: let
+  # Protocols no host uses, which any local user can make the kernel load.
+  unusedModules = ["af_alg" "algif_aead" "algif_hash" "algif_skcipher" "algif_rng" "tls" "esp4" "esp6" "rxrpc" "sctp" "tipc" "rds"];
+in {
+  nixos.modules.base = {
+    boot = {
+      # boot.blacklistedKernelModules only stops loading by alias; the kernel asks for some of these by name.
+      kernelParams = ["module_blacklist=${lib.concatStringsSep "," unusedModules}"];
+
+      kernel.sysctl = {
+        "dev.tty.ldisc_autoload" = 0;
+        "fs.protected_fifos" = 2;
+        "fs.protected_regular" = 2;
+        "kernel.dmesg_restrict" = 1;
+        "kernel.kptr_restrict" = 2;
+        "kernel.oops_limit" = 100;
+        "kernel.unprivileged_bpf_disabled" = 1;
+        "net.core.bpf_jit_harden" = 2;
+        "net.ipv4.conf.all.accept_redirects" = 0;
+        "net.ipv4.conf.default.accept_redirects" = 0;
+        "net.ipv6.conf.all.accept_redirects" = 0;
+        "net.ipv6.conf.default.accept_redirects" = 0;
+        "net.ipv4.conf.all.send_redirects" = 0;
+        "net.ipv4.conf.default.send_redirects" = 0;
+      };
+    };
+
+    # NetBird puts its own accepts into this chain, so its routes still forward.
+    networking.firewall.filterForward = true;
+  };
+}

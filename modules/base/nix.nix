@@ -91,6 +91,8 @@ in {
           substituters = urls caches;
           trusted-public-keys = keys caches;
           trusted-users = ["root"];
+          # The daemon runs as root, so a compromised service must not reach it.
+          allowed-users = ["@wheel" self.lib.deployUser];
         };
     };
   };
