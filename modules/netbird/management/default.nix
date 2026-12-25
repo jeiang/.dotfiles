@@ -11,9 +11,7 @@
     inherit ip port;
     ns_type = "udp";
   };
-  # The nameserver order (vida first) is the resolver preference.
-  blockyNodes = map (s: services.${s}.node) ["blocky" "blocky-ricklent"];
-  blockyDnsPort = services.blocky.ports.dns;
+  inherit (services) blocky;
 
   # The policies allow these between any Legion machines, so a re-enrolled peer needs no policy edit.
   meshFlows = lib.concatLists (builtins.attrValues config.netbird.meshFlows);
@@ -109,7 +107,7 @@
         {
           # The Legion setup key also adds new enrollments here.
           Legion.peers = builtins.attrNames peers;
-          blocky.peers = blockyNodes;
+          blocky.peers = [blocky.node];
           zakkart.peers = ["zakkart"];
           # Assigned through users' auto_groups; members are not declared.
           infra_admin = {};
@@ -246,10 +244,11 @@
           # Not Legion: its hosts must resolve the NetBird domain through
           # public DNS before their tunnel is up.
           groups = ["members"];
-          # Quad9's primary address is the fallback when neither Blocky answers.
-          nameservers =
-            map (node: nameserver peers.${node} blockyDnsPort) blockyNodes
-            ++ [(nameserver (builtins.head self.lib.quad9) 53)];
+          # Quad9's primary address is the fallback when Blocky does not answer.
+          nameservers = [
+            (nameserver peers.${blocky.node} blocky.ports.dns)
+            (nameserver (builtins.head self.lib.quad9) 53)
+          ];
         };
         # Never a search domain: clients would append jeiang.dev to every
         # single-label name, and the jeiang.dev wildcard record answers them all.
@@ -308,13 +307,13 @@
             sources = ["All"];
             destinations = ["blocky"];
             protocol = "tcp";
-            ports = [(toString blockyDnsPort)];
+            ports = [(toString blocky.ports.dns)];
           };
           blocky-udp = policy "Blocky DNS Access (UDP)" {
             sources = ["All"];
             destinations = ["blocky"];
             protocol = "udp";
-            ports = [(toString blockyDnsPort)];
+            ports = [(toString blocky.ports.dns)];
           };
           admin-devices = policy "Admin Devices" {
             sources = ["infra_admin"];
