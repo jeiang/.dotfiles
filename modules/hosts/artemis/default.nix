@@ -42,8 +42,6 @@ in {
       ];
       directories = [
         "/var/lib/nixos"
-        "/etc/NetworkManager/system-connections"
-        "/var/lib/NetworkManager"
         # Persistent=true timers' last-trigger stamps, for catch-up after a reboot.
         "/var/lib/systemd/timers"
       ];
@@ -115,18 +113,24 @@ in {
     };
     networking = {
       hostName = "artemis";
-      networkmanager.enable = true;
-      # No modem hardware; NetworkManager's default pulls this in anyway.
-      modemmanager.enable = false;
-      # facter marks the detected NICs useDHCP, which also enables dhcpcd; NetworkManager already handles DHCP for them.
-      dhcpcd.enable = false;
+      useNetworkd = true;
       nftables.enable = true;
+      # The rescue tunnel must not depend on networkd.
+      wireguard.useNetworkd = false;
       # nixpkgs#415213: applying the WoL policy is flaky -- verify with `ethtool enp16s0 | grep Wake-on` after deploys.
       interfaces.enp16s0.wakeOnLan.enable = true;
+      firewall.interfaces.enp16s0.allowedUDPPorts = [5353];
+    };
+    systemd.network.networks."40-enp16s0" = {
+      # The HomeKit Wake-on-LAN Switch resolves artemis.local over mDNS before pinging it.
+      networkConfig.MulticastDNS = true;
+      # The router knows the machine by its MAC address.
+      dhcpV4Config.ClientIdentifier = "mac";
+      # networkd's default would put the MAC address into every IPv6 address.
+      ipv6AcceptRAConfig.Token = "prefixstable";
     };
     # facter detects the board's Bluetooth controller and defaults this on; nothing pairs to it.
     hardware.bluetooth.enable = false;
-    users.users.${self.lib.facts.userName}.extraGroups = ["networkmanager"];
 
     nix.settings.trusted-users = ["@wheel"];
 
@@ -148,9 +152,6 @@ in {
 
     # Grouped in one attrset: statix W20 fires on a third top-level `services.*` key.
     services = {
-      # The HomeKit Wake-on-LAN Switch resolves artemis.local over mDNS before pinging it.
-      avahi.enable = true;
-
       # No screen reader on a headless box.
       speechd.enable = false;
 
