@@ -154,7 +154,6 @@ in {
       };
       fonts.fontconfig.enable = false;
 
-      systemd.network.enable = true;
       networking = {
         useNetworkd = true;
         nftables.enable = true;
@@ -186,10 +185,15 @@ in {
       );
 
       boot = {
-        # Huge pages make the kernel hold 45 MiB of 2 GiB free, and nothing here uses them.
-        kernelParams = ["transparent_hugepage=never"];
+        kernelParams = [
+          # Huge pages make the kernel hold 45 MiB of 2 GiB free, and nothing here uses them.
+          "transparent_hugepage=never"
+          # A crashed node reboots instead of waiting for the operator.
+          "panic=10"
+        ];
 
         kernel.sysctl = {
+          "kernel.panic_on_oops" = 1;
           "vm.min_free_kbytes" = 8192;
 
           # Required by services.netbird's useRoutingFeatures = "both".
@@ -198,7 +202,17 @@ in {
         };
 
         tmp.cleanOnBoot = true;
+        bcache.enable = false;
       };
+
+      systemd = {
+        network.enable = true;
+        settings.Manager.RuntimeWatchdogSec = "30s";
+        # No unit sets ManagedOOM, so it would watch nothing.
+        oomd.enable = false;
+      };
+
+      programs.nano.enable = false;
 
       # A deploy's substitution garbage-collects instead of filling the small root disk.
       nix.settings = {
@@ -207,7 +221,11 @@ in {
       };
 
       nixpkgs.hostPlatform = "x86_64-linux";
-      system.stateVersion = "25.05";
+      system = {
+        # Systems arrive through auto-upgrade or deploy-rs.
+        disableInstallerTools = true;
+        stateVersion = "25.05";
+      };
     };
 
     configurations =

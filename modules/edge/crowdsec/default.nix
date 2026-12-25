@@ -141,6 +141,8 @@ in {
                 # 0.0.0.0: edge Caddy (loopback) and other nodes' bouncers
                 # both dial in; the firewall scopes it private.
                 listen_uri = "0.0.0.0:${toString lapiPort}";
+                # At info it logs each request, and every bouncer polls every ten seconds.
+                log_level = "warning";
               };
 
               # The default loopback bind would be unreachable from zantark's

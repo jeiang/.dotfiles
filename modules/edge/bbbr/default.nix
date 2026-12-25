@@ -50,5 +50,8 @@ in {
         origin = "https://${hostname}";
       };
     };
+
+    # The module's own address families are narrower.
+    systemd.services.bbbr.serviceConfig = removeAttrs self.lib.sandbox ["RestrictAddressFamilies"] // {CapabilityBoundingSet = [""];};
   };
 }

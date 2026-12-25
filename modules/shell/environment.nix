@@ -1,7 +1,6 @@
 {inputs, ...}: {
   perSystem = {
     pkgs,
-    lib,
     self',
     ...
   }: {
@@ -11,9 +10,8 @@
         package = self'.packages.fish;
         # needed for nixos to recognize this as a shell
         passthru.shellPath = "/bin/fish";
-        env = {
-          EDITOR = lib.getExe self'.packages.helix;
-        };
+        # By name: Legion has a smaller Helix.
+        env.EDITOR = "hx";
       };
     };
   };

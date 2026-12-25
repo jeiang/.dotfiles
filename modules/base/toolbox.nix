@@ -8,7 +8,6 @@
       system = pkgs.stdenv.hostPlatform.system;
     in {
       environment.systemPackages = [
-        self.packages.${system}.helix
         self.packages.${system}.ouch
         self.packages.${system}.erdtree
         pkgs.duf
@@ -23,6 +22,7 @@
       system = pkgs.stdenv.hostPlatform.system;
     in {
       environment.systemPackages = [
+        self.packages.${system}.helix
         self.packages.${system}.git
         self.packages.${system}.difft
         pkgs.gh
@@ -45,6 +45,7 @@
 
     legion = {pkgs, ...}: {
       environment.systemPackages = [
+        self.packages.${pkgs.stdenv.hostPlatform.system}.helix-server
         self.packages.${pkgs.stdenv.hostPlatform.system}.git-minimal
         pkgs.btop
       ];
