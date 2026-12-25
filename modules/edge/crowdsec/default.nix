@@ -112,10 +112,9 @@ in {
             collections = [
               "crowdsecurity/caddy"
               "crowdsecurity/appsec-virtual-patching" # base-config + vpatch-*, referenced by the local AppSec config
-              "crowdsecurity/sshd"
             ];
             parsers = [
-              "crowdsecurity/syslog-logs"
+              "crowdsecurity/syslog-logs" # also passes on what is not syslog, such as Caddy's log
               "crowdsecurity/geoip-enrich"
               "crowdsecurity/dateparse-enrich"
             ];
@@ -155,11 +154,6 @@ in {
                 path = "/";
                 appsec_config = localAppsecConfigName;
                 labels.type = "appsec";
-              }
-              {
-                source = "journalctl";
-                journalctl_filter = ["_SYSTEMD_UNIT=sshd.service"];
-                labels.type = "syslog";
               }
             ];
 
@@ -220,8 +214,8 @@ in {
 
           crowdsec.serviceConfig = {
             MemoryMax = "512M";
-            # The journal for sshd, and Caddy's access log, which only its group may read.
-            SupplementaryGroups = ["systemd-journal" config.services.caddy.group];
+            # Caddy's access log, which only its group may read.
+            SupplementaryGroups = [config.services.caddy.group];
           };
 
           # wants+after, not requires: Caddy must still serve traffic with
@@ -233,7 +227,7 @@ in {
         };
 
         services = {
-          # Acts on this node's own decisions, sshd bans included; the edge's Caddy bouncer covers only HTTP.
+          # Drops banned addresses on every port; the edge's Caddy bouncer covers only HTTP.
           crowdsec-firewall-bouncer = {
             enable = true;
             settings.mode = "nftables";
