@@ -7,12 +7,10 @@
       ((prismlauncher.override {jdks = [jdk25];}).overrideAttrs (_: {LC_ALL = "C";}))
 
       btop
-      defaultbrowser
       ffmpeg
       gnupg
       pinentry_mac
       imagemagick
-      megatools
       mole-cleaner
     ];
   };

@@ -13,8 +13,6 @@
         self.packages.${system}.erdtree
         pkgs.fd
         pkgs.ripgrep
-        # bandwhich needs root to capture on darwin, like trippy there.
-        pkgs.bandwhich
       ];
       environment.pathsToLink = ["/share/fish"];
     };

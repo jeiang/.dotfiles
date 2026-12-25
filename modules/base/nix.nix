@@ -64,8 +64,6 @@ in {
       inputs.determinate.nixosModules.default
     ];
 
-    programs.nh.enable = true;
-
     # The garbage collectors never delete a system generation, which is a GC root. Prune old generations
     # only; the next switch drops their boot entries.
     systemd.services.prune-generations = {
@@ -169,7 +167,10 @@ in {
     };
 
     workstation = {
-      programs.nix-ld.enable = true;
+      programs = {
+        nh.enable = true;
+        nix-ld.enable = true;
+      };
 
       nix = {
         # Keep workstation builds at idle CPU and I/O scheduling priority.
