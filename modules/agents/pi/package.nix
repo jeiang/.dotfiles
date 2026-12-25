@@ -7,7 +7,7 @@
       text = builtins.readFile ./devshell-exec.sh;
     };
   in {
-    packages = {
+    darwinPackages = {
       pi = inputs.wrapper-modules.lib.wrapPackage (_: {
         inherit pkgs;
         package = inputs.llm-agents.packages.${system}.pi;

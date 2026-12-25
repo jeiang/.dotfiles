@@ -13,7 +13,7 @@
 in {
   flake.lib = {inherit piHome;};
 
-  shared.modules.workstation = {pkgs, ...}: let
+  darwin.modules.workstation = {pkgs, ...}: let
     tree = inputs.agent-skills.packages.${pkgs.stdenv.hostPlatform.system}.pi-personal;
   in {
     # pi writes inside these directories itself, so hjem owns the entries, never the directory.
@@ -28,12 +28,4 @@ in {
       }
       // lib.listToAttrs (map (skill: lib.nameValuePair "${piHome}/skills/${skill}" {source = "${tree}/skills/${skill}";}) skills);
   };
-
-  # The home holds OAuth tokens: persisted, never in the backup allowlist.
-  nixos.modules.workstation.persistence.data.directories = [
-    {
-      directory = piHome;
-      mode = "0700";
-    }
-  ];
 }
