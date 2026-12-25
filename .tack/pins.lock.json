@@ -480,9 +480,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "pocket-id-nix",
-    "rev": "3bf0e41794b13dda56a8a6ea280b2389777a197a",
-    "narHash": "sha256-P0kRlf7MGuxODqVG2x97bFdAmiBMnGJrfYfuu+nJGUg=",
-    "lastModified": 1798062035,
+    "rev": "028960a1b86da4e76fd815d06e59b278f5d1a674",
+    "narHash": "sha256-vfDLmGEYkzu9QHtJYzK5EVzq3NeMfNKaxT0nCugh3fs=",
+    "lastModified": 1798222416,
     "public": true,
     "signedBy": {
       "signer": "github",
