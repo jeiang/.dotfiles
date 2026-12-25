@@ -36,7 +36,7 @@
           general.renice = 10;
           gpu = {
             apply_gpu_optimisations = "accept-responsibility";
-            gpu_device = self.lib.artemisDgpuDevice.cardIndex;
+            gpu_device = self.lib.artemisDgpuCardIndex;
             amd_performance_level = "high";
           };
           custom = let

@@ -41,7 +41,7 @@
   adminShards = ["modules/base/sops/secrets.admin.yaml"];
 
   # Features no host enables; their shards keep a rule so a re-key still reaches them.
-  disabledShards = ["modules/desktop/hypr-rdp/secrets.yaml"];
+  disabledShards = [];
 
   root = "${toString self}/";
   shardPath = host: file: let

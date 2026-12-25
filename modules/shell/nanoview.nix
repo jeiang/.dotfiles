@@ -7,12 +7,6 @@
     environment.systemPackages = [inputs.nanoview.packages.${pkgs.stdenv.hostPlatform.system}.nanoview];
   };
 
-  nixos.modules.desktop.xdg.mime.defaultApplications = {
-    "image/png" = "nanoview.desktop";
-    "image/jpeg" = "nanoview.desktop";
-    "image/gif" = "nanoview.desktop";
-  };
-
   darwin.modules.workstation = {
     lib,
     pkgs,

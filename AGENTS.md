@@ -65,11 +65,9 @@ on its `legion.services.<name>.node`.
   - artemis and zakkart share `shared.modules.workstation`; artemis
     imports `nixos.modules.workstation`, and zakkart imports
     `darwin.modules.workstation`;
-  - artemis: `gaming`, `media`, and `impermanence`; no host imports
-    `nixos.modules.desktop`, so no graphical session starts by default.
-    Minecraft is enabled and Factorio is disabled. The `gaming` aspect
-    still installs its client packages; `gaming.pauseUnits` fires only
-    when gamemode runs;
+  - artemis: `gaming`, `media`, and `impermanence`. No graphical session
+    starts, but the `gaming` aspect installs its client packages beside
+    Minecraft; `gaming.pauseUnits` fires only when gamemode runs;
     `nixos.modules.artemis` owns artemis's hardware, boot, networking,
     services, persistence backup, GitHub mirror, and pairings;
   - Legion: `nixos.modules.legion` and `nixos.modules.<service>`.

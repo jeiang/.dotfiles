@@ -111,8 +111,6 @@ in {
       variables = {
         AMD_VULKAN_ICD = "RADV";
         MESA_SHADER_CACHE_MAX_SIZE = "12G";
-        # Pin aquamarine to the dGPU for graphical sessions.
-        AQ_DRM_DEVICES = self.lib.artemisDgpuDevice.card;
       };
     };
     networking = {

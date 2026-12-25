@@ -52,11 +52,9 @@ in {
           sumiInk1 = "#0C0C15";
           sumiInk1_5 = "#2A2A37";
         };
-      # Without the leading "#", for rgba()/0x syntaxes and lutgen.
+      # Without the leading "#", for lutgen in `just wallpaper`.
       kanaboxDarkHardHex = lib.mapAttrs (_: c: lib.removePrefix "#" c) kanaboxDarkHard;
     };
-
-    fonts.monospace = "Mononoki Nerd Font";
   };
 
   shared.modules.workstation = {pkgs, ...}: {
