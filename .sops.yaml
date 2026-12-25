@@ -191,15 +191,6 @@ creation_rules:
       - *user_aidanp_paper_recovery
       - *server_vida
 
-  - path_regex: modules/observability/gatus/secrets\.yaml$
-    key_groups:
-    - age:
-      - *user_aidanp_yubikey_a
-      - *user_aidanp_yubikey_b
-      - *user_aidanp_se
-      - *user_aidanp_paper_recovery
-      - *server_ricklent
-
   - path_regex: modules/observability/monitoring/secrets\.yaml$
     key_groups:
     - age:

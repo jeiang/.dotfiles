@@ -23,52 +23,52 @@ in {
 
   netbird.meshFlows.netbird-proxy = [{port = healthPort;}];
 
-  monitoring = {
-    scrape =
+  monitoring.probes =
+    builtins.mapAttrs (name: _: {
+      module = "http_2xx";
+      targets = self.lib.monitoringTargets name "health" "/healthz";
+    })
+    replicas;
+
+  lookout = {
+    checks =
+      # netbird-proxy has no stable unauthenticated HTTP response, so plain
+      # TCP reachability, per replica: ${domain} resolves to all of them.
+      lib.mapAttrs' (_: replica:
+        lib.nameValuePair "NetBird proxy (${replica.node})" {
+          url = "tcp://${self.lib.legionNodes.${replica.node}.publicIPv4}:443";
+        })
+      replicas
+      // {
+        # A proxy can lose its mesh listeners while its public port stays up.
+        "NetBird proxy (mesh)" = {
+          url = "https://${self.lib.netbirdProxyHost "lookout"}";
+          # The proxy answers 421 to the node that serves the page, and that node is the one asking.
+          status = 421;
+        };
+        # ${domain} has its own security.acme cert on each replica,
+        # renewed separately from the edge wildcard; each run reaches one of them.
+        "${domain} certificate" = {
+          url = "https://${domain}";
+          status = null;
+        };
+      };
+
+    metrics =
       builtins.mapAttrs (name: _: {
-        type = "netbird";
-        targets = self.lib.monitoringTargets name "health" "";
-      })
-      replicas;
-    probes =
-      builtins.mapAttrs (name: _: {
-        module = "http_2xx";
-        tier = "warning";
-        targets = self.lib.monitoringTargets name "health" "/healthz";
+        targets = self.lib.monitoringTargets name "health" "/metrics";
+        graphs.requests = {
+          title = "NetBird proxy: requests";
+          unit = "/min";
+          series.requests = {
+            metric = "proxy_http_request_counter_total";
+            as = "rate";
+            times = 60;
+          };
+        };
       })
       replicas;
   };
-
-  gatus.endpoints =
-    # netbird-proxy has no stable unauthenticated HTTP response, so plain
-    # TCP reachability, per replica: ${domain} resolves to all of them.
-    lib.mapAttrs' (_: replica:
-      lib.nameValuePair "NetBird proxy (${replica.node})" {
-        group = "Services";
-        url = "tcp://${self.lib.legionNodes.${replica.node}.publicIPv4}:443";
-        conditions = ["[CONNECTED] == true"];
-      })
-    replicas
-    // {
-      # A proxy can lose its mesh listeners while its public port stays up.
-      "NetBird proxy (mesh)" = {
-        group = "Services";
-        url = "https://${self.lib.netbirdProxyHost "status"}";
-        # The proxy answers 421 to the node that serves the page.
-        conditions = ["[STATUS] == any(200, 421)"];
-      };
-      # ${domain} has its own security.acme cert on each replica,
-      # renewed separately from the edge wildcard; each run reaches one of them.
-      "${domain} certificate" = {
-        group = "Edge";
-        url = "tls://${domain}:443";
-        interval = "1h";
-        conditions = [
-          "[CONNECTED] == true"
-          "[CERTIFICATE_EXPIRATION] > 240h"
-        ];
-      };
-    };
 
   legion.services =
     builtins.mapAttrs (name: replica: {
@@ -160,7 +160,7 @@ in {
         environment = {
           NB_PROXY_ADDRESS = ":443";
           NB_PROXY_DOMAIN = domain;
-          # The wildcard bind lets blackbox on zantark probe it over the mesh;
+          # The wildcard bind lets lookout on zantark probe it over the mesh;
           # the port is not open publicly.
           NB_PROXY_HEALTH_ADDRESS = ":${toString healthPort}";
           # The management connection MUST be TLS: gRPC refuses per-RPC

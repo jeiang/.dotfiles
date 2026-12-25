@@ -1,4 +1,5 @@
 {
+  lib,
   self,
   inputs,
   ...
@@ -22,14 +23,7 @@
   pullerMetricsPort = 9092;
 
   pocketIdAudience = "384a5193-a040-4025-a8d3-7815d6269ca2";
-
-  # garret samples by trace id with the same rule as Caddy's OTel SDK, so a
-  # matching ratio keeps Caddy's root span and garret's spans in one trace.
-  # Pushes stay at 1.0: the client marks them sampled and Caddy follows it.
-  pullSampleRatio = 0.05;
 in {
-  flake.lib.garretHighWatermark = watermarks.high;
-
   # The Pocket ID client's group restriction gates browser/OIDC pushes.
   pocketId = {
     groups.garret_admin.friendlyName = "Garret Admin";
@@ -56,51 +50,119 @@ in {
     ];
   };
 
-  monitoring = {
-    scrape.garret = {
-      type = "cache";
-      settings.static_configs = map (component: {
-        targets = self.lib.monitoringTargets "garret" "${component}-metrics" "";
-        labels = {
-          type = "cache";
-          inherit component;
-        };
-      }) ["pusher" "puller"];
+  # /ready/deep reads a byte of a real NAR through a presigned URL,
+  # so revoked S3 credentials or an S4 outage fail it; the Pusher's
+  # service port is fully token-gated, so its probe targets the
+  # metrics listener's /healthz instead.
+  monitoring.probes = {
+    garret-puller = {
+      module = "http_2xx";
+      targets = self.lib.monitoringTargets "garret" "puller" "/ready/deep";
     };
-
-    # /ready/deep reads a byte of a real NAR through a presigned URL,
-    # so revoked S3 credentials or an S4 outage fail it; the Pusher's
-    # service port is fully token-gated, so its probe targets the
-    # metrics listener's /healthz instead.
-    probes = {
-      garret-puller = {
-        module = "http_2xx";
-        tier = "warning";
-        targets = self.lib.monitoringTargets "garret" "puller" "/ready/deep";
-      };
-      garret-pusher = {
-        module = "http_2xx";
-        tier = "warning";
-        targets = self.lib.monitoringTargets "garret" "pusher-metrics" "/healthz";
-      };
+    garret-pusher = {
+      module = "http_2xx";
+      targets = self.lib.monitoringTargets "garret" "pusher-metrics" "/healthz";
     };
   };
 
-  gatus.endpoints = {
-    # nix-cache-info is the first request every substituter client makes.
-    "Nix cache" = {
-      group = "Services";
-      url = "https://${hostname}/nix-cache-info";
-    };
-    # The cache renews independently of the edge wildcard.
-    "${hostname} certificate" = {
-      group = "Edge";
-      url = "https://${hostname}/nix-cache-info";
-      interval = "1h";
-      conditions = [
-        "[STATUS] == 200"
-        "[CERTIFICATE_EXPIRATION] > 240h"
-      ];
+  lookout = {
+    # nix-cache-info is the first request every substituter client makes. The cache renews its certificate
+    # independently of the edge wildcard.
+    checks."Nix cache".url = "https://${hostname}/nix-cache-info";
+
+    metrics = let
+      perMinute = metric: {
+        inherit metric;
+        as = "rate";
+        times = 60;
+      };
+      outcomes = title: metric: {
+        inherit title;
+        unit = "/min";
+        stack = true;
+        by =
+          perMinute metric
+          // {
+            label = "outcome";
+            max = 4;
+          };
+      };
+    in {
+      garret = {
+        targets = self.lib.monitoringTargets "garret" "pusher-metrics" "/metrics";
+        rules =
+          {
+            "nothing was uploaded for a week" = {
+              metric = "garret_uploads_accepted_total";
+              when = "stalls";
+              within = 7 * 86400;
+            };
+            "the bucket stays above its high watermark" = {
+              metric = "garret_gc_usage_bytes";
+              of = "garret_gc_quota_bytes";
+              when = "above";
+              limit = watermarks.high;
+              # GC evicts on its next tick, so only staying above is a fault.
+              within = 1800;
+            };
+            "fsck found damaged rows" = {
+              metric = "garret_fsck_findings";
+              when = "any";
+            };
+            "S3 requests fail" = {
+              metric = "garret_s3_errors_total";
+              limit = 5;
+              within = 900;
+            };
+            "signing keys of an issuer could not be fetched" = {
+              metric = "garret_jwks_refresh_failures_total";
+              limit = 1;
+            };
+          }
+          // lib.mapAttrs (_: metric: {inherit metric;}) {
+            "uploads failed" = "garret_uploads_failed_total";
+            "uploads were turned away" = "garret_uploads_shed_total";
+            "the garbage collector failed" = "garret_gc_failures_total";
+            "the garbage collector found nothing left to delete" = "garret_gc_candidates_exhausted_total";
+            "S3 deletes failed" = "garret_s3_delete_failures_total";
+            "a valid token was refused" = "garret_auth_unauthorized_total";
+          };
+        graphs = {
+          stored = {
+            title = "Binary cache: size";
+            unit = "B";
+            series = {
+              used.metric = "garret_gc_usage_bytes";
+              quota.metric = "garret_gc_quota_bytes";
+            };
+          };
+          uploads = {
+            title = "Binary cache: uploads";
+            unit = "/min";
+            stack = true;
+            series = {
+              accepted = perMinute "garret_uploads_accepted_total";
+              failed = perMinute "garret_uploads_failed_total";
+            };
+          };
+          sent = {
+            title = "Binary cache: sent to S3";
+            unit = "B/s";
+            series.sent = {
+              metric = "garret_s3_bytes_uploaded_total";
+              as = "rate";
+            };
+          };
+        };
+      };
+      garret-puller = {
+        targets = self.lib.monitoringTargets "garret" "puller-metrics" "/metrics";
+        rules."reads from the index or S3 failed".metric = "garret_degraded_total";
+        graphs = {
+          lookups = outcomes "Binary cache: lookups" "garret_narinfo_requests_total" // {room = 3;};
+          downloads = outcomes "Binary cache: downloads" "garret_nar_requests_total";
+        };
+      };
     };
   };
 
@@ -185,11 +247,6 @@ in {
           enable = true;
           listen = "0.0.0.0:${toString pusherPort}";
           metricsListen = "0.0.0.0:${toString pusherMetricsPort}";
-          telemetry = {
-            enable = true;
-            endpoint = self.lib.otlpTracesEndpoint config.networking.hostName;
-            sampleRatio = 1.0;
-          };
           inherit s3;
           signingKeyFiles = [config.sops.secrets."garret/signing-key".path];
 
@@ -210,7 +267,7 @@ in {
             maxPartsInFlight = 2;
           };
 
-          # Read-only audit; findings alert via GarretFsckFindings.
+          # Read-only audit; lookout reports findings.
           fsck.calendar = "Sun 04:17";
 
           oidc = [
@@ -246,11 +303,6 @@ in {
           enable = true;
           listen = "0.0.0.0:${toString pullerPort}";
           metricsListen = "0.0.0.0:${toString pullerMetricsPort}";
-          telemetry = {
-            enable = true;
-            endpoint = self.lib.otlpTracesEndpoint config.networking.hostName;
-            sampleRatio = pullSampleRatio;
-          };
           # Its own key, limited to GetObject on the bucket: the Puller only
           # presigns GETs, so this public-facing process cannot write or
           # delete cache objects.
@@ -271,7 +323,6 @@ in {
         # mid-close (502). lb_try_duration holds requests while a switch
         # restarts garret; without it CI's downloads get a 502 and give up.
         virtualHosts.${hostname}.extraConfig = ''
-          tracing
           reverse_proxy 127.0.0.1:${toString pullerPort} {
             lb_try_duration 15s
             transport http {
@@ -280,7 +331,6 @@ in {
           }
         '';
         virtualHosts.${pushHostname}.extraConfig = ''
-          tracing
           reverse_proxy 127.0.0.1:${toString pusherPort} {
             lb_try_duration 15s
             transport http {
@@ -319,13 +369,6 @@ in {
         };
         # Ordering only: a backup must never start a Pusher stopped for a restore.
         restic-backups-garret.after = ["garret-pusher.service"];
-        caddy.environment =
-          self.lib.otlpTracesEnv config.networking.hostName "caddy-garret"
-          // {
-            # Caddy is the root span for cache traffic; garret's Puller samples at the same ratio.
-            OTEL_TRACES_SAMPLER = "parentbased_traceidratio";
-            OTEL_TRACES_SAMPLER_ARG = toString pullSampleRatio;
-          };
       };
     };
 

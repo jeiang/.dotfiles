@@ -40,52 +40,74 @@ in {
 
   netbird.meshFlows.caddy = [{port = httpsPort;}];
 
-  monitoring.scrape.caddy = {
-    type = "edge";
-    targets = self.lib.monitoringTargets "caddy" "metrics" "";
-  };
-
-  gatus.endpoints = let
-    # Status alone passes an empty 200.
-    home = host: {
-      group = "Web";
-      url = "https://${host}";
-      conditions = ["[STATUS] == 200" "[BODY] == pat(*Aidan Pinard - Home*)"];
-    };
-  in
-    {
-      Website = home apex;
-      "aidanpinard.co" = home "aidanpinard.co";
-      "pinard.co.tt" = home "pinard.co.tt";
-    }
-    // lib.mapAttrs' (_: site:
-      lib.nameValuePair site.title {
-        group = "Web";
-        url = "https://${site.hostname}";
-      })
-    toolSites
-    // {
-      # netbird.jeiang.dev is grey-clouded (DNS-only), so this reads
-      # Caddy's own *.jeiang.dev wildcard cert directly, not
-      # Cloudflare's edge cert as a proxied hostname would.
-      "TLS certificate" = {
-        group = "Edge";
-        url = "https://${self.lib.netbirdDomain}/oauth2/.well-known/openid-configuration";
-        interval = "1h";
-        conditions = [
-          "[STATUS] == 200"
-          "[CERTIFICATE_EXPIRATION] > 240h"
-        ];
+  lookout = {
+    checks = let
+      # Status alone passes an empty 200.
+      home = host: {
+        url = "https://${host}";
+        body = "Aidan Pinard - Home";
       };
-    }
-    # pinard.co.tt is absent: its registry publishes no expiry date, and Gatus reads that as expired.
-    // lib.listToAttrs (map (domain:
-      lib.nameValuePair "${domain} registration" {
-        group = "Edge";
-        url = "https://${domain}";
-        interval = "1h";
-        conditions = ["[DOMAIN_EXPIRATION] > 720h"];
-      }) [apex "aidanpinard.co"]);
+    in
+      {
+        Website = home apex;
+        "aidanpinard.co" = home "aidanpinard.co";
+        "pinard.co.tt" = home "pinard.co.tt";
+
+        # pinard.co.tt is absent: its registry publishes no expiry date.
+        "${apex} registration".url = "rdap://pubapi.registry.google/rdap/domain/${apex}";
+        "aidanpinard.co registration".url = "whois://whois.registry.co/aidanpinard.co";
+      }
+      // lib.mapAttrs' (_: site: lib.nameValuePair site.title {url = "https://${site.hostname}";}) toolSites;
+
+    metrics.caddy = let
+      match.handler = "subroute";
+      answers = code: {
+        metric = "caddy_http_request_duration_seconds_count";
+        as = "rate";
+        times = 60;
+        match = match // {inherit code;};
+      };
+      time = as: {
+        metric = "caddy_http_request_duration_seconds";
+        times = 1000;
+        inherit as match;
+      };
+    in {
+      targets = self.lib.monitoringTargets "caddy" "metrics" "/metrics";
+      graphs = {
+        requests = {
+          title = "Web requests";
+          unit = "/min";
+          stack = true;
+          room = 1;
+          series = {
+            "2xx" = answers "[12]..";
+            "3xx" = answers "3..";
+            "4xx" = answers "4..";
+            "5xx" = answers "5..";
+          };
+        };
+        latency = {
+          title = "Web: time to answer";
+          unit = "ms";
+          series = lib.genAttrs ["p50" "p95" "p99"] time;
+        };
+        traffic = {
+          title = "Web: sent to visitors";
+          unit = "B/s";
+          series.sent = {
+            metric = "caddy_http_response_size_bytes_sum";
+            as = "rate";
+            inherit match;
+          };
+        };
+        open = {
+          title = "Web: requests in flight";
+          series.requests.metric = "caddy_http_requests_in_flight";
+        };
+      };
+    };
+  };
 
   nixos.modules.edge = {
     config,
@@ -228,8 +250,7 @@ in {
         '';
 
         globalConfig = ''
-          # Runtime + per-site access records to stderr -> journal ->
-          # VictoriaLogs via the fleet's systemd-journal-upload.
+          # Runtime + per-site access records to stderr -> journal -> lookout.
           log journald {
             output stderr
             ${logEncoder}
@@ -279,10 +300,7 @@ in {
         };
       };
 
-      systemd.services.caddy = {
-        serviceConfig.MemoryMax = "256M";
-        environment = self.lib.otlpTracesEnv host "caddy-edge";
-      };
+      systemd.services.caddy.serviceConfig.MemoryMax = "256M";
     };
   };
 }

@@ -1,17 +1,57 @@
-{self, ...}: let
+{
+  self,
+  lib,
+  ...
+}: let
   httpPort = 8000;
   # 553, not 53: NetBird's embedded DNS resolver binds 53 on this host.
   dnsPort = 553;
 in {
-  monitoring = {
-    scrape.blocky = {
-      type = "dns";
-      targets = self.lib.monitoringTargets "blocky" "http" "";
-    };
-    probes.blocky = {
-      module = "dns";
-      tier = "warning";
-      targets = self.lib.monitoringTargets "blocky" "dns" "";
+  monitoring.probes.blocky = {
+    module = "dns";
+    targets = self.lib.monitoringTargets "blocky" "dns" "";
+  };
+
+  lookout.metrics.blocky = {
+    targets = self.lib.monitoringTargets "blocky" "http" "/metrics";
+    graphs = {
+      queries = {
+        title = "DNS answers";
+        unit = "/min";
+        stack = true;
+        room = 2;
+        by = {
+          metric = "blocky_response_total";
+          as = "rate";
+          times = 60;
+          label = "response_type";
+          max = 6;
+        };
+      };
+      latency = {
+        title = "DNS answer time";
+        unit = "ms";
+        series = lib.genAttrs ["p50" "p95"] (as: {
+          metric = "blocky_request_duration_seconds";
+          times = 1000;
+          inherit as;
+        });
+      };
+      clients = {
+        title = "DNS queries by client";
+        unit = "/min";
+        stack = true;
+        by = {
+          metric = "blocky_query_total";
+          as = "rate";
+          times = 60;
+          label = "client";
+        };
+      };
+      lists = {
+        title = "Names on the blocklists";
+        series.names.metric = "blocky_denylist_cache_entries";
+      };
     };
   };
 
@@ -50,7 +90,10 @@ in {
           prefetching = true;
           minTime = "5m";
         };
+        # The graphs and tables name a machine, not its address.
+        clientLookup.clients = lib.mapAttrs (_: address: [address]) self.lib.netbirdPeers;
         prometheus.enable = true;
+        statistics.enable = true;
         ports = {
           dns = dnsPort;
           http = httpPort;

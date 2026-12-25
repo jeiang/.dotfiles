@@ -293,11 +293,11 @@
             # qBittorrent rejects a POST whose Origin does not match its Host.
             passHost = true;
           };
-          # The public status page once more: Gatus watches the listeners through it without access to the apps.
-          status = {
-            peer = services.gatus.node;
-            port = services.gatus.ports.app;
-            groups = ["Legion"];
+          lookout = {
+            peer = services.lookout.node;
+            port = services.lookout.ports.page;
+            # Legion: lookout watches the proxy's listeners through this name.
+            groups = ["artemis_services" "Legion"];
           };
         };
 

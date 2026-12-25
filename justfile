@@ -283,13 +283,9 @@ deploy-legion *args:
   printf '%s' "$summary"
   exit "$failed"
 
-# Query VictoriaMetrics on zantark over NetBird, e.g. `just metrics 'up == 0'`; run from zakkart
-metrics query:
-  curl --fail-with-body -sS --connect-timeout 5 "$(nix eval --raw '.#lib.victoriaMetricsMeshUrl')/api/v1/query" --data-urlencode query={{quote(query)}}
-
-# Query VictoriaLogs with LogsQL, newest first, e.g. `just logs '_time:1h _HOSTNAME:artemis error'`
-logs query limit="50":
-  curl --fail-with-body -sS --connect-timeout 5 "$(nix eval --raw '.#lib.victoriaLogsMeshUrl')/select/logsql/query" --data-urlencode query={{quote(query)}} --data-urlencode limit={{quote(limit)}}
+# Ask lookout over NetBird, e.g. `just lookout now` or `just lookout 'logs?q=error&host=artemis&range=1h'`; without a question it lists them
+lookout question="":
+  curl --globoff --fail-with-body -sS --connect-timeout 5 "$(nix eval --raw '.#lib.lookoutMeshUrl')/api/"{{quote(question)}}
 
 # Compare each NixOS host's running system with the one CI reported for main, and name hosts that wait for a reboot
 status:

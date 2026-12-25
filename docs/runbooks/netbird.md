@@ -40,7 +40,7 @@ the file in `NETBIRD_TOKEN_FILE` when set.
 Restart the proxy after changing `pq_mlkem_mode` or its mesh address. Its
 built-in client restarts, but the listeners on its mesh address do not come back,
 so every app under `proxy.jeiang.dev` refuses connections while the proxy
-reports healthy. Gatus shows this as `NetBird proxy (mesh)`:
+reports healthy. lookout shows this as `NetBird proxy (mesh)`:
 
 ```sh
 ssh ricklent.svr.jeiang.dev sudo systemctl restart netbird-proxy

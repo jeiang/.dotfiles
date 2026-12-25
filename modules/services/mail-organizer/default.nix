@@ -6,20 +6,39 @@
   stateDir = "/var/lib/mail-organizer";
   port = 8490;
   metricsPort = 9490;
-  # Grafana Explore on a Jaeger trace id; `{trace_id}` is filled in by mail-organizer.
-  traceUrl = "${self.lib.grafanaPublicUrl}/explore?schemaVersion=1&panes=%7B%22t%22:%7B%22datasource%22:%22victoriatraces%22,%22queries%22:%5B%7B%22refId%22:%22A%22,%22datasource%22:%7B%22type%22:%22jaeger%22,%22uid%22:%22victoriatraces%22%7D,%22query%22:%22{trace_id}%22%7D%5D,%22range%22:%7B%22from%22:%22now-30d%22,%22to%22:%22now%22%7D%7D%7D";
 in {
   flake.lib.mailOrganizerPort = port;
 
   netbird.meshFlows.mail-organizer = [{port = metricsPort;}];
 
-  monitoring.scrape.mail-organizer = {
-    type = "app";
-    targets = ["${self.lib.netbirdPeers.artemis}:${toString metricsPort}"];
+  lookout.metrics.mail-organizer = {
+    targets = ["${self.lib.netbirdPeers.artemis}:${toString metricsPort}/metrics"];
+    rules = {
+      "an account was not read for an hour" = {
+        metric = "mail_organizer_last_pass_success_timestamp_seconds";
+        when = "older";
+      };
+      "mail could not be moved" = {
+        metric = ''mail_organizer_apply_total{result="failed"}'';
+        within = 1800;
+      };
+    };
+    graphs = {
+      filed = {
+        title = "Mail: messages filed";
+        unit = "/h";
+        series.filed = {
+          metric = "mail_organizer_filed_total";
+          as = "rate";
+          times = 3600;
+        };
+      };
+      inbox = {
+        title = "Mail: messages in the inboxes";
+        series.messages.metric = "mail_organizer_inbox_messages";
+      };
+    };
   };
-
-  # The dashboard and alert rules ship with the module.
-  nixos.modules.monitoring.imports = [inputs.mail-organizer.nixosModules.default];
 
   nixos.modules.media = {
     config,
@@ -37,7 +56,6 @@ in {
       listen = "[::]:${toString port}";
       metricsListen = "[::]:${toString metricsPort}";
       allowedHosts = [(self.lib.netbirdProxyHost "mail-organizer")];
-      traceUrlTemplate = traceUrl;
       llm = {
         # Workers AI bills the tokens the model reads against a daily neuron
         # allowance; mail-organizer stops asking once its budget is spent.
@@ -61,11 +79,6 @@ in {
           card = true;
           threshold = 0.85;
         };
-      };
-      telemetry = {
-        enable = true;
-        endpoint = self.lib.otlpTracesEndpoint config.networking.hostName;
-        sampleRatio = 1.0;
       };
     };
 

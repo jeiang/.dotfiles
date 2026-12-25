@@ -19,6 +19,7 @@
     "import-tree": "github:vic/import-tree",
     "learn-content": "github:joshua-noel/learn-content",
     "llm-agents": "github:numtide/llm-agents.nix",
+    "lookout": "github:jeiang/lookout",
     "mac-toolkit": "github:jeiang/mac-toolkit",
     "mail-organizer": "github:jeiang/mail-organizer",
     "markdown-table-live-editor": "github:jeiang/markdown-table-live-editor",
@@ -282,6 +283,20 @@
     "narHash": "sha256-4WKyfu5aLJGqMKK+vbMgpmVFUO0HDix5ifz749SpQ00=",
     "lastModified": 1798172209,
     "public": true
+  },
+  "lookout": {
+    "type": "github",
+    "owner": "jeiang",
+    "repo": "lookout",
+    "rev": "9f4ef1a0ecb0fbf4d29304ee702f3c236d353b06",
+    "narHash": "sha256-lIEF8I9+4UHFPS+k28uYMSipNfa+ASMJ1Y/20QTjfzI=",
+    "lastModified": 1798202151,
+    "public": true,
+    "signedBy": {
+      "signer": "aidan",
+      "keys": "sha256-a309787aabbf375af366919026efa34968a234c0c926e24cc22ec17088163c3f",
+      "since": "9f4ef1a0ecb0fbf4d29304ee702f3c236d353b06"
+    }
   },
   "mac-toolkit": {
     "type": "github",
