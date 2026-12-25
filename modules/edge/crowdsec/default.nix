@@ -84,6 +84,12 @@ in {
           registerBouncer.enable = false;
           secrets.apiKeyPath = config.sops.secrets.${bouncerSecret "${host}-firewall"}.path;
         };
+
+        # It gives up if the LAPI does not answer at its start, as over the mesh during a boot.
+        systemd.services.crowdsec-firewall-bouncer.serviceConfig = lib.mkIf (builtins.elem host firewallNodes) {
+          Restart = "on-failure";
+          RestartSec = "10s";
+        };
       };
 
       crowdsec = {
