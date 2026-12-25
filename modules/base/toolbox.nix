@@ -91,8 +91,13 @@
       age-plugin-yubikey
       # macOS ships openrsync, which lacks many of rsync's options.
       rsync
-      # trippy needs root on darwin; there is no security.wrappers equivalent, so `trip` is run with sudo.
       trippy
     ];
+
+    # macOS lets any user trace, but trip asks for root unless told.
+    hjem.users.${self.lib.facts.userName}.files.".config/trippy/trippy.toml".text = ''
+      [trippy]
+      unprivileged = true
+    '';
   };
 }
