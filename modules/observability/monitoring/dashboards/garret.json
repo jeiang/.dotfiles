@@ -676,76 +676,6 @@
       ]
     },
     {
-      "id": 12,
-      "title": "Browse API and auth failures / s",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "victoriametrics"
-      },
-      "description": "garret_browse_requests_total by endpoint (the Pocket ID-gated list/detail/tree/referrers routes) alongside garret_browse_auth_failures_total by reason (missing_bearer: no token sent; token_rejected: token failed verification). Sustained token_rejected usually means an expired token or a Pocket ID client change, not an attack.",
-      "gridPos": {
-        "x": 0,
-        "y": 15,
-        "w": 12,
-        "h": 7
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqps",
-          "custom": {
-            "drawStyle": "line",
-            "lineInterpolation": "linear",
-            "lineWidth": 1,
-            "fillOpacity": 10,
-            "showPoints": "never",
-            "spanNulls": true,
-            "axisPlacement": "auto",
-            "gradientMode": "none"
-          },
-          "color": {
-            "mode": "palette-classic"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "color": "green",
-                "value": null
-              }
-            ]
-          },
-          "mappings": []
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "calcs": []
-        },
-        "tooltip": {
-          "mode": "multi",
-          "sort": "desc"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "range": true,
-          "expr": "sum by (endpoint) (rate(garret_browse_requests_total{job=\"garret\",component=\"puller\"}[5m]))",
-          "legendFormat": "{{endpoint}}"
-        },
-        {
-          "refId": "B",
-          "range": true,
-          "expr": "sum by (reason) (rate(garret_browse_auth_failures_total{job=\"garret\",component=\"puller\"}[5m]))",
-          "legendFormat": "auth failures ({{reason}})"
-        }
-      ]
-    },
-    {
       "id": 13,
       "title": "Last-accessed bump failures / s",
       "type": "timeseries",
@@ -755,9 +685,9 @@
       },
       "description": "garret_bump_failures_total. The LRU bump is fire-and-forget off the request path, so failures do not break substitution -- they starve GC of the access times it evicts by, which quietly makes eviction wrong.",
       "gridPos": {
-        "x": 12,
+        "x": 0,
         "y": 15,
-        "w": 12,
+        "w": 24,
         "h": 7
       },
       "fieldConfig": {
@@ -1470,7 +1400,7 @@
         "type": "prometheus",
         "uid": "victoriametrics"
       },
-      "description": "garret_gc_usage_bytes against garret_gc_quota_bytes (250 GiB) over time. Usage steps rather than slopes: it is a SQLite total recomputed on each GC tick, not a continuously updated counter.",
+      "description": "garret_gc_usage_bytes against garret_gc_quota_bytes over time. Usage steps rather than slopes: it is a SQLite total recomputed on each GC tick, not a continuously updated counter.",
       "gridPos": {
         "x": 0,
         "y": 45,
