@@ -40,6 +40,7 @@
     "ripper": "github:jeiang/ripper",
     "sops-nix": "github:Mic92/sops-nix",
     "tack": "github:manic-systems/tack",
+    "tree-dir-view": "github:jeiang/tree-dir-view",
     "treefmt-nix": "github:numtide/treefmt-nix",
     "website": "github:jeiang/website",
     "wrapper-modules": "github:nix-community/nix-wrapper-modules"
@@ -522,6 +523,20 @@
     "public": true,
     "tag": "v2.0.0",
     "version": "2.0.0"
+  },
+  "tree-dir-view": {
+    "type": "github",
+    "owner": "jeiang",
+    "repo": "tree-dir-view",
+    "rev": "d9e86c35243aa2970d653cd53057b5d5c303db5a",
+    "narHash": "sha256-JBsFAIQRKhii61Q/fYgFAjTqifwytEHCuSNvQwb9aYg=",
+    "lastModified": 1798202754,
+    "public": true,
+    "signedBy": {
+      "signer": "aidan",
+      "keys": "sha256-a309787aabbf375af366919026efa34968a234c0c926e24cc22ec17088163c3f",
+      "since": "d9e86c35243aa2970d653cd53057b5d5c303db5a"
+    }
   },
   "treefmt-nix": {
     "type": "github",
