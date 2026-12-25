@@ -51,7 +51,8 @@ in {
           preset = "icloud";
           login = "aidan@aidanpinard.co";
           passwordFile = secret "icloud";
-          threshold = 0.8;
+          # Chosen with `mail-organizer eval --verdicts`; a change of model needs a new look.
+          threshold = 0.5;
         };
         gmail = {
           preset = "gmail";
