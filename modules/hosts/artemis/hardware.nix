@@ -14,6 +14,9 @@ in {
   };
 
   nixos.modules.artemis = {pkgs, ...}: {
+    # The Wi-Fi and Bluetooth chip stays off. It has no firmware here, and btusb would retry loading that forever.
+    boot.blacklistedKernelModules = ["btusb" "mt7921e"];
+
     hardware = {
       facter = {
         reportPath = ./facter.json;
@@ -21,7 +24,7 @@ in {
         detected.boot.graphics.kernelModules = [];
       };
 
-      # linux-firmware is 840 MiB; this is what the GPU, the CPU and the wired network card load. Wi-Fi and Bluetooth stay off.
+      # linux-firmware is 840 MiB; this is what the GPU, the CPU and the wired network card load.
       enableRedistributableFirmware = false;
       cpu.amd.updateMicrocode = true;
       firmware = [
