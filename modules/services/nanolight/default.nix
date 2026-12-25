@@ -16,15 +16,22 @@ in {
     # sync with an empty server pushes its own, so it needs no backup.
   };
 
-  nixos.modules.nanolight-server = {config, ...}: {
+  nixos.modules.nanolight-server = {
+    config,
+    pkgs,
+    ...
+  }: let
+    listenAddress = self.lib.serviceMeshAddress "nanolight-server";
+  in {
     imports = [inputs.nanolight.nixosModules.server];
 
     services.nanolight-server = {
       enable = true;
-      listenAddress = self.lib.serviceMeshAddress "nanolight-server";
+      inherit listenAddress;
       port = service.ports.app;
       tokensFile = config.sops.secrets."nanolight/tokens".path;
     };
+    systemd.services.nanolight-server.serviceConfig.ExecStartPre = self.lib.waitForAddress pkgs listenAddress;
 
     sops.secrets."nanolight/tokens" = {
       inherit sopsFile;
