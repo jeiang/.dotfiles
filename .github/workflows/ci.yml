@@ -15,6 +15,11 @@ concurrency:
 permissions:
   contents: read
 
+# For garret-ci. The audience must match the github-actions issuer in modules/services/garret/default.nix.
+env:
+  GARRET_ENDPOINT: https://cache-push.jeiang.dev
+  GARRET_AUDIENCE: https://cache-push.jeiang.dev/
+
 jobs:
   discover:
     runs-on: ubuntu-latest
@@ -77,15 +82,13 @@ jobs:
 
       - name: Install Nix
         uses: $/.github/actions/install-nix
-        with:
-          garret-hook: "true"
 
       # Main pushes only, best-effort (continue-on-error) since a cache outage
       # must never turn main red; statix/treefmt have nothing worth pushing.
       - name: Start pushing to garret as paths are built
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.check != 'statix' && matrix.check != 'treefmt'
         continue-on-error: true
-        run: ./.ci/garret.sh watch
+        run: nix run .#garret-ci -- start
 
       # A pull request pushes nothing, so an output garret already serves is not downloaded again.
       - name: Build check
@@ -104,7 +107,7 @@ jobs:
         if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.check != 'statix' && matrix.check != 'treefmt'
         continue-on-error: true
         timeout-minutes: 30
-        run: ./.ci/garret.sh drain
+        run: nix run .#garret-ci -- finish
 
       # A host's auto-upgrade waits for this status, so it is set only once garret holds the system.
       # Without it the host stays on its system until the next run.
@@ -196,13 +199,11 @@ jobs:
 
       - name: Install Nix
         uses: $/.github/actions/install-nix
-        with:
-          garret-hook: "true"
 
       - name: Start pushing to garret as paths are built
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         continue-on-error: true
-        run: ./.ci/garret.sh watch
+        run: nix run .#garret-ci -- start
 
       - name: Build check
         run: nix build --keep-going --show-trace --no-link --print-out-paths ".#checks.aarch64-darwin.zakkart-system" >"$RUNNER_TEMP/garret-outputs"
@@ -211,7 +212,7 @@ jobs:
         if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         continue-on-error: true
         timeout-minutes: 30
-        run: ./.ci/garret.sh drain
+        run: nix run .#garret-ci -- finish
 
   # Single stable required status context: `build` fans out into one context
   # per matrix leg, which branch protection can't require directly.

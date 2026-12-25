@@ -138,16 +138,6 @@ in {
 
     sopsFile = ./secrets.yaml;
 
-    # For this Pocket ID issuer, any accepted token means full push; the
-    # per-client group restriction is the gate, hence empty allowed_groups.
-    # GitHub Actions uses the repository/workflow allowlists below.
-    pocketIdIssuer = {
-      issuer = self.lib.pocketIdUrl;
-      audience = pocketIdAudience;
-      jwks_url = "${self.lib.pocketIdUrl}/.well-known/jwks.json";
-      allowed_groups = [];
-    };
-
     # GitHub Actions pushers by repository name: the immutable repository id
     # and the workflow refs that may push. garret checks the two lists
     # independently.
@@ -189,8 +179,6 @@ in {
     imports = [
       inputs.garret.nixosModules.pusher
       inputs.garret.nixosModules.puller
-      # The watcher module is deliberately not imported: it belongs on
-      # build machines, not the cache host.
     ];
 
     services = {
@@ -208,7 +196,7 @@ in {
           signingKeyFiles = [config.sops.secrets."garret/signing-key".path];
 
           # Advertised by /api/v1/discovery; without it `garret login` leaves
-          # every client's use/list/tree unconfigured.
+          # every client's `garret use` unconfigured.
           pullerEndpoint = "https://${hostname}";
 
           quotaBytes = 100000000000;
@@ -241,11 +229,18 @@ in {
               job_workflow_refs = lib.concatLists (lib.mapAttrsToList (name: repo: map (workflow: "jeiang/${name}/.github/workflows/${workflow}") repo.workflows) githubPushers);
               allowed_groups = [];
             }
-            # Exactly one issuer may set client_id (discovery advertises the
-            # first that does, and it must be the human one; the Puller's
-            # browseOidc submodule rejects the option entirely). Pocket ID
-            # uses the client id as the audience, hence the same value twice.
-            (pocketIdIssuer // {client_id = pocketIdAudience;})
+            # Any token this issuer accepts may push: the client's group
+            # restriction is the gate, hence empty allowed_groups. Only the
+            # human issuer may set client_id, which discovery advertises.
+            # Pocket ID uses the client id as the audience, hence the same
+            # value twice.
+            {
+              issuer = self.lib.pocketIdUrl;
+              audience = pocketIdAudience;
+              client_id = pocketIdAudience;
+              jwks_url = "${self.lib.pocketIdUrl}/.well-known/jwks.json";
+              allowed_groups = [];
+            }
           ];
         };
 
@@ -262,9 +257,6 @@ in {
           # presigns GETs, so this public-facing process cannot write or
           # delete cache objects.
           s3.credentialsFile = config.sops.templates."garret-puller-s3.env".path;
-          # narinfo and NAR routes stay anonymous; only the browse API is
-          # gated.
-          browseOidc = pocketIdIssuer;
         };
       };
 

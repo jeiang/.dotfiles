@@ -178,9 +178,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "garret",
-    "rev": "f92e43faa5230e48fa7cbc5a171f9e6c80215321",
-    "narHash": "sha256-AlZSRCJvnOt+LtvAKPjSz00IvN+ngZ20w7Xwncv1IRs=",
-    "lastModified": 1798179941,
+    "rev": "3769d031d908b5766e6695b59ce140e3e846e4ad",
+    "narHash": "sha256-vwmEBk47c0uCTj9avkK4iLikgwp/zU5QitBc6O4FtUE=",
+    "lastModified": 1798183665,
     "public": true,
     "signedBy": {
       "signer": "github",

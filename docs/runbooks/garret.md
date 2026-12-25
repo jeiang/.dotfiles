@@ -7,7 +7,7 @@ garret is two units on one host:
 
 | Unit | User | Port | Reached at | Auth |
 | --- | --- | --- | --- | --- |
-| `garret-puller.service` | `garret-puller` | 8081 | `cache.jeiang.dev` | Anonymous for narinfo/NAR; Pocket ID for the browse API |
+| `garret-puller.service` | `garret-puller` | 8081 | `cache.jeiang.dev` | Anonymous |
 | `garret-pusher.service` | `garret` | 8082 | `cache-push.jeiang.dev` | OIDC (GitHub Actions + Pocket ID) |
 
 The Puller is in group `garret` only to share the database: `/var/lib/garret`
@@ -67,7 +67,7 @@ nix run github:jeiang/garret#garret -- push /nix/store/<some-path>
 from the Pusher's discovery document. Every client command takes its token
 from `GARRET_TOKEN`, then `oidc.client_secret_file` (client credentials,
 renewed automatically), then the GitHub Actions environment, then the stored
-login. `.ci/garret.toml` is the GitHub Actions shape and needs no login.
+login.
 
 GitHub Actions tokens are accepted only from the repositories and workflows
 listed in `githubPushers` in `modules/services/garret/default.nix`. A new repository
@@ -82,6 +82,8 @@ Pusher; it never opens the database directly.
 | Task | Command |
 | --- | --- |
 | Object count, usage vs quota, in-flight uploads | `ssh -t peria.svr.jeiang.dev sudo garret-admin status` |
+| One object's metadata, who pushed it included | `ssh -t peria.svr.jeiang.dev sudo garret-admin show /nix/store/<path>` |
+| List the pins | `ssh -t peria.svr.jeiang.dev sudo garret-admin pins` |
 | Force a GC pass | `ssh -t peria.svr.jeiang.dev sudo garret-admin gc run` |
 | Backfill signatures after adding a key (refuses rows whose existing signature does not verify) | `ssh -t peria.svr.jeiang.dev sudo garret-admin resign` |
 | Audit rows against blobs (dry run) | `ssh -t peria.svr.jeiang.dev sudo garret-admin fsck --verify-sizes` |
@@ -108,8 +110,8 @@ Negotiation and uploads pause while an applied prune runs.
 For a leaked or misused push identity, first revoke it (`githubPushers` in
 `modules/services/garret/default.nix`, or the Pocket ID client or user),
 then list everything that subject first pushed. The subject is
-`<issuer>#<sub>`, as the browse API's `pushed_by` shows it; `--since` takes a
-UTC date or an age:
+`<issuer>#<sub>`, the `pushed_by` that `garret-admin show` prints; `--since`
+takes a UTC date or an age:
 
 ```bash
 ssh -t peria.svr.jeiang.dev "sudo garret-admin delete --pushed-by 'https://token.actions.githubusercontent.com#repo:jeiang/<repo>:ref:<ref>' --since 2d"
@@ -140,15 +142,15 @@ group-readable key is one the Puller can read. Deploy and run
 `garret-admin resign` to backfill signatures; from then on every path
 carries both signatures.
 
-The public key lives in three places:
+In this repository the public key lives in three places:
 
 - `cacheKey` in `modules/base/facts.nix`, which `modules/base/nix.nix` reads into
   every host's `trusted-public-keys`. It holds one key, so for the overlap
   add a second `caches` entry in `modules/base/nix.nix` with
   `url = self.lib.facts.cacheUrl` and the new key, and deploy every host.
 - `GARRET_PUBLIC_KEY` in `.github/actions/install-nix/action.yml`. It holds
-  one key (`.ci/garret.sh` writes it as the hook's only public key); replace
-  it once `resign` has run.
+  one key; replace it once `resign` has run. The other repositories in
+  `githubPushers` carry a copy each.
 - `extra-trusted-public-keys` in `zakkart-bootstrap.md`; replace it too.
 
 Only after every host trusts the new key, set `cacheKey` to it, remove the
@@ -193,7 +195,7 @@ have rows in it, and blobs uploaded since have none. `fsck --repair` drops
 the first kind; the orphan sweep deletes the second and clients push them
 again. That costs cache misses, never a broken closure, provided pushes stay
 closed until fsck has covered every restored row. See garret's
-`docs/spec/10-packaging.md` ("Backup and restore") for the reasoning.
+`docs/operations.md` ("Backup and restore") for the reasoning.
 
 1. Restore the copy to a scratch directory and check it
     ([`restore.md`](restore.md#restore-to-a-scratch-directory)). The file is
@@ -228,7 +230,7 @@ closed until fsck has covered every restored row. See garret's
     ```
 
     ```bash
-    ssh -t peria.svr.jeiang.dev sudo garret-admin fsck --repair --verify-sizes --quiesce
+    ssh -t peria.svr.jeiang.dev sudo garret-admin fsck --repair --verify-sizes
     ```
 
 6. Start the Puller:
