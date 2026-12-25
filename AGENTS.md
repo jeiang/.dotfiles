@@ -162,7 +162,9 @@ on its `legion.services.<name>.node`.
   another Hetzner node reaches over the private network needs a `ports`
   entry.
 - A unit that needs another host as it starts waits for it with
-  `self.lib.waitForPort`: one that fails during a switch rolls the host back.
+  `self.lib.waitForPort`, and one that listens on its host's NetBird address
+  with `self.lib.waitForAddress`: a unit that fails during a switch rolls the
+  host back.
 - A feature registers its own monitoring: `monitoring.scrape`,
   `monitoring.probes`, and `gatus.endpoints`, built from
   `self.lib.monitoringTargets`. A public site is an `edge.sites` entry
