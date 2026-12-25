@@ -49,8 +49,8 @@ in {
         package = pkgs.fabricServers.fabric-26_3.override {jre_headless = pkgs.jdk25;};
         # Bedrock 26.60 drops RakNet, which is still Geyser's default transport.
         # ICE must announce the game ingress's forwarded UDP endpoint, not artemis's home address.
-        # A fixed, pre-touched heap with ZGC (generational on JDK 25) keeps GC pauses out of the tick loop.
-        jvmOpts = "-Xms4096M -Xmx4096M -XX:+UseZGC -XX:+AlwaysPreTouch -DgeyserTransport=nethernet -DgeyserAdvertiseAddresses=${ingress.publicIPv4},${ingress.publicIPv6}";
+        # ZGC (generational on JDK 25) keeps GC pauses out of the tick loop, and returns heap above the soft limit once nobody plays.
+        jvmOpts = "-Xms256M -Xmx4096M -XX:+UseZGC -XX:SoftMaxHeapSize=1536M -XX:ZUncommitDelay=30 -DgeyserTransport=nethernet -DgeyserAdvertiseAddresses=${ingress.publicIPv4},${ingress.publicIPv6}";
 
         serverProperties = {
           server-port = javaPort;
