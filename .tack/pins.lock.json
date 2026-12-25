@@ -50,9 +50,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "agent-skills",
-    "rev": "8d65b70f5ec8ea8c85e7fe50e44ba05c4013530a",
-    "narHash": "sha256-DgJ+LE0I1q6OCXH3vYBNi+uoDqTirxzmO7zRQLjt7+k=",
-    "lastModified": 1797985854,
+    "rev": "b9e3530d281bffa45d0dbb3da2ccc5c46f7cedee",
+    "narHash": "sha256-QLGPOGB1grvjY7qvoh+eJQBTBHNP6wQF7SBjvEemocA=",
+    "lastModified": 1798201779,
     "public": true,
     "signedBy": {
       "signer": "github",
