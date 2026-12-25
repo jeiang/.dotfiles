@@ -169,6 +169,8 @@ on its `legion.services.<name>.node`.
   the Hetzner `legion` Cloud Firewall (`just hcloud-apply` after
   `just hcloud-drift`) or ricklent's Linode firewall (`just linode-drift`),
   which the operator changes by hand. Tell the operator.
+- peria loads no kernel module after boot: a feature that needs one there adds
+  it to the list in `modules/base/hardening.nix`.
 - Each Hetzner node's drop of NetBird traffic to `172.16.0.0/12` stays in a
   prerouting chain; NetBird's accepts preempt forward and input chains.
 - NetBird management is declarative: `just netbird-apply` deletes
