@@ -6,15 +6,22 @@
   victoriaLogsPort = config.legion.services.monitoring.ports.victoria-logs;
 in {
   nixos.modules = {
-    base = {config, ...}: {
+    base = {
+      config,
+      pkgs,
+      ...
+    }: let
+      victoriaLogsAddress = self.lib.serviceAddress config.networking.hostName "monitoring";
+    in {
       services.journald = {
         settings.Journal.SystemMaxUse = "1G";
         # systemd-journal-upload appends `/upload` itself and VictoriaLogs' route is /insert/journald/upload, so this URL must end at /insert/journald.
         upload = {
           enable = true;
-          settings.Upload.URL = "http://${self.lib.serviceAddress config.networking.hostName "monitoring"}:${toString victoriaLogsPort}/insert/journald";
+          settings.Upload.URL = "http://${victoriaLogsAddress}:${toString victoriaLogsPort}/insert/journald";
         };
       };
+      systemd.services.systemd-journal-upload.serviceConfig.ExecStartPre = self.lib.waitForPort pkgs victoriaLogsAddress victoriaLogsPort;
       monitoredUnits = ["systemd-journal-upload.service"];
 
       # determinate-nixd 3.24 cannot parse one kind of Nix result message and logs a warning with a two-line span for each, mostly binary cache 404s.
