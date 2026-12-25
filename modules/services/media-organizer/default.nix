@@ -14,8 +14,8 @@ in {
   in {
     imports = [inputs.media-organizer.nixosModules.default];
 
-    # Every interface but in no allowedTCPPorts, like the darkhttpd libraries: only the
-    # trusted NetBird interface reaches it, and the app has no login.
+    # Every interface but in no allowedTCPPorts: only the trusted NetBird
+    # interface reaches it, and the app has no login.
     services.media-organizer = {
       enable = true;
       listen = "[::]:${toString port}";
