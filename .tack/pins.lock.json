@@ -288,9 +288,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "mac-toolkit",
-    "rev": "b710414b2e2fd41716d237952f3403c4d01401fe",
-    "narHash": "sha256-DmOXYWJ1CTU35nnibuLiyXY0Bt6BN4yph4TKEDvbZRg=",
-    "lastModified": 1796736954,
+    "rev": "be4a85b65f59da82f8b1441f00b9f74931e603f0",
+    "narHash": "sha256-t4B9/lbzIbWPTAXAJDS7cOfZu3O7FZEzG7CygfS1egA=",
+    "lastModified": 1798170743,
     "public": true,
     "signedBy": {
       "signer": "github",
