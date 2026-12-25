@@ -178,7 +178,6 @@ on its `legion.services.<name>.node`.
 - Every CrowdSec credential is an entry in the `crowdsec.bouncers`
   registry; firewall bouncers are named `<node>-firewall`.
 - Blackbox probes target private backend addresses, never public URLs.
-- Anubis fronts only the static content sites, never a machine client.
 - `cache.jeiang.dev` and `cache-push.jeiang.dev` stay DNS-only in
   Cloudflare.
 - A new repository or workflow that pushes to garret needs its entry in
