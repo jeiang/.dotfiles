@@ -1470,7 +1470,7 @@
         "type": "prometheus",
         "uid": "victoriametrics"
       },
-      "description": "garret_gc_usage_bytes against garret_gc_quota_bytes (250 GiB) over time. Usage steps rather than slopes: it is a SQLite total recomputed on each GC tick, not a continuously updated counter.",
+      "description": "garret_gc_usage_bytes against garret_gc_quota_bytes over time. Usage steps rather than slopes: it is a SQLite total recomputed on each GC tick, not a continuously updated counter.",
       "gridPos": {
         "x": 0,
         "y": 45,
