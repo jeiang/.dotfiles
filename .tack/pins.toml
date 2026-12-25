@@ -59,9 +59,6 @@ url = "github:nix-community/disko"
 [inputs.deploy-rs]
 url = "github:serokell/deploy-rs"
 
-[inputs.nix-index-database]
-url = "github:nix-community/nix-index-database"
-
 [inputs.nix-topology]
 url = "github:oddlama/nix-topology"
 
@@ -119,9 +116,6 @@ exclude_follow = ["nixpkgs"]
 [inputs.pi-extensions]
 url = "jeiang:pi-extensions"
 group = "jeiang"
-
-[inputs.mcp-servers-nix]
-url = "github:natsukium/mcp-servers-nix"
 
 [inputs.wrapper-modules]
 url = "github:nix-community/nix-wrapper-modules"

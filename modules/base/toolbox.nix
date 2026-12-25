@@ -11,10 +11,10 @@
         self.packages.${system}.helix
         self.packages.${system}.ouch
         self.packages.${system}.erdtree
+        pkgs.duf
         pkgs.fd
+        pkgs.procs
         pkgs.ripgrep
-        # bandwhich needs root to capture on darwin, like trippy there.
-        pkgs.bandwhich
       ];
       environment.pathsToLink = ["/share/fish"];
     };
@@ -26,6 +26,8 @@
         self.packages.${system}.git
         self.packages.${system}.difft
         pkgs.gh
+        pkgs.glow
+        pkgs.hyperfine
         pkgs.tokei
       ];
     };
@@ -35,9 +37,7 @@
     base = {pkgs, ...}: {
       environment.systemPackages = with pkgs; [
         dig
-        duf
         file
-        procs
       ];
       # trippy needs cap_net_raw for its raw-socket tracing; the module wraps `trip` with it.
       programs.trippy.enable = true;
@@ -46,6 +46,7 @@
     legion = {pkgs, ...}: {
       environment.systemPackages = [
         self.packages.${pkgs.stdenv.hostPlatform.system}.git-minimal
+        pkgs.btop
       ];
     };
 
@@ -57,11 +58,6 @@
       ripper = inputs.ripper.packages.${pkgs.stdenv.hostPlatform.system}.default;
     in {
       environment.systemPackages = with pkgs; [
-        glow
-        devenv
-        hyperfine
-        rnr
-        sad
         ripper
         # fish sources share/fish/vendor_conf.d from every XDG_DATA_DIRS entry, which includes the system profile.
         (writeTextDir "share/fish/vendor_conf.d/trash.fish" ''
@@ -93,8 +89,15 @@
     environment.systemPackages = with pkgs; [
       age-plugin-se
       age-plugin-yubikey
-      # trippy needs root on darwin; there is no security.wrappers equivalent, so `trip` is run with sudo.
+      # macOS ships openrsync, which lacks many of rsync's options.
+      rsync
       trippy
     ];
+
+    # macOS lets any user trace, but trip asks for root unless told.
+    hjem.users.${self.lib.facts.userName}.files.".config/trippy/trippy.toml".text = ''
+      [trippy]
+      unprivileged = true
+    '';
   };
 }

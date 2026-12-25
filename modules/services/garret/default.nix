@@ -27,10 +27,6 @@
   # matching ratio keeps Caddy's root span and garret's spans in one trace.
   # Pushes stay at 1.0: the client marks them sampled and Caddy follows it.
   pullSampleRatio = 0.05;
-
-  client = {pkgs, ...}: {
-    environment.systemPackages = [inputs.garret.packages.${pkgs.stdenv.hostPlatform.system}.garret];
-  };
 in {
   flake.lib.garretHighWatermark = watermarks.high;
 
@@ -49,14 +45,16 @@ in {
     };
   };
 
-  shared.modules.workstation = client;
-  # The login token; without it every artemis boot makes `just prepush` wait for a device approval.
-  nixos.modules.workstation.persistence.data.directories = [
-    {
-      directory = ".config/garret";
-      mode = "0700";
-    }
-  ];
+  nixos.modules.workstation = {pkgs, ...}: {
+    environment.systemPackages = [inputs.garret.packages.${pkgs.stdenv.hostPlatform.system}.garret];
+    # The login token; without it every artemis boot makes `just prepush` wait for a device approval.
+    persistence.data.directories = [
+      {
+        directory = ".config/garret";
+        mode = "0700";
+      }
+    ];
+  };
 
   monitoring = {
     scrape.garret = {

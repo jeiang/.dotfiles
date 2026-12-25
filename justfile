@@ -354,13 +354,3 @@ reboot-legion *nodes:
 # Recolor new wallpapers from assets/wallpapers/ into assets/wallpapers-kanabox/
 wallpaper:
   @for f in assets/wallpapers/*.jpg assets/wallpapers/*.png; do [ -e "$f" ] || continue; [ -e "assets/wallpapers-kanabox/$(basename "$f")" ] && continue; nix run nixpkgs#lutgen -- apply -o "assets/wallpapers-kanabox/$(basename "$f")" "$f" -- $(nix eval --raw '.#lib.palette.kanaboxDarkHardHex' --apply 'p: builtins.concatStringsSep " " (builtins.attrValues p)'); done
-
-# Register ~/.config/mcp/mcp.json's servers with Claude Code, in user scope
-mcp-register:
-  #!/usr/bin/env bash
-  set -euo pipefail
-  config=~/.config/mcp/mcp.json
-  for s in $(jq -r '.mcpServers | keys[]' "$config"); do
-    claude mcp remove --scope user "$s" >/dev/null 2>&1 || true
-    claude mcp add-json --scope user "$s" "$(jq -c ".mcpServers.$s" "$config")"
-  done

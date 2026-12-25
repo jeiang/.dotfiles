@@ -15,7 +15,7 @@
 in {
   flake.lib = {inherit piHome;};
 
-  shared.modules.workstation = {pkgs, ...}: let
+  darwin.modules.workstation = {pkgs, ...}: let
     tree = inputs.agent-skills.packages.${pkgs.stdenv.hostPlatform.system}.pi-personal;
   in {
     # pi writes inside these directories itself, so hjem owns the entries, never the directory.
@@ -30,11 +30,4 @@ in {
       }
       // lib.listToAttrs (map (skill: lib.nameValuePair "${piHome}/skills/${skill}" {source = "${tree}/skills/${skill}";}) skills);
   };
-
-  # The home holds OAuth tokens: persisted, never in the backup allowlist.
-  # .claude stays: Claude Code is still installed (modules/agents/claude-code.nix) and keeps its login there.
-  nixos.modules.workstation.persistence.data.directories = map (directory: {
-    inherit directory;
-    mode = "0700";
-  }) [piHome ".claude"];
 }

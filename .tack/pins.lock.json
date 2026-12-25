@@ -22,7 +22,6 @@
     "mac-toolkit": "github:jeiang/mac-toolkit",
     "mail-organizer": "github:jeiang/mail-organizer",
     "markdown-table-live-editor": "github:jeiang/markdown-table-live-editor",
-    "mcp-servers-nix": "github:natsukium/mcp-servers-nix",
     "media-organizer": "github:jeiang/media-organizer",
     "mini-md-view": "github:jeiang/mini-md-view",
     "nanolight": "github:jeiang/nanolight",
@@ -31,7 +30,6 @@
     "nix-cachyos-kernel": "github:xddxdd/nix-cachyos-kernel/release",
     "nix-darwin": "github:nix-darwin/nix-darwin",
     "nix-homebrew": "github:zhaofengli/nix-homebrew",
-    "nix-index-database": "github:nix-community/nix-index-database",
     "nix-minecraft": "github:Infinidoge/nix-minecraft",
     "nix-topology": "github:oddlama/nix-topology",
     "nixpkgs": "github:nixos/nixpkgs/nixos-unstable",
@@ -325,15 +323,6 @@
       "since": "515d9127a00490ca03f31a3670e1960a174ec691"
     }
   },
-  "mcp-servers-nix": {
-    "type": "github",
-    "owner": "natsukium",
-    "repo": "mcp-servers-nix",
-    "rev": "375174948a4e839e6b6cf9e8ac3c0afb99bbd921",
-    "narHash": "sha256-X7a8HKEvaRCJ9Mova1RZorLadV4rEEkRNd5EoE6+22Q=",
-    "lastModified": 1797982004,
-    "public": true
-  },
   "media-organizer": {
     "type": "github",
     "owner": "jeiang",
@@ -429,15 +418,6 @@
     "rev": "b279e781fbfede43b2b20e7278cf3c5312ca3301",
     "narHash": "sha256-qpfNQ5tFivEE9t7CsQcir3FTCr6zYji53YS9pm3AzyA=",
     "lastModified": 1795755327,
-    "public": true
-  },
-  "nix-index-database": {
-    "type": "github",
-    "owner": "nix-community",
-    "repo": "nix-index-database",
-    "rev": "4894db370ace3c3b695b176365a012301beff053",
-    "narHash": "sha256-Bv8nKtl0ILD7Eat593E3jH4DOqHkiimDMb+G9YbQN5A=",
-    "lastModified": 1797756384,
     "public": true
   },
   "nix-minecraft": {

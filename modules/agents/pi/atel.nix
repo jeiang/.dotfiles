@@ -3,7 +3,7 @@
     # atel has no releases; the revision is the version, and bumping it means re-reading internal/adapters/pi.ts.
     rev = "33cec48b66efe43659087c74a75d5e0455596f25";
   in {
-    packages.atel = pkgs.buildGoModule {
+    darwinPackages.atel = pkgs.buildGoModule {
       pname = "atel";
       version = builtins.substring 0 7 rev;
       src = pkgs.fetchFromGitHub {

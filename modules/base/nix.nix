@@ -23,7 +23,7 @@
       key = "cache.manic.systems-1:s6OZanN8Us8vRi0jVivP3qlMn0cYHBjBALKrNe5nH8s=";
     }
   ];
-  workstationCaches = [
+  darwinCaches = [
     {
       url = "https://devenv.cachix.org";
       key = "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw=";
@@ -63,8 +63,6 @@ in {
       # Determinate keeps the stock nix.* options and renders them to /etc/nix/nix.custom.conf.
       inputs.determinate.nixosModules.default
     ];
-
-    programs.nh.enable = true;
 
     # The garbage collectors never delete a system generation, which is a GC root. Prune old generations
     # only; the next switch drops their boot entries.
@@ -108,8 +106,8 @@ in {
         settings
         // {
           # extra-, not the bare keys: customSettings does no NixOS-style merging, so bare substituters/trusted-public-keys would replace Determinate's defaults and drop cache.nixos.org.
-          extra-substituters = urls (caches ++ workstationCaches);
-          extra-trusted-public-keys = keys (caches ++ workstationCaches);
+          extra-substituters = urls (caches ++ darwinCaches);
+          extra-trusted-public-keys = keys (caches ++ darwinCaches);
           # @admin, not @wheel: macOS's wheel group has no members besides root.
           extra-trusted-users = ["@admin"];
           # Keep runtime closures without pinning derivations and build-time inputs.
@@ -169,12 +167,8 @@ in {
     };
 
     workstation = {
-      imports = [
-        inputs.nix-index-database.nixosModules.nix-index
-      ];
-
       programs = {
-        nix-index-database.comma.enable = true;
+        nh.enable = true;
         nix-ld.enable = true;
       };
 
@@ -183,17 +177,12 @@ in {
         daemonCPUSchedPolicy = "idle";
         daemonIOSchedClass = "idle";
 
-        settings =
-          workstationSettings
-          // {
-            substituters = urls workstationCaches;
-            trusted-public-keys = keys workstationCaches;
-          };
+        settings = workstationSettings;
       };
 
       persistence = {
-        data.directories = [".local/share/direnv" ".local/share/devenv"];
-        cache.directories = [".cache/devenv" ".cache/direnv" ".cache/nix-direnv" ".local/state/nix"];
+        data.directories = [".local/share/direnv"];
+        cache.directories = [".cache/direnv" ".cache/nix-direnv" ".local/state/nix"];
       };
     };
   };

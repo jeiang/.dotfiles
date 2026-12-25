@@ -121,20 +121,13 @@
             rootMarkers = ["settings.gradle.kts" "build.gradle.kts"];
             languages = [(language "kotlin" [".kt" ".kts"])];
           };
-        swift =
-          (
-            # The nixpkgs build does not know the iOS SDK; the Xcode toolchain's server does.
-            if pkgs.stdenv.hostPlatform.isDarwin
-            then {
-              command = "xcrun";
-              args = ["sourcekit-lsp"];
-            }
-            else fromNix "sourcekit-lsp" "sourcekit-lsp" []
-          )
-          // {
-            rootMarkers = ["Package.swift"];
-            languages = [(language "swift" [".swift"])];
-          };
+        swift = {
+          # The nixpkgs build does not know the iOS SDK; the Xcode toolchain's server does.
+          command = "xcrun";
+          args = ["sourcekit-lsp"];
+          rootMarkers = ["Package.swift"];
+          languages = [(language "swift" [".swift"])];
+        };
         python =
           fromNix "basedpyright" "basedpyright-langserver" ["--stdio"]
           // {
@@ -186,7 +179,7 @@
     "get_search_content"
   ];
 in {
-  shared.modules.workstation = {pkgs, ...}: let
+  darwin.modules.workstation = {pkgs, ...}: let
     inherit (pkgs.stdenv.hostPlatform) system;
     piExtensions = inputs.pi-extensions.packages.${system}.default;
     extensions =
