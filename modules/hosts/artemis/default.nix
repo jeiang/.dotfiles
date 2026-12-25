@@ -74,6 +74,8 @@ in {
     boot = {
       loader.systemd-boot = {
         enable = true;
+        # Editing an entry gives a root shell to whoever is at the keyboard.
+        editor = false;
         consoleMode = "max";
         bootCounting = {
           enable = true;
@@ -130,8 +132,6 @@ in {
     };
     # facter detects the board's Bluetooth controller and defaults this on; nothing pairs to it.
     hardware.bluetooth.enable = false;
-
-    nix.settings.trusted-users = ["@wheel"];
 
     systemd = {
       # Builds have reached 44 GB; under memory pressure they go before the game server does.
