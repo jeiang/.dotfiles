@@ -5,10 +5,8 @@
 ![cornn flaek](assets/cornn-flaek.jpg "Cornn Flaek")
 
 Personal Nix flake for `artemis` (headless NixOS home server: media and
-Minecraft, with Factorio retained but disabled; graphical sessions are not
-enabled by default),
-`zakkart` (nix-darwin MacBook), and the Legion servers (`alda`, `vida`,
-`zantark`, `peria` on Hetzner Cloud; `ricklent` on Linode).
+Minecraft), `zakkart` (nix-darwin MacBook), and the Legion servers (`alda`,
+`vida`, `zantark`, `peria` on Hetzner Cloud; `ricklent` on Linode).
 
 ![Network topology](docs/topology/network.svg "Network topology")
 

@@ -9,7 +9,6 @@
   ];
   perSystem = {
     pkgs,
-    lib,
     config,
     self',
     ...
@@ -74,52 +73,28 @@
       # are empty or "C" (e.g. a fresh macOS shell), which breaks sops.
       LANG = "en_US.UTF-8";
       shellHook = config.pre-commit.installationScript;
-      packages = with pkgs;
-        [
-          config.treefmt.build.wrapper
-          self'.packages.helix
-          self'.packages.git
-          self'.packages.tack
-          inputs.deploy-rs.packages.${pkgs.stdenv.hostPlatform.system}.default
-          age-plugin-se
-          age-plugin-yubikey
-          curl
-          disko
-          dnscontrol
-          fd
-          fzf
-          hcloud
-          jq
-          just
-          nh
-          nixd
-          sops
-          ssh-to-age
-          statix
-        ]
-        ++ lib.optionals pkgs.stdenv.hostPlatform.isLinux [
-          # hyprland
-          (
-            inputs.wrapper-modules.lib.wrapPackage (_: {
-              inherit pkgs;
-              package = pkgs.lua-language-server;
-              flags = {
-                "--configpath" = pkgs.writeText ".luarc.json" ''
-                  {
-                    "workspace": {
-                      "library": [
-                        "${pkgs.hyprland}/share/hypr/stubs"
-                      ]
-                    },
-                    "diagnostics": {
-                      "globals": ["hl"]
-                    }
-                  }
-                '';
-              };
-            })
-          )
-        ];
+      packages = with pkgs; [
+        config.treefmt.build.wrapper
+        self'.packages.helix
+        self'.packages.git
+        self'.packages.tack
+        inputs.deploy-rs.packages.${pkgs.stdenv.hostPlatform.system}.default
+        age-plugin-se
+        age-plugin-yubikey
+        curl
+        disko
+        dnscontrol
+        fd
+        fzf
+        hcloud
+        jq
+        just
+        nh
+        nixd
+        sops
+        ssh-to-age
+        statix
+      ];
     };
   };
 }

@@ -166,13 +166,10 @@ same files: impermanence bind-mounts one onto the other. Writing to either
 is the same write.
 
 Minecraft restores from
-`/tmp/restore-persist/persist/.backup-snapshot/srv/minecraft/mc/`;
-Factorio restores from
-`/tmp/restore-persist/persist/.backup-snapshot/var/lib/factorio/`.
-Stop the corresponding game before copying, preserve its entire state
-directory, and restore ownership as `minecraft:minecraft` or
-`factorio:factorio`. Older London snapshots remain in the
-`ricklent/minecraft` and `ricklent/factorio` Legion repositories.
+`/tmp/restore-persist/persist/.backup-snapshot/srv/minecraft/mc/`. Stop it
+before copying, preserve its entire state directory, and restore ownership as
+`minecraft:minecraft`. Older London snapshots, Factorio's included, remain in
+the `ricklent/minecraft` and `ricklent/factorio` Legion repositories.
 
 Rebuilding artemis from nothing reads the repository with an admin key,
 not with anything on the host. Restore `/persist/etc/ssh` first anyway: the

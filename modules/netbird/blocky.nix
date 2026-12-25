@@ -1,10 +1,23 @@
 {self, ...}: let
   httpPort = 8000;
-  # 553, not 53: NetBird's embedded DNS resolver binds 53 on these hosts.
+  # 553, not 53: NetBird's embedded DNS resolver binds 53 on this host.
   dnsPort = 553;
+in {
+  monitoring = {
+    scrape.blocky = {
+      type = "dns";
+      targets = self.lib.monitoringTargets "blocky" "http" "";
+    };
+    probes.blocky = {
+      module = "dns";
+      tier = "warning";
+      targets = self.lib.monitoringTargets "blocky" "dns" "";
+    };
+  };
 
-  service = node: module: {
-    inherit node module;
+  legion.services.blocky = {
+    node = "vida";
+    module = "blocky";
     units = ["blocky"];
     ports = {
       http = httpPort;
@@ -12,22 +25,7 @@
     };
   };
 
-  listen = host: port:
-    if host == null
-    then port
-    else "${host}:${toString port}";
-
-  # meshOnly binds the node's NetBird address instead of every interface.
-  mkBlocky = meshOnly: {
-    config,
-    lib,
-    ...
-  }: let
-    host =
-      if meshOnly
-      then self.lib.netbirdPeers.${config.networking.hostName}
-      else null;
-  in {
+  nixos.modules.blocky = {
     services.blocky = {
       enable = true;
       settings = {
@@ -54,8 +52,8 @@
         };
         prometheus.enable = true;
         ports = {
-          dns = listen host dnsPort;
-          http = listen host httpPort;
+          dns = dnsPort;
+          http = httpPort;
         };
         # Encrypted upstreams only. The bootstrap IPs resolve their names without the host resolver, which may lead back to Blocky.
         upstreams.groups.default = [
@@ -80,42 +78,11 @@
       };
     };
 
-    systemd.services.blocky = lib.mkMerge [
-      {
-        after = [self.lib.netbirdUnit];
-        wants = [self.lib.netbirdUnit];
-        # A refresh parses the new hagezi lists while the old ones are live, so allow memory headroom.
-        serviceConfig.MemoryMax = "1G";
-      }
-      (lib.mkIf meshOnly {
-        # The mesh address appears only once NetBird connects; keep retrying the bind until then.
-        startLimitIntervalSec = 0;
-        serviceConfig.RestartSec = 5;
-      })
-    ];
-  };
-in {
-  netbird.meshFlows.blocky = [{port = httpPort;}];
-
-  monitoring = {
-    scrape.blocky = {
-      type = "dns";
-      targets = self.lib.monitoringTargets "blocky" "http" "" ++ self.lib.monitoringTargets "blocky-ricklent" "http" "";
+    systemd.services.blocky = {
+      after = [self.lib.netbirdUnit];
+      wants = [self.lib.netbirdUnit];
+      # A refresh parses the new hagezi lists while the old ones are live, so allow memory headroom.
+      serviceConfig.MemoryMax = "1G";
     };
-    probes.blocky = {
-      module = "dns";
-      tier = "warning";
-      targets = self.lib.monitoringTargets "blocky" "dns" "" ++ self.lib.monitoringTargets "blocky-ricklent" "dns" "";
-    };
-  };
-
-  legion.services = {
-    blocky = service "vida" "blocky";
-    blocky-ricklent = service "ricklent" "blocky-ricklent";
-  };
-
-  nixos.modules = {
-    blocky = mkBlocky false;
-    blocky-ricklent = mkBlocky true;
   };
 }

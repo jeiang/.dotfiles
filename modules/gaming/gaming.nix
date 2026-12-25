@@ -36,7 +36,7 @@
           general.renice = 10;
           gpu = {
             apply_gpu_optimisations = "accept-responsibility";
-            gpu_device = self.lib.artemisDgpuDevice.cardIndex;
+            gpu_device = self.lib.artemisDgpuCardIndex;
             amd_performance_level = "high";
           };
           custom = let
@@ -72,17 +72,6 @@
     hardware.graphics = {
       enable = true;
       enable32Bit = true;
-    };
-    services.ananicy = {
-      enable = true;
-      package = pkgs.ananicy-cpp;
-      rulesProvider = pkgs.ananicy-cpp;
-      extraRules = [
-        {
-          "name" = "gamescope";
-          "nice" = -20;
-        }
-      ];
     };
 
     persistence = {
