@@ -9,7 +9,9 @@
   # pi takes only skills from agent-skills. Its instructions, agents, and own skills come from
   # pi-extensions (modules/agents/pi), and a skill of the same name there replaces the shared one.
   ownSkills = builtins.attrNames (builtins.readDir "${inputs.pi-extensions}/skills");
-  skills = lib.subtractLists ownSkills inputs.agent-skills.lib.entries.pi.personal.skills;
+  # Shared skills that pi's extensions and instructions already cover, or that pi has no use for.
+  leftOut = ["anatomy" "devshell-preflight" "diagram" "domain-modeling" "eli5" "frontend-design" "handoff" "iterate-pr" "ponytail" "research" "warp-skill-doctor" "wayfinder" "wizard"];
+  skills = lib.subtractLists (ownSkills ++ leftOut) inputs.agent-skills.lib.entries.pi.personal.skills;
 in {
   flake.lib = {inherit piHome;};
 
