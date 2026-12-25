@@ -204,6 +204,8 @@ in {
           permissions = "0600";
         };
         "${home}/check.json".source = json pkgs "check.json" check;
+        # The models a session goes on with at a usage limit, best first.
+        "${home}/retry.json".source = json pkgs "retry.json" {fallback = ["google/gemini-4-carbon" "opencode-go/glm-5.4"];};
         "${home}/loadout.json".source = json pkgs "loadout.json" loadout;
         "${home}/subagent.json".source = json pkgs "subagent.json" {maxConcurrent = 3;};
         # pi rewrites mcp.json when /mcp changes exposure; sign in once with `pi mcp login superlogical` (Rex Beta Discord).
