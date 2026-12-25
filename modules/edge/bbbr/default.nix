@@ -14,10 +14,9 @@ in {
     publicHostnames = [hostname];
   };
 
-  gatus.endpoints.BBBR = {
-    group = "Web";
+  lookout.checks.BBBR = {
     url = "https://${hostname}";
-    conditions = ["[STATUS] == 200" "[BODY] == pat(*BBBR*)" "[CERTIFICATE_EXPIRATION] > 240h"];
+    body = "BBBR";
   };
 
   nixos.modules.edge = {config, ...}: {

@@ -44,6 +44,11 @@ in {
         "/var/lib/nixos"
         # Persistent=true timers' last-trigger stamps, for catch-up after a reboot.
         "/var/lib/systemd/timers"
+        # State of services with DynamicUser. systemd refuses the directory unless it is 0700.
+        {
+          directory = "/var/lib/private";
+          mode = "0700";
+        }
       ];
 
       data.directories = [

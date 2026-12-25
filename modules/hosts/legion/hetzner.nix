@@ -128,7 +128,7 @@ in {
     networking = {
       firewall.interfaces.${privateInterface} = let
         ports =
-          [config.services.prometheus.exporters.node.port]
+          [config.services.lookout.agent.port]
           ++ lib.concatMap (s: builtins.attrValues s.ports) (builtins.filter (s: s.node == config.networking.hostName) (builtins.attrValues legionServices));
       in {
         allowedTCPPorts = ports;

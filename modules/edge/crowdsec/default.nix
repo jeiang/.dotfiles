@@ -54,9 +54,27 @@ in {
 
     netbird.meshFlows.crowdsec = [{port = lapiPort;}];
 
-    monitoring.scrape.crowdsec = {
-      type = "edge";
-      targets = self.lib.monitoringTargets "crowdsec" "metrics" "";
+    lookout.metrics.crowdsec = {
+      targets = self.lib.monitoringTargets "crowdsec" "metrics" "/metrics";
+      graphs = {
+        bans = {
+          title = "Addresses banned now";
+          stack = true;
+          by = {
+            metric = "cs_active_decisions";
+            label = "reason";
+          };
+        };
+        read = {
+          title = "Log lines CrowdSec reads";
+          unit = "/min";
+          series.caddy = {
+            metric = "cs_filesource_hits_total";
+            as = "rate";
+            times = 60;
+          };
+        };
+      };
     };
 
     nixos.modules = {
@@ -251,7 +269,7 @@ in {
           };
 
           caddy = {
-            # Short retention: VictoriaLogs is the searchable archive.
+            # Short retention: lookout is the searchable archive.
             logFormat = ''
               output file ${config.services.caddy.logDir}/access.log {
                 mode 0640

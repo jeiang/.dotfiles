@@ -11,21 +11,18 @@
 in {
   flake.lib.portfolioHostnames = [siteHostname blogHostname learnHostname];
 
-  gatus.endpoints = {
+  lookout.checks = {
     Portfolio = {
-      group = "Web";
       url = "https://${siteHostname}";
-      conditions = ["[STATUS] == 200" "[BODY] == pat(*Joshua Noel*)"];
+      body = "Joshua Noel";
     };
     "Portfolio blog" = {
-      group = "Web";
       url = "https://${blogHostname}";
-      conditions = ["[STATUS] == 200" "[BODY] == pat(*Writing*)"];
+      body = "Writing";
     };
     "Portfolio lectures" = {
-      group = "Web";
       url = "https://${learnHostname}";
-      conditions = ["[STATUS] == 200" "[BODY] == pat(*Joshua Noel*)"];
+      body = "Joshua Noel";
     };
   };
 
