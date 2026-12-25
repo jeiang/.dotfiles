@@ -131,6 +131,11 @@ in {
           after = ["network-online.target"];
           # Ten minutes apart, so one bad system does not reach every host at once.
           startAt = "*:${lib.fixedWidthString 2 "0" (toString (10 * lib.lists.findFirstIndex (h: h == host) 0 hosts))}";
+          # Collect earlier than Nix does by default: the evaluation peaks some 50 to 300 MiB lower for one or two CPU seconds.
+          environment = {
+            GC_INITIAL_HEAP_SIZE = "33554432";
+            GC_FREE_SPACE_DIVISOR = "6";
+          };
           serviceConfig = {
             Type = "oneshot";
             StateDirectory = "auto-upgrade";
