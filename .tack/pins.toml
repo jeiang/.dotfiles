@@ -188,6 +188,10 @@ group = "jeiang"
 url = "jeiang:pocket-id-nix"
 group = "jeiang"
 
+[inputs.tree-dir-view]
+url = "jeiang:tree-dir-view"
+group = "jeiang"
+
 [signers]
 aidan = "keys/aidan.asc"
 github = "keys/github.asc"
