@@ -32,16 +32,17 @@ on its `legion.services.<name>.node`.
 - Inputs are tack pins in `.tack/pins.toml`: `just pins-look` lists drift,
   `just pins` writes `.tack/pins.lock.json`, and `just pins-verify` checks that
   each `jeiang:` pin's commit is signed by you or by GitHub. The nightly
-  `.github/workflows/pins.yml` runs all three and auto-merges its pull request.
-  It also moves the action pins with pinact, skipping a release younger than a
-  week.
-  Groups: `heavy` (`nixpkgs`, `nix-cachyos-kernel`, `nix-darwin`) is skipped by
-  `just pins` and the nightly run, which fails once nixpkgs is over 30 days old;
-  move it with `just pins-heavy`, then `just prepush`. `nix-darwin` moves with `nixpkgs` because its release branch
-  must match.
+  `.github/workflows/pins.yml` runs all three and auto-merges two pull
+  requests: `heavy`, and every other pin with the action pins, which pinact
+  moves once a release is a week old.
+  Groups: `heavy` (`nixpkgs`, `nix-darwin`, whose release branches must match)
+  rebuilds every host; by hand it is `just pins-heavy`, then `just prepush`.
+  `kernel` (`nix-cachyos-kernel`) moves only by hand, with `just pins-kernel`,
+  then `just prepush`, because artemis compiles it. The nightly run fails while
+  `main`'s nixpkgs or kernel pin is over 14 days old.
   `jeiang` (own repos) sets their signers; `homebrew` holds the darwin taps.
   `tack update <group>` cannot move a frozen member, so never freeze a heavy
-  pin. A pin that cannot move yet is frozen at its revision:
+  or kernel pin. A pin that cannot move yet is frozen at its revision:
   `tack freeze <pin>` and `tack unfreeze <pin>`.
   `tack` comes from the devshell.
 - netbird is pinned ahead of nixpkgs in `modules/netbird/package.nix`: move it

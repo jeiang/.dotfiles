@@ -15,13 +15,17 @@ check extraArgs="":
 pins-look:
   tack look
 
-# Move every unfrozen pin outside the heavy group to its upstream head and write .tack/pins.lock.json
+# Move every unfrozen pin outside the heavy and kernel groups to its upstream head and write .tack/pins.lock.json
 pins:
-  tack update --exclude heavy
+  tack update --exclude heavy,kernel
 
-# Move the heavy group (nixpkgs, nix-darwin, nix-cachyos-kernel); run `just prepush` after
+# Move nixpkgs and nix-darwin, which rebuild every host; run `just prepush` after
 pins-heavy:
   tack update heavy
+
+# Move the artemis kernel; run `just prepush` after, so that artemis compiles it instead of CI
+pins-kernel:
+  tack update kernel
 
 # Check that each locked commit is signed by a signer its pin lists
 pins-verify:

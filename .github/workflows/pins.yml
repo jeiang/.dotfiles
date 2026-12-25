@@ -1,5 +1,6 @@
-# Refreshes .tack/pins.lock.json and the action pins nightly. It skips the heavy group
-# (nixpkgs, nix-darwin, nix-cachyos-kernel), which moves only through `just pins-heavy`.
+# Refreshes .tack/pins.lock.json and the action pins nightly. nixpkgs and nix-darwin (the heavy
+# group) get a pull request of their own: one that breaks a host must not hold back the rest.
+# The artemis kernel moves only through `just pins-kernel`.
 name: Pins
 
 on:
@@ -17,6 +18,18 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - pins: --exclude=heavy,kernel
+            branch: tack/update-inputs
+            title: "chore: update inputs"
+            body: tack update and pinact, from .github/workflows/pins.yml.
+          - pins: heavy
+            branch: tack/update-nixpkgs
+            title: "chore: update nixpkgs and nix-darwin"
+            body: tack update heavy, from .github/workflows/pins.yml.
     steps:
       # Pushed with PINS_TOKEN, not GITHUB_TOKEN: a pull request created with
       # GITHUB_TOKEN starts no ci.yml run, and auto-merge would wait forever.
@@ -43,12 +56,14 @@ jobs:
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.PINS_TOKEN }}
-        run: nix run .#tack -- update --exclude heavy
+          PINS: ${{ matrix.pins }}
+        run: nix run .#tack -- update "$PINS"
 
       # pinact skips a release younger than a week, and fails while a pin in the
       # tree is that young. Like a stuck pin, that must not block the rest.
       - name: Update the action pins
         id: actions
+        if: matrix.pins != 'heavy'
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -64,6 +79,9 @@ jobs:
       - name: Push and enable auto-merge
         env:
           GH_TOKEN: ${{ secrets.PINS_TOKEN }}
+          BRANCH: ${{ matrix.branch }}
+          TITLE: ${{ matrix.title }}
+          BODY: ${{ matrix.body }}
         run: |
           if git diff --quiet -- .tack .github; then
             echo "pins are current"
@@ -73,18 +91,16 @@ jobs:
           git config user.email "31970261+jeiang@users.noreply.github.com"
           git config gpg.format ssh
           git config user.signingkey "$RUNNER_TEMP/pins-signing-key"
-          git switch --create tack/update-inputs
+          git switch --create "$BRANCH"
           git add .tack .github
-          git commit -S -m "chore: update inputs"
-          git push --force origin tack/update-inputs
-          open=$(gh pr list --head tack/update-inputs --state open \
+          git commit -S -m "$TITLE"
+          git push --force origin "$BRANCH"
+          open=$(gh pr list --head "$BRANCH" --state open \
             --json number --jq '.[0].number')
           if [ -z "$open" ]; then
-            gh pr create --base main --head tack/update-inputs \
-              --title "chore: update inputs" \
-              --body "tack update and pinact, from .github/workflows/pins.yml."
+            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body "$BODY"
           fi
-          gh pr merge --auto --merge tack/update-inputs
+          gh pr merge --auto --merge "$BRANCH"
 
       # The pins that moved land anyway; a pin left behind must not pass quietly.
       - name: Report pins that could not move
@@ -93,12 +109,18 @@ jobs:
           echo "::error::One or more pins could not move; see the update steps. Every other pin still landed."
           exit 1
 
-      # The heavy pins move only by hand, so an old nixpkgs must not pass quietly either.
-      - name: Report an old nixpkgs
-        if: always()
+      # Security fixes arrive with these two. Reads main's lock: the tree may hold tonight's.
+      - name: Report an old nixpkgs or artemis kernel
+        if: always() && matrix.pins == 'heavy'
         run: |
-          age=$((($(date +%s) - $(jq .nixpkgs.lastModified .tack/pins.lock.json)) / 86400))
-          if [ "$age" -gt 30 ]; then
-            echo "::error::nixpkgs is $age days old; run just pins-heavy, then just prepush."
-            exit 1
-          fi
+          old=0
+          report() {
+            age=$((($(date +%s) - $(git show "$GITHUB_SHA:.tack/pins.lock.json" | jq --arg pin "$1" '.[$pin].lastModified')) / 86400))
+            if [ "$age" -gt 14 ]; then
+              echo "::error::$1 is $age days old: $2"
+              old=1
+            fi
+          }
+          report nixpkgs "its pull request does not pass CI."
+          report nix-cachyos-kernel "run just pins-kernel, then just prepush."
+          exit "$old"
