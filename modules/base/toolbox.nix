@@ -9,7 +9,6 @@
     in {
       environment.systemPackages = [
         self.packages.${system}.helix
-        self.packages.${system}.yazi
         self.packages.${system}.ouch
         inputs.erdtree.packages.${system}.erdtree
         pkgs.fd
@@ -55,25 +54,20 @@
       lib,
       ...
     }: let
-      system = pkgs.stdenv.hostPlatform.system;
-      ripper = inputs.ripper.packages.${system}.default;
+      ripper = inputs.ripper.packages.${pkgs.stdenv.hostPlatform.system}.default;
     in {
-      environment.systemPackages = with pkgs;
-        [
-          glow
-          devenv
-          hyperfine
-          rnr
-          sad
-          ripper
-          # fish sources share/fish/vendor_conf.d from every XDG_DATA_DIRS entry, which includes the system profile.
-          (writeTextDir "share/fish/vendor_conf.d/trash.fish" ''
-            status is-interactive; and alias trash rip
-          '')
-        ]
-        # Shadows base's yazi: this one's T and d keys shell out to rip instead
-        # of yazi's built-in trash crate (modules/shell/yazi/keymap.rip.toml).
-        ++ [(lib.hiPrio self.packages.${system}.yazi-artemis)];
+      environment.systemPackages = with pkgs; [
+        glow
+        devenv
+        hyperfine
+        rnr
+        sad
+        ripper
+        # fish sources share/fish/vendor_conf.d from every XDG_DATA_DIRS entry, which includes the system profile.
+        (writeTextDir "share/fish/vendor_conf.d/trash.fish" ''
+          status is-interactive; and alias trash rip
+        '')
+      ];
 
       # rip's zsh completions live under share/zsh, which NixOS doesn't link into the profile by default.
       environment.pathsToLink = ["/share/zsh"];
