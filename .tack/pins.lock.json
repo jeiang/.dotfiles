@@ -288,9 +288,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "lookout",
-    "rev": "9f4ef1a0ecb0fbf4d29304ee702f3c236d353b06",
-    "narHash": "sha256-lIEF8I9+4UHFPS+k28uYMSipNfa+ASMJ1Y/20QTjfzI=",
-    "lastModified": 1798202151,
+    "rev": "ccbe740e3a8b069da3692d2a4212cb46df67eb3e",
+    "narHash": "sha256-vR//WTX7DAXQzt7UyIbtqxzYC2/tSZj0vRtb8sYZDKA=",
+    "lastModified": 1798222302,
     "public": true,
     "signedBy": {
       "signer": "aidan",
