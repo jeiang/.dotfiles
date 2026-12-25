@@ -92,6 +92,8 @@ in {
         "boot.panic_on_fail"
         # The SSD on the second port of this AHCI controller is dead and the kernel retries it without end; remove once it is unplugged.
         "ahci.mask_port_map=0000:17:00.0=0xd"
+        # CachyOS builds zswap to start on; in front of zram it would compress every page twice.
+        "zswap.enabled=0"
       ];
       # pci-stub takes the iGPU here, before udev loads amdgpu from the root filesystem.
       initrd.kernelModules = ["pci-stub" "sp5100_tco"];
@@ -132,6 +134,8 @@ in {
     nix.settings.trusted-users = ["@wheel"];
 
     systemd = {
+      # Builds have reached 44 GB; under memory pressure they go before the game server does.
+      services.nix-daemon.serviceConfig.ManagedOOMMemoryPressure = "kill";
       # BIOS must also be set to "Restore AC Power Loss: Power On" -- firmware setting, not expressible here.
       settings.Manager = {
         RuntimeWatchdogSec = "30s";
