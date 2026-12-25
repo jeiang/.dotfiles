@@ -1,6 +1,5 @@
 {
   self,
-  config,
   lib,
   ...
 }: let
@@ -11,19 +10,12 @@
   # service to each of them, and DNS lists every replica. Each replica keeps
   # its own token and CrowdSec bouncer key, so one can be revoked alone.
   replicas = {
-    netbird-proxy = {
-      node = "vida";
-      sopsFile = ./secrets.proxy.yaml;
-      tokenSecret = "netbird/proxy-token";
-    };
     netbird-proxy-atl = {
       node = "ricklent";
       sopsFile = ./secrets.proxy-atl.yaml;
       tokenSecret = "netbird/proxy-atl-token";
     };
   };
-
-  serverNode = config.legion.services.netbird-server.node;
 in {
   flake.lib.netbirdProxyHost = name: "${name}.${domain}";
 
@@ -107,7 +99,6 @@ in {
       ...
     }: let
       bouncerSecret = self.lib.crowdsecBouncerSecret replicaName;
-      serverUnits = lib.optional (replica.node == serverNode) "netbird-server.service";
       proxyPkg = self.packages.${pkgs.stdenv.hostPlatform.system}.netbird-proxy;
 
       # Static-cert mode: security.acme provisions the DNS-01 wildcard and the
@@ -161,22 +152,19 @@ in {
 
       systemd.services.netbird-proxy = {
         description = "NetBird reverse proxy";
-        # Wants, not Requires: the proxy must not go down when the server
-        # restarts; the acme ordering is first-issuance only and renewals
-        # never restart this unit.
-        after = ["network-online.target"] ++ serverUnits ++ ["acme-${domain}.service"];
-        wants = ["network-online.target"] ++ serverUnits ++ ["acme-${domain}.service"];
+        # The acme ordering is first-issuance only and renewals never restart
+        # this unit.
+        after = ["network-online.target" "acme-${domain}.service"];
+        wants = ["network-online.target" "acme-${domain}.service"];
         wantedBy = ["multi-user.target"];
         environment = {
           NB_PROXY_ADDRESS = ":443";
           NB_PROXY_DOMAIN = domain;
-          # The default localhost:8080 collides with the relay's WS port on
-          # vida. The wildcard bind lets blackbox on zantark probe it over the
-          # private network or mesh; the port is not open publicly.
+          # The wildcard bind lets blackbox on zantark probe it over the mesh;
+          # the port is not open publicly.
           NB_PROXY_HEALTH_ADDRESS = ":${toString healthPort}";
-          # The management connection MUST be TLS (gRPC refuses per-RPC
-          # credentials over plaintext) and the local server is plain :80, so
-          # this hairpins through the edge's TLS-terminating @grpc route.
+          # The management connection MUST be TLS: gRPC refuses per-RPC
+          # credentials over plaintext.
           NB_PROXY_MANAGEMENT_ADDRESS = "https://${self.lib.netbirdDomain}";
           NB_PROXY_CERTIFICATE_DIRECTORY = acmeCertDir;
           NB_PROXY_CERTIFICATE_FILE = "fullchain.pem";

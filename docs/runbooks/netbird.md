@@ -37,14 +37,13 @@ client secret. To change it, declare `client_secret_file` and plan with
 Both use the nb-nix admin token from `modules/base/sops/secrets.admin.yaml`, or
 the file in `NETBIRD_TOKEN_FILE` when set.
 
-Restart the proxies after changing `pq_mlkem_mode` or a proxy's mesh address.
-Their built-in client restarts, but the listeners on its mesh address do not come
-back, so every app under `proxy.jeiang.dev` refuses connections while both
-proxies report healthy. Gatus shows this as `NetBird proxy (mesh)`:
+Restart the proxy after changing `pq_mlkem_mode` or its mesh address. Its
+built-in client restarts, but the listeners on its mesh address do not come back,
+so every app under `proxy.jeiang.dev` refuses connections while the proxy
+reports healthy. Gatus shows this as `NetBird proxy (mesh)`:
 
 ```sh
 ssh ricklent.svr.jeiang.dev sudo systemctl restart netbird-proxy
-ssh vida.svr.jeiang.dev sudo systemctl restart netbird-proxy
 ```
 
 ## Rex remote terminals
