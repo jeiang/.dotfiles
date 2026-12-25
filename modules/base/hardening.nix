@@ -31,8 +31,27 @@ in {
     };
 
     # Only on the servers: games and debuggers on artemis need io_uring, 32-bit programs and ptrace.
-    legion = {
+    legion = {config, ...}: {
       boot = {
+        # The lock below refuses every later load, so what NetBird, nftables, zram and ss ask for loads at boot.
+        kernelModules = lib.mkIf config.security.lockKernelModules [
+          "nf_conntrack_netlink"
+          "nf_log_syslog"
+          "nft_chain_nat"
+          "nft_ct"
+          "nft_fib_inet"
+          "nft_limit"
+          "nft_log"
+          "nft_masq"
+          "nft_nat"
+          "nft_redir"
+          "nft_reject_inet"
+          "tcp_diag"
+          "tun"
+          "udp_diag"
+          "wireguard"
+          "zram"
+        ];
         kernelParams = [
           "debugfs=off"
           "ia32_emulation=0"
@@ -48,6 +67,8 @@ in {
       };
 
       security = {
+        # One node until it has come through a NetBird update and a reboot.
+        lockKernelModules = config.networking.hostName == "peria";
         protectKernelImage = true;
         wrappers = lib.genAttrs ["newgidmap" "newgrp" "newuidmap" "sg" "su"] (_: {enable = false;});
       };
