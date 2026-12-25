@@ -59,9 +59,6 @@ url = "github:nix-community/disko"
 [inputs.deploy-rs]
 url = "github:serokell/deploy-rs"
 
-[inputs.nix-index-database]
-url = "github:nix-community/nix-index-database"
-
 [inputs.nix-topology]
 url = "github:oddlama/nix-topology"
 

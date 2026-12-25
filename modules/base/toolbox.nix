@@ -58,10 +58,7 @@
     in {
       environment.systemPackages = with pkgs; [
         glow
-        devenv
         hyperfine
-        rnr
-        sad
         ripper
         # fish sources share/fish/vendor_conf.d from every XDG_DATA_DIRS entry, which includes the system profile.
         (writeTextDir "share/fish/vendor_conf.d/trash.fish" ''
