@@ -30,9 +30,10 @@ in {
   };
 
   # The home holds OAuth tokens: persisted, never in the backup allowlist.
-  # .claude stays: Claude Code is still installed (modules/agents/claude-code.nix) and keeps its login there.
-  nixos.modules.workstation.persistence.data.directories = map (directory: {
-    inherit directory;
-    mode = "0700";
-  }) [piHome ".claude"];
+  nixos.modules.workstation.persistence.data.directories = [
+    {
+      directory = piHome;
+      mode = "0700";
+    }
+  ];
 }

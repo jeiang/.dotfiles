@@ -22,7 +22,6 @@
     "mac-toolkit": "github:jeiang/mac-toolkit",
     "mail-organizer": "github:jeiang/mail-organizer",
     "markdown-table-live-editor": "github:jeiang/markdown-table-live-editor",
-    "mcp-servers-nix": "github:natsukium/mcp-servers-nix",
     "media-organizer": "github:jeiang/media-organizer",
     "mini-md-view": "github:jeiang/mini-md-view",
     "nanolight": "github:jeiang/nanolight",
@@ -324,15 +323,6 @@
       "keys": "sha256-a309787aabbf375af366919026efa34968a234c0c926e24cc22ec17088163c3f",
       "since": "515d9127a00490ca03f31a3670e1960a174ec691"
     }
-  },
-  "mcp-servers-nix": {
-    "type": "github",
-    "owner": "natsukium",
-    "repo": "mcp-servers-nix",
-    "rev": "375174948a4e839e6b6cf9e8ac3c0afb99bbd921",
-    "narHash": "sha256-X7a8HKEvaRCJ9Mova1RZorLadV4rEEkRNd5EoE6+22Q=",
-    "lastModified": 1797982004,
-    "public": true
   },
   "media-organizer": {
     "type": "github",
