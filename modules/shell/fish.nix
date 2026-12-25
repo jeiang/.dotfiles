@@ -68,6 +68,8 @@
           alias ls eza
           alias lt 'eza --tree'
           alias mv 'mv -i'
+          # Only what the user types: scripts and agents read plain diffs. Legion has no difft.
+          command -q difft; and alias git 'git -c diff.external=difft'
         end
       '';
   in {
