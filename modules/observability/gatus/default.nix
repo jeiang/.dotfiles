@@ -40,7 +40,11 @@
         };
     };
 
-    systemd.services.gatus.serviceConfig.MemoryMax = "64M";
+    systemd.services.gatus = {
+      # 90 % of MemoryMax, which Go does not read.
+      environment.GOMEMLIMIT = "57MiB";
+      serviceConfig = self.lib.sandbox // {MemoryMax = "64M";};
+    };
   };
 
   placement = {
