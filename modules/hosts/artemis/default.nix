@@ -20,11 +20,7 @@ in {
     imports = with modules; [base workstation impermanence gaming media artemis];
   };
 
-  nixos.modules.artemis = {
-    config,
-    pkgs,
-    ...
-  }: let
+  nixos.modules.artemis = {pkgs, ...}: let
     originalKernel = inputs.nix-cachyos-kernel.legacyPackages.x86_64-linux.linux-cachyos-latest;
     kernel = originalKernel.override {
       pname = "linux-cachyos-bore-lto-zen4";
@@ -151,16 +147,6 @@ in {
     };
 
     sops.secrets."netbird/setup-key".sopsFile = ./secrets.yaml;
-
-    # gopass autosync push key; the public half must be registered as a write-access deploy key on github.com:jeiang/pass.
-    sops.secrets."gopass/github-ssh-key" = {
-      sopsFile = ./secrets.yaml;
-      owner = self.lib.facts.userName;
-      path = "${config.users.users.${self.lib.facts.userName}.home}/.ssh/id_ed25519";
-      mode = "0600";
-    };
-    # Pinned so the first unattended push never stalls on an interactive known-hosts prompt.
-    programs.ssh.knownHosts."github.com".publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
 
     # Grouped in one attrset: statix W20 fires on a third top-level `services.*` key.
     services = {
