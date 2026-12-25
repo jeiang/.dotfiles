@@ -161,6 +161,10 @@ on its `legion.services.<name>.node`.
   `netbird.meshFlows` entry in the feature that owns the port. A port
   another Hetzner node reaches over the private network needs a `ports`
   entry.
+- A unit that needs another host as it starts waits for it with
+  `self.lib.waitForPort`, and one that listens on its host's NetBird address
+  with `self.lib.waitForAddress`: a unit that fails during a switch rolls the
+  host back.
 - A feature registers its own monitoring: `monitoring.scrape`,
   `monitoring.probes`, and `gatus.endpoints`, built from
   `self.lib.monitoringTargets`. A public site is an `edge.sites` entry
@@ -169,6 +173,8 @@ on its `legion.services.<name>.node`.
   the Hetzner `legion` Cloud Firewall (`just hcloud-apply` after
   `just hcloud-drift`) or ricklent's Linode firewall (`just linode-drift`),
   which the operator changes by hand. Tell the operator.
+- peria loads no kernel module after boot: a feature that needs one there adds
+  it to the list in `modules/base/hardening.nix`.
 - Each Hetzner node's drop of NetBird traffic to `172.16.0.0/12` stays in a
   prerouting chain; NetBird's accepts preempt forward and input chains.
 - NetBird management is declarative: `just netbird-apply` deletes

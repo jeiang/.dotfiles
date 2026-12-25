@@ -60,7 +60,11 @@ in {
     };
 
     nixos.modules = {
-      legion = {config, ...}: let
+      legion = {
+        config,
+        pkgs,
+        ...
+      }: let
         host = config.networking.hostName;
       in {
         monitoredUnits = [firewallBouncerUnit];
@@ -87,6 +91,7 @@ in {
 
         # It gives up if the LAPI does not answer at its start, as over the mesh during a boot.
         systemd.services.crowdsec-firewall-bouncer.serviceConfig = lib.mkIf (builtins.elem host firewallNodes) {
+          ExecStartPre = lib.mkBefore [(self.lib.waitForPort pkgs (self.lib.serviceAddress host "crowdsec") lapiPort)];
           Restart = "on-failure";
           RestartSec = "10s";
         };
@@ -136,6 +141,8 @@ in {
                 # 0.0.0.0: edge Caddy (loopback) and other nodes' bouncers
                 # both dial in; the firewall scopes it private.
                 listen_uri = "0.0.0.0:${toString lapiPort}";
+                # At info it logs each request, and every bouncer polls every ten seconds.
+                log_level = "warning";
               };
 
               # The default loopback bind would be unreachable from zantark's

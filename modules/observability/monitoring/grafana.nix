@@ -120,10 +120,12 @@ in {
     };
 
     systemd.services.grafana = {
+      # Go does not read MemoryMax, and the datasource plugins need a share of it.
+      environment.GOMEMLIMIT = "300MiB";
       # services.grafana has no environmentFile option, so this is wired
       # directly onto the systemd unit.
       serviceConfig = {
-        MemoryMax = "320M";
+        MemoryMax = "384M";
         EnvironmentFile = config.sops.templates."grafana.env".path;
       };
     };

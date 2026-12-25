@@ -298,6 +298,8 @@ in {
         config = ''
           @grpc path /signalexchange.SignalExchange/* /management.ManagementService/* /management.ProxyService/*
           handle @grpc {
+            # Every signal message is a request of its own, too many to log.
+            log_skip
             # Caddy aborts a request body that is idle for 1m, and a gRPC stream's body idles for the
             # stream's whole life. The directive cannot switch the limit off, only raise it.
             timeouts {

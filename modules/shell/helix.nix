@@ -3,7 +3,22 @@
   inputs,
   ...
 }: {
-  perSystem = {pkgs, ...}: {
+  perSystem = {
+    pkgs,
+    lib,
+    self',
+    ...
+  }: {
+    # Only the grammars for what is edited on a server; all of them take 180 MiB.
+    linuxPackages.helix-server = self'.packages.helix.wrap {
+      package = pkgs.helix.override {
+        lockedGrammars =
+          lib.getAttrs
+          ["bash" "caddyfile" "comment" "diff" "fish" "git-config" "gitcommit" "ini" "json" "log" "markdown" "markdown-inline" "nginx" "nix" "regex" "sql" "toml" "yaml"]
+          (lib.importJSON (pkgs.path + "/pkgs/by-name/he/helix/grammars.json"));
+      };
+    };
+
     packages.helix = inputs.wrapper-modules.wrappers.helix.wrap {
       inherit pkgs;
       settings = {

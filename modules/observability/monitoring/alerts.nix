@@ -372,7 +372,12 @@
     };
 
     systemd.services = {
-      "vmalert-default".serviceConfig.MemoryMax = "128M";
+      "vmalert-default".serviceConfig =
+        self.lib.sandbox
+        // {
+          CapabilityBoundingSet = [""];
+          MemoryMax = "128M";
+        };
       alertmanager.serviceConfig.MemoryMax = "96M";
     };
 
