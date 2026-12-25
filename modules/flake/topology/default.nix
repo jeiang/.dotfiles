@@ -34,7 +34,6 @@
     crowdsec = "services.crowdsec";
     game-ingress = "services.nginx";
     minecraft-server-mc = "services.minecraft";
-    monitoring = "services.grafana";
   };
   mkServices = lib.mapAttrs (name: hostnames: {
     inherit name;

@@ -1,16 +1,40 @@
-{self, ...}: let
+{
+  self,
+  lib,
+  ...
+}: let
   dataDir = "/mnt/hath";
   port = 8888;
 in {
-  # H@H serves /metrics on the same TLS-wrapped listener as the client
-  # itself; its hath.network cert has no SAN for this IP, hence
-  # insecure_skip_verify (transport trust is the private network).
-  monitoring.scrape.hath = {
-    type = "hath";
-    targets = self.lib.monitoringTargets "hath" "app" "";
-    settings = {
-      scheme = "https";
-      tls_config.insecure_skip_verify = true;
+  # H@H serves /metrics on the same TLS-wrapped listener as the client itself.
+  lookout.metrics.hath = {
+    targets = map (t: "https://${t}") (self.lib.monitoringTargets "hath" "app" "/metrics");
+    graphs = {
+      served = {
+        title = "H@H: traffic";
+        unit = "B/s";
+        series = lib.genAttrs ["sent" "received"] (way: {
+          metric = "hath_cache_${way}_size_bytes_total";
+          as = "rate";
+        });
+      };
+      files = {
+        title = "H@H: files sent";
+        unit = "/min";
+        series.files = {
+          metric = "hath_cache_sent_total";
+          as = "rate";
+          times = 60;
+        };
+      };
+      cache = {
+        title = "H@H: cache";
+        unit = "B";
+        series = {
+          used.metric = "hath_cache_size_bytes";
+          capacity.metric = "hath_cache_capacity_bytes";
+        };
+      };
     };
   };
 

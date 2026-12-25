@@ -94,8 +94,8 @@ on its `legion.services.<name>.node`.
 
 - Legion: `<name>.svr.jeiang.dev`. artemis: `artemis.jeiang.vpn`.
 - `sudo` needs no password inside an SSH session.
-- Metrics and logs: `just metrics '<MetricsQL>'` and `just logs '<LogsQL>'`,
-  from zakkart.
+- Metrics, logs, and history: `just lookout '<question>'` from zakkart;
+  `just lookout` lists the questions.
 
 ## Rules
 
@@ -160,10 +160,11 @@ on its `legion.services.<name>.node`.
   `netbird.meshFlows` entry in the feature that owns the port. A port
   another Hetzner node reaches over the private network needs a `ports`
   entry.
-- A feature registers its own monitoring: `monitoring.scrape`,
-  `monitoring.probes`, and `gatus.endpoints`, built from
-  `self.lib.monitoringTargets`. A public site is an `edge.sites` entry
-  set through `nixos.modules.edge` in the feature.
+- A feature registers its own monitoring: `lookout.checks` for public
+  addresses, `lookout.metrics` for its endpoint with rules and graphs, and
+  `monitoring.probes`, both built from `self.lib.monitoringTargets`.
+  lookout tells Discord about a problem older than 5 minutes. A public site
+  is an `edge.sites` entry set through `nixos.modules.edge` in the feature.
 - A public opening is `publicPorts` or `publicPortRanges`, plus a rule in
   the Hetzner `legion` Cloud Firewall (`just hcloud-apply` after
   `just hcloud-drift`) or ricklent's Linode firewall (`just linode-drift`),
@@ -175,7 +176,7 @@ on its `legion.services.<name>.node`.
   `modules/netbird/peers.nix` when re-enrolling a peer.
 - Every CrowdSec credential is an entry in the `crowdsec.bouncers`
   registry; firewall bouncers are named `<node>-firewall`.
-- Blackbox probes target private backend addresses, never public URLs.
+- `monitoring.probes` target private backend addresses, never public URLs.
 - `cache.jeiang.dev` and `cache-push.jeiang.dev` stay DNS-only in
   Cloudflare.
 - A new repository or workflow that pushes to garret needs its entry in

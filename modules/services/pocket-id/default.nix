@@ -34,15 +34,14 @@ in {
 
   # /healthz returns 204 No Content; 200 elsewhere is just the SPA
   # fallback, which says nothing about backend health.
-  gatus.endpoints."Pocket ID" = {
-    group = "Services";
+  lookout.checks."Pocket ID" = {
     url = "${self.lib.pocketIdUrl}/healthz";
-    conditions = ["[STATUS] == 204"];
+    status = 204;
   };
 
   monitoring.probes.pocket-id = {
     module = "http_2xx";
-    tier = "critical";
+    status = 204;
     targets = self.lib.monitoringTargets "pocket-id" "app" "/healthz";
   };
 
@@ -76,23 +75,21 @@ in {
       enable = true;
       package = self.packages.${pkgs.stdenv.hostPlatform.system}.pocket-id;
       inherit dataDir;
-      settings =
-        self.lib.otlpTracesEnv config.networking.hostName "pocket-id"
-        // {
-          APP_URL = self.lib.pocketIdUrl;
-          TRUST_PROXY = true;
-          UI_CONFIG_DISABLED = true;
-          ALLOW_USER_SIGNUPS = "withToken";
-          # The `netbird` group.
-          SIGNUP_DEFAULT_USER_GROUP_IDS = builtins.toJSON ["b652bdf8-f4c7-4c25-9552-7d93912fec40"];
-          EMAIL_VERIFICATION = "optional";
-          SMTP_ENABLED = true;
-          SMTP_HOST = "smtp.mail.me.com";
-          SMTP_PORT = 587;
-          SMTP_TLS = "starttls";
-          SMTP_FROM = "noreply@jeiang.dev";
-          SMTP_USER = "jeiang";
-        };
+      settings = {
+        APP_URL = self.lib.pocketIdUrl;
+        TRUST_PROXY = true;
+        UI_CONFIG_DISABLED = true;
+        ALLOW_USER_SIGNUPS = "withToken";
+        # The `netbird` group.
+        SIGNUP_DEFAULT_USER_GROUP_IDS = builtins.toJSON ["b652bdf8-f4c7-4c25-9552-7d93912fec40"];
+        EMAIL_VERIFICATION = "optional";
+        SMTP_ENABLED = true;
+        SMTP_HOST = "smtp.mail.me.com";
+        SMTP_PORT = 587;
+        SMTP_TLS = "starttls";
+        SMTP_FROM = "noreply@jeiang.dev";
+        SMTP_USER = "jeiang";
+      };
       credentials.SMTP_PASSWORD = config.sops.secrets."pocket-id/smtp-password".path;
       environmentFile = config.sops.templates."pocket-id.env".path;
     };

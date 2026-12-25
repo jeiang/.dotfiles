@@ -1,4 +1,8 @@
-{self, ...}: let
+{
+  self,
+  lib,
+  ...
+}: let
   mainUnit = "netbird-server";
   dataDir = "/mnt/netbird";
 
@@ -20,30 +24,16 @@ in {
     netbirdDnsDomain = "jeiang.vpn";
   };
 
-  monitoring = {
-    scrape = {
-      netbird-server = {
-        type = "netbird";
-        targets = self.lib.monitoringTargets "netbird-server" "metrics" "";
-      };
-      netbird-relay = {
-        type = "netbird";
-        targets = self.lib.monitoringTargets "netbird-relay" "metrics" "";
-      };
+  monitoring.probes = {
+    # :80 multiplexes gRPC + the management HTTP API, so a TCP connect
+    # (not a plain GET) is the reliable liveness signal.
+    netbird-server = {
+      module = "tcp_connect";
+      targets = self.lib.monitoringTargets "netbird-server" "http" "";
     };
-    probes = {
-      # :80 multiplexes gRPC + the management HTTP API, so a TCP connect
-      # (not a plain GET) is the reliable liveness signal.
-      netbird-server = {
-        module = "tcp_connect";
-        tier = "critical";
-        targets = self.lib.monitoringTargets "netbird-server" "http" "";
-      };
-      netbird-relay = {
-        module = "http_2xx";
-        tier = "warning";
-        targets = self.lib.monitoringTargets "netbird-relay" "health" "/health";
-      };
+    netbird-relay = {
+      module = "http_2xx";
+      targets = self.lib.monitoringTargets "netbird-relay" "health" "/health";
     };
   };
 
@@ -65,9 +55,39 @@ in {
     };
   };
 
-  gatus.endpoints.NetBird = {
-    group = "Services";
-    url = "https://${domain}/oauth2/.well-known/openid-configuration";
+  lookout = {
+    # The edge does not proxy this name through Cloudflare, so the certificate checked here is Caddy's own wildcard.
+    checks.NetBird.url = "https://${domain}/oauth2/.well-known/openid-configuration";
+
+    metrics.netbird = let
+      calls = name: {
+        metric = "management_grpc_${name}_request_counter_total";
+        as = "rate";
+        times = 60;
+      };
+    in {
+      targets = self.lib.monitoringTargets "netbird-server" "metrics" "/metrics";
+      graphs = {
+        peers = {
+          title = "NetBird: connected devices";
+          series.devices.metric = "management_grpc_connected_streams_ratio";
+        };
+        calls = {
+          title = "NetBird: calls";
+          unit = "/min";
+          stack = true;
+          series = lib.genAttrs ["sync" "login"] calls;
+        };
+        sync = {
+          title = "NetBird: time to answer a sync";
+          unit = "ms";
+          series = lib.genAttrs ["p50" "p95"] (as: {
+            metric = "management_grpc_sync_request_duration_ms_milliseconds";
+            inherit as;
+          });
+        };
+      };
+    };
   };
 
   legion.services = {
