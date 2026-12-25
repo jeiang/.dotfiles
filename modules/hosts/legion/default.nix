@@ -186,8 +186,13 @@ in {
       );
 
       boot = {
-        # Required by services.netbird's useRoutingFeatures = "both".
+        # Huge pages make the kernel hold 45 MiB of 2 GiB free, and nothing here uses them.
+        kernelParams = ["transparent_hugepage=never"];
+
         kernel.sysctl = {
+          "vm.min_free_kbytes" = 8192;
+
+          # Required by services.netbird's useRoutingFeatures = "both".
           "net.ipv4.ip_forward" = 1;
           "net.ipv6.conf.all.forwarding" = 1;
 

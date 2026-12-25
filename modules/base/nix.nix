@@ -66,9 +66,8 @@ in {
 
     programs.nh.enable = true;
 
-    # determinate-nixd collects garbage, but every system generation is a GC root it never deletes. Prune
-    # old generations only (no store GC, which would be a second collector); the next switch drops their
-    # boot entries.
+    # The garbage collectors never delete a system generation, which is a GC root. Prune old generations
+    # only; the next switch drops their boot entries.
     systemd.services.prune-generations = {
       description = "Delete system generations beyond the newest 5";
       startAt = "daily";
@@ -147,18 +146,24 @@ in {
   };
 
   nixos.modules = {
-    # The same nixpkgs pin, fetched on use instead of kept in every Legion closure.
     legion = {lib, ...}: {
+      # nixpkgs' Nix evaluates an upgrade in 240 MiB less, on hosts that have 2 GiB.
+      determinate.enable = false;
+
+      # The same nixpkgs pin, fetched on use instead of kept in every Legion closure.
       nixpkgs.flake = {
         setFlakeRegistry = false;
         setNixPath = false;
       };
-      nix.registry.nixpkgs = lib.mkForce {
-        to = {
-          type = "github";
-          owner = "NixOS";
-          repo = "nixpkgs";
-          inherit (inputs.nixpkgs) rev;
+      nix = {
+        gc.automatic = true;
+        registry.nixpkgs = lib.mkForce {
+          to = {
+            type = "github";
+            owner = "NixOS";
+            repo = "nixpkgs";
+            inherit (inputs.nixpkgs) rev;
+          };
         };
       };
     };
