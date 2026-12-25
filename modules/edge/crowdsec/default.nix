@@ -95,6 +95,9 @@ in {
           Restart = "on-failure";
           RestartSec = "10s";
         };
+
+        # A reload empties the ban sets, which the bouncer fills only when it starts (nixpkgs#600829).
+        systemd.services.nftables.serviceConfig.ExecReload = lib.mkAfter ["${config.systemd.package}/bin/systemctl try-restart --no-block ${firewallBouncerUnit}"];
       };
 
       crowdsec = {
