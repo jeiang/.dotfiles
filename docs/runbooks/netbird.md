@@ -63,7 +63,7 @@ is persisted but is not included in the backup allowlist.
 ## Re-enroll a Legion node
 
 `just netbird-enroll <node> <address> <setup-key-file> <identity>` removes
-every live peer named `<node>` and then enrolls over the node's public root
+every live peer named `<node>` and then enrolls over the node's public
 address, so the plan stays unambiguous. Reach the node over public SSH, never
 the mesh, since the peer is gone mid-run.
 

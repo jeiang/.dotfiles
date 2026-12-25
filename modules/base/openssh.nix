@@ -48,6 +48,8 @@ in {
         KexAlgorithms = kexAlgorithms;
         Ciphers = ciphers;
         Macs = macs;
+        # Only bots try a name outside AllowUsers; refuse such an address for ten minutes.
+        PerSourcePenalties = "invaliduser:600";
       };
     };
 

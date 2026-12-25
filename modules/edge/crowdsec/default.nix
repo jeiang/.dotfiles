@@ -12,24 +12,16 @@
   crowdsecNode = legionServices.crowdsec.node;
   nodeNames = builtins.attrNames self.lib.legionNodes;
 
-  # Every LAPI credential a node uses, readable by that node and by the
-  # crowdsec node, which registers it.
+  # Every bouncer key a node uses, readable by that node and by the crowdsec
+  # node, which registers it.
   shard = node: ./. + "/secrets.${node}.yaml";
   bouncerSecret = name: "crowdsec/bouncer-${name}";
-  machineSecret = node: "crowdsec/machine-${node}-password";
-
-  agentPlacement = {
-    crowdsec-agent = "ricklent";
-    crowdsec-agent-zantark = "zantark";
-  };
-  agentNodes = builtins.attrValues agentPlacement;
 
   # Every Legion node runs a firewall bouncer; the crowdsec node's registers itself against its local LAPI.
   firewallBouncerUnit = "crowdsec-firewall-bouncer.service";
   firewallNodes = lib.remove crowdsecNode nodeNames;
 
   bouncers = config.crowdsec.bouncers // lib.genAttrs' firewallNodes (node: lib.nameValuePair "${node}-firewall" node);
-  engineModule = config.nixos.modules.crowdsec-engine;
 in {
   options.crowdsec.bouncers = lib.mkOption {
     type = lib.types.attrsOf (lib.types.enum nodeNames);
@@ -44,29 +36,19 @@ in {
   config = {
     flake.lib = {
       crowdsecBouncerSecret = bouncerSecret;
-      crowdsecMachineSecret = machineSecret;
       crowdsecLapiUrl = from: "http://${self.lib.serviceAddress from "crowdsec"}:${toString lapiPort}";
     };
 
-    legion.services =
-      {
-        # Edge Caddy reaches the LAPI and AppSec over loopback.
-        crowdsec = {
-          inherit (legionServices.caddy) node;
-          module = "crowdsec";
-          units = ["crowdsec" "crowdsec-bouncers"];
-          ports = {
-            lapi = lapiPort;
-            metrics = metricsPort;
-          };
-        };
-      }
-      // builtins.mapAttrs (_: node: {
-        inherit node;
-        module = "crowdsec-agent";
-        units = ["crowdsec"];
-      })
-      agentPlacement;
+    # Edge Caddy reaches the LAPI and AppSec over loopback.
+    legion.services.crowdsec = {
+      inherit (legionServices.caddy) node;
+      module = "crowdsec";
+      units = ["crowdsec" "crowdsec-bouncers"];
+      ports = {
+        lapi = lapiPort;
+        metrics = metricsPort;
+      };
+    };
 
     crowdsec.bouncers.edge-caddy = legionServices.caddy.node;
 
@@ -89,10 +71,7 @@ in {
               sopsFile = shard host;
               restartUnits = lib.optional (name == "${host}-firewall") firewallBouncerUnit;
             })
-          (lib.filterAttrs (_: node: node == host) bouncers)
-          // lib.optionalAttrs (builtins.elem host agentNodes) {
-            ${machineSecret host}.sopsFile = shard host;
-          };
+          (lib.filterAttrs (_: node: node == host) bouncers);
 
         # Not registerBouncer.enable: that registers against a local crowdsec
         # service; registration lives on the crowdsec node.
@@ -105,32 +84,6 @@ in {
           registerBouncer.enable = false;
           secrets.apiKeyPath = config.sops.secrets.${bouncerSecret "${host}-firewall"}.path;
         };
-      };
-
-      crowdsec-engine = {lib, ...}: {
-        services.crowdsec = {
-          enable = true;
-          hub = {
-            collections = lib.mkAfter ["crowdsecurity/sshd"];
-            parsers = [
-              "crowdsecurity/syslog-logs"
-              "crowdsecurity/geoip-enrich"
-              "crowdsecurity/dateparse-enrich"
-            ];
-          };
-          settings = {
-            config.config_paths.data_dir = "/var/lib/crowdsec/state";
-            acquisitions = lib.mkAfter [
-              {
-                source = "journalctl";
-                journalctl_filter = ["_SYSTEMD_UNIT=sshd.service"];
-                labels.type = "syslog";
-              }
-            ];
-          };
-        };
-
-        systemd.services.crowdsec.serviceConfig.SupplementaryGroups = ["systemd-journal"];
       };
 
       crowdsec = {
@@ -153,16 +106,23 @@ in {
             - crowdsecurity/vpatch-*
         '';
       in {
-        imports = [engineModule];
-
         services.crowdsec = {
-          hub.collections = [
-            "crowdsecurity/caddy"
-            "crowdsecurity/appsec-virtual-patching" # base-config + vpatch-*, referenced by the local AppSec config
-          ];
+          enable = true;
+          hub = {
+            collections = [
+              "crowdsecurity/caddy"
+              "crowdsecurity/appsec-virtual-patching" # base-config + vpatch-*, referenced by the local AppSec config
+            ];
+            parsers = [
+              "crowdsecurity/syslog-logs" # also passes on what is not syslog, such as Caddy's log
+              "crowdsecurity/geoip-enrich"
+              "crowdsecurity/dateparse-enrich"
+            ];
+          };
 
           settings = {
             config = {
+              config_paths.data_dir = "/var/lib/crowdsec/state";
               api.client.credentials_path = "/etc/crowdsec/local_api_credentials.yaml";
 
               api.server = {
@@ -225,8 +185,7 @@ in {
             restartUnits = ["crowdsec-bouncers.service"];
           };
         in
-          lib.mapAttrs' (name: node: lib.nameValuePair (bouncerSecret name) (registration node)) bouncers
-          // lib.genAttrs' agentNodes (node: lib.nameValuePair (machineSecret node) (registration node));
+          lib.mapAttrs' (name: node: lib.nameValuePair (bouncerSecret name) (registration node)) bouncers;
 
         systemd.services = {
           # No declarative bouncer option exists upstream, so every known key
@@ -240,9 +199,7 @@ in {
               Type = "oneshot";
               RemainAfterExit = true;
               User = config.services.crowdsec.user;
-              LoadCredential =
-                map (name: "${name}:${config.sops.secrets.${bouncerSecret name}.path}") (builtins.attrNames bouncers)
-                ++ map (node: "machine-${node}:${config.sops.secrets.${machineSecret node}.path}") agentNodes;
+              LoadCredential = map (name: "${name}:${config.sops.secrets.${bouncerSecret name}.path}") (builtins.attrNames bouncers);
             };
             script = let
               cscli = lib.getExe' config.services.crowdsec.package "cscli";
@@ -251,18 +208,13 @@ in {
                 ${cscli} bouncers delete ${lib.escapeShellArg name} || true
                 ${cscli} bouncers add ${lib.escapeShellArg name} --key "$(cat "$CREDENTIALS_DIRECTORY"/${lib.escapeShellArg name})" > /dev/null
               '';
-              # cscli prints a `--file -` dump (credentials included) to stderr, which the journal keeps; /dev/null discards it. --force replaces the machine's stored password.
-              registerMachine = name: ''
-                ${cscli} machines add ${lib.escapeShellArg name} --password "$(cat "$CREDENTIALS_DIRECTORY"/machine-${lib.escapeShellArg name})" --file /dev/null --force > /dev/null
-              '';
             in
-              lib.concatMapStrings registerBouncer (builtins.attrNames bouncers)
-              + lib.concatMapStrings registerMachine agentNodes;
+              lib.concatMapStrings registerBouncer (builtins.attrNames bouncers);
           };
 
           crowdsec.serviceConfig = {
             MemoryMax = "512M";
-            # Caddy's access log is readable by its group only.
+            # Caddy's access log, which only its group may read.
             SupplementaryGroups = [config.services.caddy.group];
           };
 
@@ -275,7 +227,7 @@ in {
         };
 
         services = {
-          # Acts on this node's own decisions, sshd bans included; the edge's Caddy bouncer covers only HTTP.
+          # Drops banned addresses on every port; the edge's Caddy bouncer covers only HTTP.
           crowdsec-firewall-bouncer = {
             enable = true;
             settings.mode = "nftables";
