@@ -60,10 +60,7 @@
       ipv6AcceptRAConfig.UseDNS = false;
     };
 
-    networking = {
-      nameservers = self.lib.quad9;
-      firewall.filterForward = true;
-    };
+    networking.nameservers = self.lib.quad9;
 
     swapDevices = [{device = "/dev/sdb";}];
 

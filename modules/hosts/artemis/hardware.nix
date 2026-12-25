@@ -13,5 +13,24 @@ in {
     artemisDgpuCardIndex = 1;
   };
 
-  nixos.modules.artemis.hardware.facter.reportPath = ./facter.json;
+  nixos.modules.artemis = {pkgs, ...}: {
+    hardware = {
+      facter = {
+        reportPath = ./facter.json;
+        # In the initrd, amdgpu and its firmware would more than double its size.
+        detected.boot.graphics.kernelModules = [];
+      };
+
+      # linux-firmware is 840 MiB; this is what the GPU, the CPU and the wired network card load. Wi-Fi and Bluetooth stay off.
+      enableRedistributableFirmware = false;
+      cpu.amd.updateMicrocode = true;
+      firmware = [
+        (pkgs.runCommand "artemis-firmware" {} ''
+          mkdir -p $out/lib/firmware
+          cd ${pkgs.linux-firmware}/lib/firmware
+          cp -r amdgpu amd-ucode rtl_nic $out/lib/firmware
+        '')
+      ];
+    };
+  };
 }

@@ -9,6 +9,7 @@
   ];
   perSystem = {
     pkgs,
+    lib,
     config,
     self',
     ...
@@ -79,7 +80,10 @@
         self'.packages.helix
         self'.packages.git
         self'.packages.tack
-        inputs.deploy-rs.packages.${pkgs.stdenv.hostPlatform.system}.default
+        # The tests wait for file events, and determinate-nixd turns those off on /nix, where builds run.
+        (inputs.deploy-rs.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
+          preCheck = "export TMPDIR=/private/tmp";
+        }))
         age-plugin-se
         age-plugin-yubikey
         curl

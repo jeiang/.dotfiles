@@ -57,5 +57,8 @@ in {
       persistence.directories = ["/var/lib/netbird"];
       backups.persist.paths = ["/var/lib/netbird"];
     };
+
+    # Several times what it needs, so a leak restarts it before the node runs out of memory.
+    legion.systemd.services.${service}.serviceConfig.MemoryMax = "512M";
   };
 }

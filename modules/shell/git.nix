@@ -64,6 +64,7 @@
       # No difftastic settings: the minimal Legion toolbox uses this instead of `git`.
       git-minimal = inputs.wrapper-modules.wrappers.git.wrap {
         inherit pkgs settings;
+        package = pkgs.gitMinimal;
       };
       git = inputs.wrapper-modules.wrappers.git.wrap {
         inherit pkgs;

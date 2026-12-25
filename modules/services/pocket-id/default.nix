@@ -73,7 +73,6 @@ in {
   in {
     services.pocket-id = {
       enable = true;
-      package = self.packages.${pkgs.stdenv.hostPlatform.system}.pocket-id;
       inherit dataDir;
       settings = {
         APP_URL = self.lib.pocketIdUrl;

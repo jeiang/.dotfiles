@@ -56,13 +56,13 @@
       };
     };
     monitoredUnits = ["beesd@*.service" "btrfs-scrub@*.service"];
-    # bees holds btrfs extent locks that stall game I/O, so it runs in a nightly window; missed windows are skipped, never run late.
+    # bees holds btrfs extent locks that stall game I/O, so it runs in a weekly window; missed windows are skipped, never run late.
     systemd = {
       services."beesd@-".wantedBy = lib.mkForce [];
       timers.beesd-start = {
         wantedBy = ["timers.target"];
         timerConfig = {
-          OnCalendar = "03:00";
+          OnCalendar = "Sun 03:00";
           Unit = "beesd@-.service";
         };
       };
@@ -72,7 +72,7 @@
       };
       timers.beesd-stop = {
         wantedBy = ["timers.target"];
-        timerConfig.OnCalendar = "09:00";
+        timerConfig.OnCalendar = "Sun 09:00";
       };
     };
     disko.devices = {

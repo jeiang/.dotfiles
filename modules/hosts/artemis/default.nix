@@ -74,6 +74,8 @@ in {
     boot = {
       loader.systemd-boot = {
         enable = true;
+        # Editing an entry gives a root shell to whoever is at the keyboard.
+        editor = false;
         consoleMode = "max";
         bootCounting = {
           enable = true;
@@ -92,17 +94,16 @@ in {
         "boot.panic_on_fail"
         # The SSD on the second port of this AHCI controller is dead and the kernel retries it without end; remove once it is unplugged.
         "ahci.mask_port_map=0000:17:00.0=0xd"
+        # CachyOS builds zswap to start on; in front of zram it would compress every page twice.
+        "zswap.enabled=0"
       ];
-      # facter also loads amdgpu in the initrd; ship pci-stub there too so it can win the race (the softdep below orders modprobe everywhere else).
+      # pci-stub takes the iGPU here, before udev loads amdgpu from the root filesystem.
       initrd.kernelModules = ["pci-stub" "sp5100_tco"];
-      # amdgpu reaches the initrd via two paths and only one respects list order; the softdep makes every modprobe pull pci-stub first.
-      extraModprobeConfig = "softdep amdgpu pre: pci-stub";
       initrd.systemd.settings.Manager.RuntimeWatchdogSec = "30s";
       kernelPackages = let
         helpers = pkgs.callPackage "${inputs.nix-cachyos-kernel.outPath}/helpers.nix" {};
       in
         helpers.kernelModuleLLVMOverride (pkgs.linuxKernel.packagesFor kernel);
-      blacklistedKernelModules = ["algif_aead"];
     };
     environment = {
       systemPackages = [pkgs.btop-rocm];
@@ -132,9 +133,9 @@ in {
     # facter detects the board's Bluetooth controller and defaults this on; nothing pairs to it.
     hardware.bluetooth.enable = false;
 
-    nix.settings.trusted-users = ["@wheel"];
-
     systemd = {
+      # Builds have reached 44 GB; under memory pressure they go before the game server does.
+      services.nix-daemon.serviceConfig.ManagedOOMMemoryPressure = "kill";
       # BIOS must also be set to "Restore AC Power Loss: Power On" -- firmware setting, not expressible here.
       settings.Manager = {
         RuntimeWatchdogSec = "30s";

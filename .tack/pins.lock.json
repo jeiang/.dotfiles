@@ -41,6 +41,7 @@
     "ripper": "github:jeiang/ripper",
     "sops-nix": "github:Mic92/sops-nix",
     "tack": "github:manic-systems/tack",
+    "tree-dir-view": "github:jeiang/tree-dir-view",
     "treefmt-nix": "github:numtide/treefmt-nix",
     "website": "github:jeiang/website",
     "wrapper-modules": "github:nix-community/nix-wrapper-modules"
@@ -301,9 +302,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "mac-toolkit",
-    "rev": "cda6b63239777f0a49fc8a5983170944102570db",
-    "narHash": "sha256-bo7tbisC8uHZz3d+Wj+dlMHd/OALg3FNDJ/o+HnVLAw=",
-    "lastModified": 1798201799,
+    "rev": "e312a40879c74b9a56d1a97addf1935110ebe643",
+    "narHash": "sha256-mIXam5MSY6k1S+fIY1kXoBPG1T1fCzlWHDEVgux0bEA=",
+    "lastModified": 1798213159,
     "public": true,
     "signedBy": {
       "signer": "github",
@@ -412,18 +413,18 @@
     "type": "github",
     "owner": "xddxdd",
     "repo": "nix-cachyos-kernel",
-    "rev": "1e39e1a21e2e6452cf797b305929956fce6b8779",
-    "narHash": "sha256-bw2ZUPLhIS1qK347hxzJED/LCZLrJV8zZ0DmY5VEcMk=",
-    "lastModified": 1797978802,
+    "rev": "70bd3dadd8a7f919029743463e5256865c00b23d",
+    "narHash": "sha256-2liMWpyZrp/mq1OVZ93TomMK7CzCnGRvG+BHn9dKmiM=",
+    "lastModified": 1798150888,
     "public": true
   },
   "nix-darwin": {
     "type": "github",
     "owner": "nix-darwin",
     "repo": "nix-darwin",
-    "rev": "b5cf18e386c429d26c9e53d47b03da68cf2121a0",
-    "narHash": "sha256-F3Q/AtsAfCZYh64tM68Z9QYr+jjX+nSj7g2GjlFd0eo=",
-    "lastModified": 1797826184,
+    "rev": "01dde221faa09bec1d8a34520c7dfba645eacb13",
+    "narHash": "sha256-OF24AGNBAzo46raRPbYagAlIXutoG8zq9kwn0zvukt0=",
+    "lastModified": 1798120042,
     "public": true
   },
   "nix-homebrew": {
@@ -456,18 +457,18 @@
     "type": "github",
     "owner": "nixos",
     "repo": "nixpkgs",
-    "rev": "23bf3288d87fd6d46b0f2ef6e7050b770839f5d6",
-    "narHash": "sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE=",
-    "lastModified": 1797460341,
+    "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
+    "narHash": "sha256-2rvXFYkA23euPm2t5DRYd3QPDFRqZ29gRciOCJCUpuU=",
+    "lastModified": 1798133650,
     "public": true
   },
   "pi-extensions": {
     "type": "github",
     "owner": "jeiang",
     "repo": "pi-extensions",
-    "rev": "3299d2a6248f9da9080db6c158276f32bface0c5",
-    "narHash": "sha256-eKlkTetd5efMV6LbLoO+UWMb38uYtS9SHX+0DgFuV7E=",
-    "lastModified": 1798201764,
+    "rev": "ab00dae5e533cde8fb5d431c61a9b35321a0529e",
+    "narHash": "sha256-UtOFe2orSOY50+dkrbe/XIAkTzGkdglcQXVA7ewvw3Y=",
+    "lastModified": 1798216301,
     "public": true,
     "signedBy": {
       "signer": "github",
@@ -537,6 +538,20 @@
     "public": true,
     "tag": "v2.0.0",
     "version": "2.0.0"
+  },
+  "tree-dir-view": {
+    "type": "github",
+    "owner": "jeiang",
+    "repo": "tree-dir-view",
+    "rev": "d9e86c35243aa2970d653cd53057b5d5c303db5a",
+    "narHash": "sha256-JBsFAIQRKhii61Q/fYgFAjTqifwytEHCuSNvQwb9aYg=",
+    "lastModified": 1798202754,
+    "public": true,
+    "signedBy": {
+      "signer": "aidan",
+      "keys": "sha256-a309787aabbf375af366919026efa34968a234c0c926e24cc22ec17088163c3f",
+      "since": "d9e86c35243aa2970d653cd53057b5d5c303db5a"
+    }
   },
   "treefmt-nix": {
     "type": "github",
