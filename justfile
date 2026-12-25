@@ -245,12 +245,13 @@ netbird-forget node:
     echo "deleted peer $id ({{node}})"
   done
 
-# Enroll over public root SSH, removing the old peer first so a re-enrolled node keeps one peer; setup_key_file is a root-only path on the target
+# Enroll over public SSH, removing the old peer first so a re-enrolled node keeps one peer; setup_key_file is a root-only path on the target
 netbird-enroll node address setup_key_file identity:
   #!/usr/bin/env bash
   set -euo pipefail
+  user=$(nix eval --raw '.#lib.facts.userName')
   {{just_executable()}} netbird-forget "{{node}}"
-  ssh -i "{{identity}}" -o IdentitiesOnly=yes "root@{{address}}" "systemctl start netbird && netbird up --hostname '{{node}}' --setup-key-file '{{setup_key_file}}' && rm -f '{{setup_key_file}}'"
+  ssh -i "{{identity}}" -o IdentitiesOnly=yes "$user@{{address}}" "sudo bash -c \"systemctl start netbird && netbird up --hostname '{{node}}' --setup-key-file '{{setup_key_file}}' && rm -f '{{setup_key_file}}'\""
 
 # nh runs elevated commands with HOME="" on macOS, so root's nix puts its Sentry
 # database in ./.cache of the working directory; / is read-only, so none is made.
