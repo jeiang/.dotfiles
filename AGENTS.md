@@ -161,6 +161,8 @@ on its `legion.services.<name>.node`.
   `netbird.meshFlows` entry in the feature that owns the port. A port
   another Hetzner node reaches over the private network needs a `ports`
   entry.
+- A unit that needs another host as it starts waits for it with
+  `self.lib.waitForPort`: one that fails during a switch rolls the host back.
 - A feature registers its own monitoring: `monitoring.scrape`,
   `monitoring.probes`, and `gatus.endpoints`, built from
   `self.lib.monitoringTargets`. A public site is an `edge.sites` entry
