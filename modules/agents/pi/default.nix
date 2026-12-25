@@ -176,7 +176,7 @@
   };
 
   # The agents in pi-extensions load their extensions by these names.
-  ownExtensions = ["atel" "browser" "check" "codemode" "emphasis" "fast" "footer" "github" "goal" "guards" "hints" "images" "lint" "loadout" "lsp" "nix" "papercuts" "pause" "plan" "questionnaire" "retry" "runlog" "scratch" "server-compaction" "session-name" "skill-mentions" "turn-time" "usage" "workspace"];
+  ownExtensions = ["atel" "awake" "browser" "check" "codemode" "emphasis" "fast" "footer" "github" "goal" "guards" "hints" "images" "lint" "loadout" "lsp" "nix" "papercuts" "pause" "plan" "questionnaire" "retry" "runlog" "scratch" "server-compaction" "session-name" "skill-mentions" "turn-time" "usage" "workspace"];
 
   # Kept out of the model's tool list; scripts still call them.
   loadout.hidden = [
