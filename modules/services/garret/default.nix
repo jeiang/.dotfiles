@@ -270,10 +270,12 @@ in {
         # appsec is not available here, and clients legitimately fetch in
         # high-volume bursts. garret closes a connection idle for 30 s, so
         # Caddy must drop its pooled upstream connections first or reuse one
-        # mid-close (502).
+        # mid-close (502). lb_try_duration holds requests while a switch
+        # restarts garret; without it CI's downloads get a 502 and give up.
         virtualHosts.${hostname}.extraConfig = ''
           tracing
           reverse_proxy 127.0.0.1:${toString pullerPort} {
+            lb_try_duration 15s
             transport http {
               keepalive 20s
             }
@@ -282,6 +284,7 @@ in {
         virtualHosts.${pushHostname}.extraConfig = ''
           tracing
           reverse_proxy 127.0.0.1:${toString pusherPort} {
+            lb_try_duration 15s
             transport http {
               keepalive 20s
               read_timeout 15m
