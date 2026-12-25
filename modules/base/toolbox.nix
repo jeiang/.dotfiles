@@ -11,7 +11,7 @@
         self.packages.${system}.helix
         self.packages.${system}.yazi
         self.packages.${system}.ouch
-        inputs.erdtree.packages.${system}.erdtree
+        self.packages.${system}.erdtree
         pkgs.fd
         pkgs.ripgrep
         # bandwhich needs root to capture on darwin, like trippy there.
