@@ -78,7 +78,8 @@ on its `legion.services.<name>.node`.
   reads it.
 - `modules/hosts/<host>/`: one host, assembled from modules, with its
   hardware, disko, and secrets. Legion nodes share `modules/hosts/legion/`,
-  which also owns the Legion inventory, `legion.services`, and Hetzner.
+  which also owns the Legion inventory, `legion.services`, Hetzner, and the
+  Legion kernel.
 - A Legion service sets `legion.services.<name>` in its feature file (node,
   ports, public ports, Volume, backup set, hostnames);
   `modules/hosts/legion/` derives imports, firewall, monitoring, and
@@ -114,7 +115,8 @@ on its `legion.services.<name>.node`.
   boundaries, or host names as incidental cleanup. Never destroy or format
   a disk unless the user names the host.
 - A merge to `main` reaches every NixOS host as root. Never weaken branch
-  protection, the auto-upgrade checks, or garret signing.
+  protection, the auto-upgrade checks, the `systems` environment, or garret
+  signing.
 - Flag a change that would break a rollback to the previous generation.
 
 ### Code
@@ -176,6 +178,12 @@ on its `legion.services.<name>.node`.
   which the operator changes by hand. Tell the operator.
 - peria loads no kernel module after boot: a feature that needs one there adds
   it to the list in `modules/base/hardening.nix`.
+- zantark runs the kernel in `modules/hosts/legion/kernel/`, which has
+  everything built in and nothing to load later: a feature that needs a kernel
+  option there adds it to `legion.config` with its purpose. What
+  `hardening.nix` blacklists stays off in it, because a blacklist cannot stop
+  built-in code. When the series in `package.nix` changes, compare the section
+  Safety with nixpkgs' `configfile` for that series.
 - Each Hetzner node's drop of NetBird traffic to `172.16.0.0/12` stays in a
   prerouting chain; NetBird's accepts preempt forward and input chains.
 - NetBird management is declarative: `just netbird-apply` deletes
@@ -230,6 +238,8 @@ on its `legion.services.<name>.node`.
 
 - `all-checks` is the only required status.
 - Only a `main` run pushes to garret; it then sets each host's
-  `system/<host>` commit status, which auto-upgrade reads.
+  `system/<host>` commit status, which auto-upgrade reads. It also signs each
+  Legion system as `signature/<host>`, which spares the server evaluating it.
+  artemis accepts no signature.
 - `dns.yml` previews DNS changes on a pull request and applies them on
   merge. `hcloud.yml` and `linode.yml` are advisory.
