@@ -127,14 +127,17 @@ in {
 
     # Deleting generations only frees store space once a GC runs, so the two run together.
     launchd.daemons.nix-gc = {
-      command = "/nix/var/nix/profiles/default/bin/nix store gc";
-      serviceConfig.StartCalendarInterval = [
-        {
-          Hour = 4;
-          Minute = 0;
-          Weekday = 0;
-        }
-      ];
+      command = "/nix/var/nix/profiles/default/bin/nix store gc --quiet";
+      serviceConfig = {
+        StandardErrorPath = "/var/log/nix-gc.log";
+        StartCalendarInterval = [
+          {
+            Hour = 4;
+            Minute = 0;
+            Weekday = 0;
+          }
+        ];
+      };
     };
 
     # determinate-nixd appends per client connection and does not rotate this log.
