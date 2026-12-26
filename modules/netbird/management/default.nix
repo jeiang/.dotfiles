@@ -82,8 +82,8 @@
         peer_inactivity_expiration_enabled = false;
         peer_inactivity_expiration = 600;
         peer_hostname_collision_rejected = false;
-        peer_expose_enabled = false;
-        peer_expose_groups = [];
+        peer_expose_enabled = true;
+        peer_expose_groups = ["zakkart"];
         routing_peer_dns_resolution_enabled = true;
         lazy_connection_enabled = false;
         agent_network_only = false;
