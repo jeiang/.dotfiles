@@ -281,6 +281,11 @@ in {
             metrics /metrics
           }
 
+          # Takes the automatic HTTPS redirects: `servers` does not cover the port 80 server Caddy would make for them.
+          http:// {
+            log
+          }
+
           ${lib.concatMapStringsSep "\n" renderSite (builtins.attrValues config.edge.sites)}
         '';
 
