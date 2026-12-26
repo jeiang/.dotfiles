@@ -14,7 +14,6 @@
     "hjem": "github:feel-co/hjem",
     "homebrew-brew": "github:Homebrew/brew",
     "homebrew-cask": "github:Homebrew/homebrew-cask",
-    "homebrew-core": "github:Homebrew/homebrew-core",
     "impermanence": "github:nix-community/impermanence",
     "import-tree": "github:vic/import-tree",
     "learn-content": "github:joshua-noel/learn-content",
@@ -229,19 +228,6 @@
     "archive": {
       "hash": "sha256-HxdoGoCO0rR8KsM9X2E4bLc0/78cmZGBc95CoP5EcIM=",
       "outHash": "sha256-kiZ3TvWdXgyxCxqeVeW0asIac/397GnHR0Pm1zRAMPg="
-    },
-    "public": true
-  },
-  "homebrew-core": {
-    "type": "github",
-    "owner": "Homebrew",
-    "repo": "homebrew-core",
-    "rev": "cd48aced257a14dcfba6edeace0dad33bd9c8773",
-    "narHash": "sha256-CmkySfukKfytGkpPe6A58YZpi1EwMCnNf/BzvchZya8=",
-    "lastModified": 1798261596,
-    "archive": {
-      "hash": "sha256-iTIM9958U81UeBH+WjD19t0Knm4gMI106ADQu6jjaT0=",
-      "outHash": "sha256-lgRJHGhIUrlkFZnYb15+XTrMlCE4xxvUxoJzEI0odVg="
     },
     "public": true
   },
