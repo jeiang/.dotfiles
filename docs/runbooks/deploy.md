@@ -19,10 +19,12 @@ user's approval for that action and target.
   changing the boot profile. A cache miss leaves the running system and boot
   profile alone. It arms a timer that switches back after 10 minutes, and
   disarms it only when sshd is active and NetBird reports its management
-  server connected within 2 minutes. A system that was rolled back is not tried again. It never
-  reboots a host, so a new kernel waits for the operator. On artemis it
-  fails instead of switching when the kernel, the initrd or a persistence
-  entry differs from the booted system, and its timer stops when gamemode
+  server connected within 2 minutes. A system that was rolled back is not
+  tried again. A backup that comes due during a run starts after it, so a
+  run is stopped after an hour. It never reboots a host, so a new kernel
+  waits for the operator. On artemis it fails instead of switching when the
+  kernel, the initrd or a persistence entry differs from the booted system,
+  and its timer stops when gamemode
   runs. lookout reports an updater failure to Discord. `just status`
   compares each host with `main` and names the ones that wait for a reboot.
   `just reboot-legion` reboots those Legion nodes one at a time and stops at
