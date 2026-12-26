@@ -96,12 +96,15 @@ Homebrew's trust file to the Brewfile on every activation anyway.
 The key cannot leave the Secure Enclave, so a reset Mac needs a new one:
 
 1. Open `/Applications/Nix Apps/Secretive.app`, install its agent, and create a
-    secret. Choose the protection level "Allow While Locked and Notify", because
-    coding agents and the daily history copy use the key unattended, and under
-    Advanced the key type ECDSA P-384.
+    secret. Turn on Advanced first, then choose the protection level "Allow
+    While Locked and Notify", because coding agents and the daily history copy
+    use the key unattended, and the key type `ecdsa-384`. Secretive 4.1.0 makes
+    every new key unusable while the Mac is locked: create it with a later
+    version, or once with a
+    [nightly build](https://github.com/maxgoedjen/secretive/actions/workflows/nightly.yml).
 2. In a new shell, `ssh-add -L` prints the public key, because `SSH_AUTH_SOCK`
     points at Secretive's agent. Put the key in `sshAgentKey` in
-    `modules/shell/fish.nix`, and in the
+    `modules/darwin/secretive.nix`, and in the
     [SSH keys on GitHub](https://github.com/settings/keys).
 3. Merge it. Each host accepts the key after its next upgrade.
 

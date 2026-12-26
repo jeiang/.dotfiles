@@ -3,7 +3,7 @@
   lib,
   ...
 }: let
-  # PQ hybrids first, then plain X25519 for clients without PQ support (Rex mobile); host and user keys stay ed25519.
+  # PQ hybrids first, then plain X25519 for clients without PQ support (Rex mobile); host keys stay ed25519.
   kexAlgorithms = ["mlkem768x25519-sha256" "sntrup761x25519-sha512" "sntrup761x25519-sha512@openssh.com" "curve25519-sha256" "curve25519-sha256@libssh.org"];
   # CTR ciphers and the plain hmac-sha2-256 MAC are for Rex mobile, whose SSH stack takes no AEAD cipher.
   ciphers = ["chacha20-poly1305@openssh.com" "aes256-gcm@openssh.com" "aes256-ctr" "aes128-ctr"];
