@@ -9,7 +9,7 @@
       # macOS's find, because GNU find has no -flags. A running command holds its .err file open, and replacing that file would lose what it writes next.
       script = ''
         /usr/bin/find "$HOME/${self.lib.piHome}/sessions" -name scratch -prune -o \
-          -type f \( -mtime +7d -o -mtime +1d ! -name '*.err' \) ! -empty ! -flags +compressed ! -name 'events.sqlite*' -print0 |
+          -type f \( -mtime +7d -o -mtime +1d ! -name '*.err' \) ! -empty ! -flags +compressed -print0 |
           /usr/bin/xargs -0 ${lib.getExe pkgs.applesauce} -q compress --verify
       '';
       serviceConfig = {

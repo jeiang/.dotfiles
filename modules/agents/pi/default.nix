@@ -196,7 +196,7 @@ in {
       lib.mapAttrs' (name: _: lib.nameValuePair "${home}/${target}/${name}" {source = "${piExtensions}/${kind}/${name}";})
       (builtins.readDir "${inputs.pi-extensions}/${kind}");
   in {
-    environment.systemPackages = [self.packages.${system}.atel self.packages.${system}.pi inputs.pi-extensions.packages.${system}.terminal-browser];
+    environment.systemPackages = [self.packages.${system}.pi inputs.pi-extensions.packages.${system}.terminal-browser];
 
     hjem.users.${self.lib.facts.userName}.files =
       {
