@@ -9,7 +9,7 @@ in {
     ...
   }: {
     launchd.user.agents.copy-pi-history = {
-      # Without --delete, so that losing the digests here does not empty the copy. While Bitwarden is locked there is no key: the next run copies what this one could not.
+      # Without --delete, so that losing the digests here does not empty the copy.
       script = ''
         export SSH_AUTH_SOCK="$HOME/${self.lib.sshAgentSocket}"
         ${lib.getExe pkgs.rsync} -a "$HOME/${self.lib.piHome}/history/" ${user}@artemis.${self.lib.netbirdDnsDomain}:${copy}

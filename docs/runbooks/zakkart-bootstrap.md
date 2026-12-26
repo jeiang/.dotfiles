@@ -91,18 +91,26 @@ Brewfile already declares `trusted: true` for every tap
 exactly the revisions in `.tack/pins.lock.json`. The `cleanup = "zap"` pass resets
 Homebrew's trust file to the Brewfile on every activation anyway.
 
-## 7. Bitwarden SSH agent
+## 7. SSH key
 
-Sign into the Bitwarden app (the Mac App Store build) and enable
-its SSH agent in Settings. The socket appears at:
+The key cannot leave the Secure Enclave, so a reset Mac needs a new one:
 
+1. Open `/Applications/Nix Apps/Secretive.app`, install its agent, and create a
+    secret. Choose the protection level "Allow While Locked and Notify", because
+    coding agents and the daily history copy use the key unattended, and under
+    Advanced the key type ECDSA P-384.
+2. In a new shell, `ssh-add -L` prints the public key, because `SSH_AUTH_SOCK`
+    points at Secretive's agent. Put the key in `sshAgentKey` in
+    `modules/shell/fish.nix`, and in the
+    [SSH keys on GitHub](https://github.com/settings/keys).
+3. Merge it. Each host accepts the key after its next upgrade.
+
+Until then, the key in Bitwarden opens every host and GitHub. Turn on the SSH
+agent in the settings of its app, and use its socket:
+
+```sh
+set -x SSH_AUTH_SOCK ~/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock
 ```
-~/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock
-```
-
-`SSH_AUTH_SOCK` points there unconditionally on darwin
-(`modules/shell/fish.nix`), so a fresh shell picks it up as soon as the
-socket exists.
 
 ## 8. Wallpaper rotation
 
@@ -122,7 +130,7 @@ switch are in [`wallpaper.md`](wallpaper.md).
 
 ```sh
 dscl . -read /Users/aidanp UserShell   # should end in .../bin/fish (the wrapped environment package)
-echo $SSH_AUTH_SOCK                     # .../Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock
+ssh-add -l                              # the key of step 7
 brew list --cask                        # matches modules/darwin/homebrew.nix's `casks`
 ```
 
