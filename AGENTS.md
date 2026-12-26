@@ -176,14 +176,12 @@ on its `legion.services.<name>.node`.
   the Hetzner `legion` Cloud Firewall (`just hcloud-apply` after
   `just hcloud-drift`) or ricklent's Linode firewall (`just linode-drift`),
   which the operator changes by hand. Tell the operator.
-- peria loads no kernel module after boot: a feature that needs one there adds
-  it to the list in `modules/base/hardening.nix`.
-- zantark runs the kernel in `modules/hosts/legion/kernel/`, which has
+- The nodes run the kernel in `modules/hosts/legion/kernel/`, which has
   everything built in and nothing to load later: a feature that needs a kernel
-  option there adds it to `legion.config` with its purpose. What
-  `hardening.nix` blacklists stays off in it, because a blacklist cannot stop
-  built-in code. When the series in `package.nix` changes, compare the section
-  Safety with nixpkgs' `configfile` for that series.
+  option adds it to `legion.config` with its purpose. What `hardening.nix`
+  blacklists stays off in it, because a blacklist cannot stop built-in code.
+  When the series in `package.nix` changes, compare the section Safety with
+  nixpkgs' `configfile` for that series.
 - Each Hetzner node's drop of NetBird traffic to `172.16.0.0/12` stays in a
   prerouting chain; NetBird's accepts preempt forward and input chains.
 - NetBird management is declarative: `just netbird-apply` deletes
