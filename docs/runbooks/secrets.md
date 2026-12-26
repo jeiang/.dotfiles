@@ -39,6 +39,24 @@ approval.
 - `modules/base/sops/secrets.admin.yaml` is the admin's own stash. No module
   consumes it.
 
+## Signing key for systems
+
+CI signs the systems of the Legion servers with `SYSTEMS_SIGNING_KEY`, which
+exists only in the GitHub environment `systems`. That environment admits only
+`main`. Whoever has the key and can also push to garret and set a commit status
+can run anything on those servers as root.
+
+To replace it, set a new key and put the public half this prints into
+`modules/base/auto-upgrade.nix`. A server that still has the old half
+evaluates its next system itself.
+
+```sh
+key=$(openssl genpkey -algorithm ed25519)
+echo "$key" | gh secret set SYSTEMS_SIGNING_KEY --env systems
+echo "$key" | openssl pkey -pubout
+unset key
+```
+
 ## Paper recovery key
 
 An admin key that exists only on a printed page kept away from home, for the

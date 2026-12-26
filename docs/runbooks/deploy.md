@@ -11,12 +11,15 @@ user's approval for that action and target.
 - Every NixOS host upgrades itself (`modules/base/auto-upgrade.nix`). A `main`
   run reports each host's system as the commit status `system/<host>` once
   garret holds it. `auto-upgrade.service` runs hourly, ten minutes apart
-  per host. It evaluates the reported commit without builds, then
-  substitutes the complete system before changing the boot profile. A
-  cache miss leaves the running system and boot profile alone. It arms a
-  timer that switches back after 10 minutes, and disarms it only when sshd
-  is active and NetBird reports its management server connected within 2
-  minutes. A system that was rolled back is not tried again. It never
+  per host. It evaluates the reported commit without builds, and stops if
+  the result is another system. A Legion server skips that when the commit
+  status `signature/<host>` holds CI's signature over the host, the commit
+  and the system; when the signature is missing or wrong, it logs a warning
+  and evaluates. The host then substitutes the complete system before
+  changing the boot profile. A cache miss leaves the running system and boot
+  profile alone. It arms a timer that switches back after 10 minutes, and
+  disarms it only when sshd is active and NetBird reports its management
+  server connected within 2 minutes. A system that was rolled back is not tried again. It never
   reboots a host, so a new kernel waits for the operator. On artemis it
   fails instead of switching when the kernel, the initrd or a persistence
   entry differs from the booted system, and its timer stops when gamemode
