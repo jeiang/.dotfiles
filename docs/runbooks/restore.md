@@ -229,7 +229,8 @@ git clone <name>.bundle <name>
 ## zakkart
 
 zakkart has no restic backup: iCloud holds what it needs, so nothing here
-restores it.
+restores it. Only pi's digests have a copy, `~/Documents/pi-history` on
+artemis; it belongs in `~/.pi/agent/history`.
 
 ## Retention
 

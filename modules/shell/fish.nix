@@ -1,4 +1,11 @@
-{inputs, ...}: {
+{
+  self,
+  inputs,
+  ...
+}: {
+  # In the home directory. The sandboxed Mac App Store Bitwarden puts its SSH agent socket under the container path, not ~/.bitwarden-ssh-agent.sock.
+  flake.lib.sshAgentSocket = "Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock";
+
   nixos.modules.workstation = {
     persistence.data.directories = [".local/share/fish" ".local/share/zoxide" ".config/fish"];
     backups.persist.homePaths = [".local/share/fish"];
@@ -19,8 +26,7 @@
         end
         ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
 
-          # The sandboxed Mac App Store Bitwarden puts its SSH agent socket under the container path, not ~/.bitwarden-ssh-agent.sock.
-          set -gx SSH_AUTH_SOCK $HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock
+          set -gx SSH_AUTH_SOCK $HOME/${self.lib.sshAgentSocket}
 
           # macOS login shells start from path_helper's PATH, and this fish is deliberately not programs.fish (which normally injects the nix profile paths).
           fish_add_path --global --move --path $HOME/.nix-profile/bin /etc/profiles/per-user/$USER/bin /run/current-system/sw/bin /nix/var/nix/profiles/default/bin
