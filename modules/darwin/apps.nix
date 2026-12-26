@@ -10,7 +10,6 @@
       discord-launcher
       iina
       openmw
-      secretive
 
       btop
       ffmpeg
