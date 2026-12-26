@@ -128,7 +128,8 @@ jobs:
           echo "::warning::system/${CHECK#toplevel-} was not published."
           printf '* **system/%s** was not published; the host will wait for a published system.\n' "${CHECK#toplevel-}" >>"$GITHUB_STEP_SUMMARY"
 
-  # What a Legion server would evaluate itself without a signature. artemis accepts none.
+  # What a Legion server would evaluate itself without a signature. `sign` signs whatever this prints.
+  # artemis accepts no signature.
   evaluate:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
