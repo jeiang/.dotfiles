@@ -20,12 +20,6 @@
 
     environment.systemPackages = with pkgs; [
       self.packages.${pkgs.stdenv.hostPlatform.system}.mangohud
-      (prismlauncher.override {
-        # ffmpeg required by some mod
-        additionalPrograms = [ffmpeg];
-
-        jdks = [jdk25];
-      })
       umu-launcher
     ];
     programs = {
@@ -77,15 +71,9 @@
     persistence = {
       data.directories = [
         ".local/share/Steam"
-        ".config/PrismLauncher"
-        ".local/share/PrismLauncher"
         ".local/share/rivalsmodmanager"
       ];
-      cache.directories = [
-        ".cache/PrismLauncher"
-        ".cache/protontricks"
-      ];
+      cache.directories = [".cache/protontricks"];
     };
-    backups.persist.homePaths = [".local/share/PrismLauncher"];
   };
 }

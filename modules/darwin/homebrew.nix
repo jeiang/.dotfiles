@@ -13,10 +13,9 @@
       mutableTaps = false;
       # Pin Homebrew itself rather than trusting nix-homebrew's bundled default.
       package = inputs.homebrew-brew;
-      taps = {
-        "homebrew/homebrew-core" = inputs.homebrew-core;
-        "homebrew/homebrew-cask" = inputs.homebrew-cask;
-      };
+      taps."homebrew/homebrew-cask" = inputs.homebrew-cask;
+      # nix-homebrew sets this only beside a homebrew-core tap. Without it, brew takes casks from its live API and ignores the pinned tap.
+      extraEnv.HOMEBREW_NO_INSTALL_FROM_API = "1";
     };
 
     homebrew = {
@@ -29,10 +28,9 @@
         cleanup = "zap";
       };
 
-      # Install Bitwarden, Wipr 2, Xcode, Yubico Authenticator and Office manually from the App Store; keep them out of casks.
+      # Install Bitwarden, Xcode and Word manually from the App Store; keep them out of casks.
       casks = [
         "helium-browser"
-        "whatsapp"
         "steam"
       ];
     };

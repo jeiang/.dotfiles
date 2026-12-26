@@ -14,7 +14,6 @@
     "hjem": "github:feel-co/hjem",
     "homebrew-brew": "github:Homebrew/brew",
     "homebrew-cask": "github:Homebrew/homebrew-cask",
-    "homebrew-core": "github:Homebrew/homebrew-core",
     "impermanence": "github:nix-community/impermanence",
     "import-tree": "github:vic/import-tree",
     "learn-content": "github:joshua-noel/learn-content",
@@ -232,19 +231,6 @@
     },
     "public": true
   },
-  "homebrew-core": {
-    "type": "github",
-    "owner": "Homebrew",
-    "repo": "homebrew-core",
-    "rev": "cd48aced257a14dcfba6edeace0dad33bd9c8773",
-    "narHash": "sha256-CmkySfukKfytGkpPe6A58YZpi1EwMCnNf/BzvchZya8=",
-    "lastModified": 1798261596,
-    "archive": {
-      "hash": "sha256-iTIM9958U81UeBH+WjD19t0Knm4gMI106ADQu6jjaT0=",
-      "outHash": "sha256-lgRJHGhIUrlkFZnYb15+XTrMlCE4xxvUxoJzEI0odVg="
-    },
-    "public": true
-  },
   "impermanence": {
     "type": "github",
     "owner": "nix-community",
@@ -371,9 +357,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "nanolight",
-    "rev": "79f26253815a24e5a06190e381093e2911cc40cb",
-    "narHash": "sha256-9WzuQeHxGaHdp7/4vfbivjNZbOlWVHQq66sWCWQHDiA=",
-    "lastModified": 1796736796,
+    "rev": "5f5873b9076ad6cc3d286ef3eb5278dc615231ae",
+    "narHash": "sha256-GgU0JMDx/pewWDpfFcCvQvLF9xBq8TSP67qwNfDpE8E=",
+    "lastModified": 1798291319,
     "public": true,
     "signedBy": {
       "signer": "github",
