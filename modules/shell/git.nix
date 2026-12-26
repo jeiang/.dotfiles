@@ -71,7 +71,6 @@
         settings =
           settings
           // {
-            diff.external = "${lib.getExe self'.packages.difft}";
             diff.tool = lib.mkDefault "difftastic";
             difftool.difftastic.cmd = "${lib.getExe self'.packages.difft} $LOCAL $REMOTE";
           };

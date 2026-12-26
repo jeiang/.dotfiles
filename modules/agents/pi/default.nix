@@ -52,13 +52,14 @@
     extensions = ["-builtin:codemode"];
     # Set the silent-provider idle timeout to two minutes.
     httpIdleTimeoutMs = 120000;
+    notices.cacheMisses = true;
     # only: the model sees codemode plus model-only tools (check); every other tool is called from scripts.
     # The budget lists every callable tool (about 10k tokens); unlisted ones lose their guidelines.
     codemode = {
       mode = "only";
       inlineBudget = 12000;
     };
-    # pi compacts mid-run at the window minus the reserve: 700k on these 1M models. Without one it
+    # pi compacts mid-run at the window minus the reserve: 400k on these 1M models. Without one it
     # waits for pi's 16k default and compacts at 98.4%.
     compaction.modelOverrides = lib.genAttrs [
       "anthropic/claude-opus-5-6"
@@ -68,7 +69,7 @@
       "anthropic/claude-haiku-5-5"
       "anthropic/claude-fable-5-2"
       "opencode-go/deepseek-v4.1-flash"
-    ] (_: {reserveTokens = 300000;});
+    ] (_: {reserveTokens = 600000;});
     lsp = {
       # The first start of a catalog server can fetch it from the binary cache.
       timeouts.initializeMs = 180000;
@@ -210,7 +211,7 @@ in {
         # The models a session goes on with at a usage limit, best first.
         "${home}/retry.json".source = json pkgs "retry.json" {fallback = ["google/gemini-4-carbon" "opencode-go/glm-5.4"];};
         "${home}/loadout.json".source = json pkgs "loadout.json" loadout;
-        "${home}/subagent.json".source = json pkgs "subagent.json" {maxConcurrent = 3;};
+        "${home}/subagent.json".source = json pkgs "subagent.json" {maxConcurrent = 6;};
         # pi rewrites mcp.json when /mcp changes exposure; sign in once with `pi mcp login superlogical` (Rex Beta Discord).
         "${home}/mcp.json" = {
           source = json pkgs "mcp.json" {
