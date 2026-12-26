@@ -357,9 +357,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "nanolight",
-    "rev": "79f26253815a24e5a06190e381093e2911cc40cb",
-    "narHash": "sha256-9WzuQeHxGaHdp7/4vfbivjNZbOlWVHQq66sWCWQHDiA=",
-    "lastModified": 1796736796,
+    "rev": "5f5873b9076ad6cc3d286ef3eb5278dc615231ae",
+    "narHash": "sha256-GgU0JMDx/pewWDpfFcCvQvLF9xBq8TSP67qwNfDpE8E=",
+    "lastModified": 1798291319,
     "public": true,
     "signedBy": {
       "signer": "github",
