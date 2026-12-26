@@ -12,6 +12,7 @@
         hashedPassword = "!";
         shell = pkgs.bashInteractive;
         openssh.authorizedKeys.keys = [
+          "restrict ${self.lib.sshAgentKey}"
           "restrict ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGEDR/RgCI/ULKL6ywYbmeqvU5BfjpmMnOieuQ66XlX+ legion-deploy"
         ];
       };

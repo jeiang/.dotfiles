@@ -3,8 +3,9 @@
   inputs,
   ...
 }: {
-  # In the home directory. The sandboxed Mac App Store Bitwarden puts its SSH agent socket under the container path, not ~/.bitwarden-ssh-agent.sock.
-  flake.lib.sshAgentSocket = "Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock";
+  # In the home directory: the agent of Secretive, and the public half of its key, which cannot leave zakkart's Secure Enclave.
+  flake.lib.sshAgentSocket = "Library/Containers/com.maxgoedjen.Secretive.SecretAgent/Data/socket.ssh";
+  flake.lib.sshAgentKey = "ecdsa-sha2-nistp384 AAAAE2VjZHNhLXNoYTItbmlzdHAzODQAAAAIbmlzdHAzODQAAABhBCOHtsj036h7pADDD40WVc1LA1YZKZ3UJMFexZXmR8uYZJi1hQC4h5XCi5lJ/Yjk6/oIkU+JU4PsxS6EdH+JDhpkszQn8rbksubk9QDlZ9OTycloJE1TILVE/09OhDtYow== zakkart";
 
   nixos.modules.workstation = {
     persistence.data.directories = [".local/share/fish" ".local/share/zoxide" ".config/fish"];
