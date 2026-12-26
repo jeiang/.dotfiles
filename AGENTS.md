@@ -78,7 +78,8 @@ on its `legion.services.<name>.node`.
   reads it.
 - `modules/hosts/<host>/`: one host, assembled from modules, with its
   hardware, disko, and secrets. Legion nodes share `modules/hosts/legion/`,
-  which also owns the Legion inventory, `legion.services`, and Hetzner.
+  which also owns the Legion inventory, `legion.services`, Hetzner, and the
+  Legion kernel.
 - A Legion service sets `legion.services.<name>` in its feature file (node,
   ports, public ports, Volume, backup set, hostnames);
   `modules/hosts/legion/` derives imports, firewall, monitoring, and
@@ -176,6 +177,12 @@ on its `legion.services.<name>.node`.
   which the operator changes by hand. Tell the operator.
 - peria loads no kernel module after boot: a feature that needs one there adds
   it to the list in `modules/base/hardening.nix`.
+- zantark runs the kernel in `modules/hosts/legion/kernel/`, which has
+  everything built in and nothing to load later: a feature that needs a kernel
+  option there adds it to `legion.config` with its purpose. What
+  `hardening.nix` blacklists stays off in it, because a blacklist cannot stop
+  built-in code. When the series in `package.nix` changes, compare the section
+  Safety with nixpkgs' `configfile` for that series.
 - Each Hetzner node's drop of NetBird traffic to `172.16.0.0/12` stays in a
   prerouting chain; NetBird's accepts preempt forward and input chains.
 - NetBird management is declarative: `just netbird-apply` deletes

@@ -23,7 +23,9 @@ user's approval for that action and target.
   runs. lookout reports an updater failure to Discord. `just status`
   compares each host with `main` and names the ones that wait for a reboot.
   `just reboot-legion` reboots those Legion nodes one at a time and stops at
-  the first that does not come back healthy.
+  the first that does not come back healthy. A node whose new kernel does not
+  start stays down until the operator picks the previous entry in GRUB's menu
+  on the provider's web console.
 - A manual deploy is for what the upgrade cannot do: artemis with `--boot`,
   a host whose upgrade failed, and zakkart. The next run puts a host that
   runs anything else back on `main`; stop `auto-upgrade.timer` on the host
