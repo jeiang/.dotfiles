@@ -24,8 +24,8 @@ It owns the daemon and `/etc/nix/nix.conf` from here on; nix-darwin's own
 
 ## 3. Sign into the App Store
 
-Install Bitwarden, Wipr 2, Xcode, Yubico Authenticator, and Office by hand. The
-flake installs no App Store apps.
+Install Bitwarden, Xcode, and Word by hand. The flake installs no App Store
+apps.
 
 ## 4. Clone the repo
 

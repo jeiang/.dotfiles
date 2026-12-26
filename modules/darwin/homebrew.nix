@@ -29,10 +29,9 @@
         cleanup = "zap";
       };
 
-      # Install Bitwarden, Wipr 2, Xcode, Yubico Authenticator and Office manually from the App Store; keep them out of casks.
+      # Install Bitwarden, Xcode and Word manually from the App Store; keep them out of casks.
       casks = [
         "helium-browser"
-        "whatsapp"
         "steam"
       ];
     };
