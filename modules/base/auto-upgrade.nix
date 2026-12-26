@@ -50,6 +50,32 @@
       '';
     };
 
+  # Sets $new to the system of commit $rev. A commit status only says when to look; the proof is CI's signature
+  # over the host, the commit and the system, or else evaluating the commit here.
+  resolveSystem = {
+    host,
+    signer,
+  }: ''
+    new=
+    ${lib.optionalString (signer != null) ''
+      signature=$(jq -r '[.statuses[] | select(.context == "signature/${host}")][0].description // empty' <<<"$status")
+      # `sign` in ci.yml writes the same lines. openssl takes a message only from a regular file.
+      printf '%s\n' ${host} "$rev" "$reported" >"$STATE_DIRECTORY/message"
+      if openssl pkeyutl -verify -pubin -inkey ${signer} -rawin -in "$STATE_DIRECTORY/message" -sigfile <(base64 -d <<<"$signature") >&2; then
+        new=$reported
+      else
+        echo "<4>CI's signature for $reported at $rev is missing or wrong; evaluating instead" >&2
+      fi
+    ''}
+    if [[ -z $new ]]; then
+      new=$(nix eval --option allow-import-from-derivation false --raw "github:${repo}/$rev#nixosConfigurations.${host}.config.system.build.toplevel.outPath")
+    fi
+    if [[ $new != "$reported" ]]; then
+      echo "CI reported $reported for $rev, which evaluates to $new" >&2
+      exit 1
+    fi
+  '';
+
   substituteAndApply = guard: ''
     nix build --no-link --max-jobs 0 "$new"
     ${guard}
@@ -78,7 +104,7 @@ in {
 
       upgrade = pkgs.writeShellApplication {
         name = "auto-upgrade";
-        runtimeInputs = [config.nix.package pkgs.coreutils pkgs.curl pkgs.diffutils pkgs.jq apply];
+        runtimeInputs = [config.nix.package pkgs.coreutils pkgs.curl pkgs.diffutils pkgs.jq pkgs.openssl apply];
         text = ''
           status=$(curl -fsS --retry 3 --max-time 30 "https://api.github.com/repos/${repo}/commits/main/status?per_page=100")
           rev=$(jq -r .sha <<<"$status")
@@ -94,12 +120,10 @@ in {
             exit 1
           fi
 
-          # A commit status only says when to look; the system is what main evaluates to.
-          new=$(nix eval --option allow-import-from-derivation false --raw "github:${repo}/$rev#nixosConfigurations.${host}.config.system.build.toplevel.outPath")
-          if [[ $new != "$reported" ]]; then
-            echo "CI reported $reported for $rev, which evaluates to $new" >&2
-            exit 1
-          fi
+          ${resolveSystem {
+            inherit host;
+            inherit (cfg) signer;
+          }}
           ${substituteAndApply cfg.guard}
         '';
       };
@@ -115,6 +139,15 @@ in {
           description = ''
             Shell run before the switch with the new system in `$new`. A
             non-zero exit keeps the host on its system and fails the unit.
+          '';
+        };
+        signer = lib.mkOption {
+          type = lib.types.nullOr lib.types.path;
+          default = null;
+          description = ''
+            PEM file with the public key whose signature over a system
+            replaces evaluating it. Whoever holds the private key can choose
+            what runs here as root.
           '';
         };
       };
@@ -146,6 +179,14 @@ in {
         gaming.pauseUnits = ["auto-upgrade.timer"];
       };
     };
+
+    # artemis has the memory to evaluate and holds the backup copies, so it accepts no key.
+    # The private half is SYSTEMS_SIGNING_KEY in the GitHub environment `systems`.
+    legion.autoUpgrade.signer = builtins.toFile "systems.pem" ''
+      -----BEGIN PUBLIC KEY-----
+      MCowBQYDK2VwAyEAmlyt6IEqkxG/DOCNljWUH9A+gvxfPS4OD8caSGxrBr0=
+      -----END PUBLIC KEY-----
+    '';
 
     impermanence = {config, ...}: {
       # Sorted, so reordering modules never reads as a persistence change.
@@ -224,6 +265,20 @@ in {
                   ${substituteAndApply ""}
                 '';
               })
+              (pkgs.writeShellApplication {
+                name = "test-resolve-system";
+                runtimeInputs = [pkgs.coreutils pkgs.jq pkgs.openssl (pkgs.writeShellScriptBin "nix" "echo evaluated")];
+                text = ''
+                  rev=$1 reported=$2 status=$(</tmp/status)
+                  export STATE_DIRECTORY=/tmp
+                  ${resolveSystem {
+                    host = "machine";
+                    signer = "/tmp/ci.pub";
+                  }}
+                  echo "$new"
+                '';
+              })
+              pkgs.openssl
             ];
           };
           specialisation = {
@@ -275,6 +330,26 @@ in {
               machine.succeed(f"mv /tmp/dependency.nar {cache}/{nar}")
               machine.succeed(f"test-substitute-and-apply {new}")
               on("good", good, new)
+
+          with subtest("only CI's signature over this host, commit and system replaces the evaluation"):
+              machine.succeed("for k in ci other; do openssl genpkey -algorithm ed25519 -out /tmp/$k; openssl pkey -in /tmp/$k -pubout -out /tmp/$k.pub; done")
+
+              def report(signature):
+                  machine.succeed(f"""echo '{{"statuses": [{{"context": "signature/machine", "description": "{signature}"}}]}}' >/tmp/status""")
+
+              def sign(key="ci", host="machine", rev="head", system="signed"):
+                  machine.succeed(f"printf '%s\\n' {host} {rev} {system} >/tmp/claim")
+                  report(machine.succeed(f"openssl pkeyutl -sign -rawin -inkey /tmp/{key} -in /tmp/claim | base64 --wrap=0"))
+
+              sign()
+              assert machine.succeed("test-resolve-system head signed") == "signed\n"
+              for wrong in ({"key": "other"}, {"host": "vida"}, {"rev": "old"}, {"system": "older"}):
+                  sign(**wrong)
+                  machine.fail("test-resolve-system head signed")
+              for missing in ("", "?"):
+                  report(missing)
+                  machine.fail("test-resolve-system head signed")
+                  machine.succeed("test-resolve-system head evaluated")
         '';
       };
     };
