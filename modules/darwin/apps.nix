@@ -3,6 +3,8 @@
     environment.systemPackages = with pkgs; [
       discord
       iina
+      openmw
+      secretive
 
       btop
       ffmpeg
