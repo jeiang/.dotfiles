@@ -205,6 +205,8 @@ in {
           permissions = "0600";
         };
         "${home}/check.json".source = json pkgs "check.json" check;
+        # Answers the guards' clear cases. OpenCode's workspace settings must allow the model, else every case asks.
+        "${home}/guards.json".source = json pkgs "guards.json" {judge = "opencode-go/jev-1.16";};
         # The models a session goes on with at a usage limit, best first.
         "${home}/retry.json".source = json pkgs "retry.json" {fallback = ["google/gemini-4-carbon" "opencode-go/glm-5.4"];};
         "${home}/loadout.json".source = json pkgs "loadout.json" loadout;
