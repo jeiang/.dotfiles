@@ -171,7 +171,7 @@
   };
 
   # The agents in pi-extensions load their extensions by these names.
-  ownExtensions = ["atel" "awake" "browser" "check" "codemode" "emphasis" "fast" "footer" "github" "goal" "guards" "hints" "images" "lint" "loadout" "lsp" "nix" "papercuts" "pause" "plan" "questionnaire" "retry" "runlog" "scratch" "server-compaction" "session-name" "skill-mentions" "turn-time" "usage" "workspace"];
+  ownExtensions = ["awake" "browser" "check" "codemode" "emphasis" "fast" "footer" "github" "goal" "guards" "hints" "images" "lint" "loadout" "lsp" "mac-apps" "nix" "papercuts" "pause" "plan" "questionnaire" "recap" "retry" "runlog" "scratch" "server-compaction" "session-name" "sessions" "skill-mentions" "triage" "turn-time" "usage" "workspace"];
 
   # Kept out of the model's tool list; scripts still call them.
   loadout.hidden = [
@@ -188,6 +188,7 @@ in {
       lib.genAttrs ownExtensions (name: "${piExtensions}/extensions/${name}")
       // {
         pi-web-access = "${piExtensions}/node_modules/pi-web-access";
+        pi-context-view = "${piExtensions}/node_modules/pi-context-view";
       };
     # The instructions, agents, pi's own skills, and the prompt templates live with the extensions they describe.
     own = kind: target:
@@ -220,17 +221,6 @@ in {
           permissions = "0600";
         };
         "${home}/AGENTS.md".source = "${piExtensions}/prompts/AGENTS.md";
-        # pi shows a proposed plan in treemd: the whole document, with the outline as a popup. treemd rewrites the file when its theme changes.
-        ".config/treemd/config.toml" = {
-          source = (pkgs.formats.toml {}).generate "treemd-config.toml" {
-            ui = {
-              theme = "Kanagawa";
-              outline_popup = true;
-            };
-          };
-          type = "copy";
-          permissions = "0600";
-        };
       }
       // lib.mapAttrs' (name: source: lib.nameValuePair "${home}/extensions/${name}" {inherit source;}) extensions
       // own "agents" "agents"
