@@ -3,10 +3,6 @@
   self,
   ...
 }: {
-  shared.modules.workstation = {pkgs, ...}: {
-    environment.systemPackages = [inputs.nanoview.packages.${pkgs.stdenv.hostPlatform.system}.nanoview];
-  };
-
   darwin.modules.workstation = {
     lib,
     pkgs,
@@ -26,6 +22,8 @@
       "com.microsoft.ico"
     ]);
   in {
+    environment.systemPackages = [inputs.nanoview.packages.${pkgs.stdenv.hostPlatform.system}.nanoview];
+
     # LaunchServices must know the bundle before duti can make it a default.
     system.activationScripts.postActivation.text = lib.mkAfter ''
       ${asUser "${lsregister} -f ${lib.escapeShellArg "/Applications/Nix Apps/nanoview.app"}"} \
