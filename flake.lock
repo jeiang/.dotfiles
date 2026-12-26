@@ -1,6 +1,62 @@
 {
   "nodes": {
-    "root": {}
+    "nanogamestreamer": {
+      "inputs": {
+        "nanoui": "nanoui",
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1796573616,
+        "narHash": "sha256-0BmtoNkDpB3qgErE+Uu14xVSp+D6JHP4IQckvZBZo+w=",
+        "ref": "refs/heads/main",
+        "rev": "179b25e6992554edd166873a99c017987022eaec",
+        "revCount": 13,
+        "type": "git",
+        "url": "file:///Users/aidanp/Projects/nanogamestreamer"
+      },
+      "original": {
+        "type": "git",
+        "url": "file:///Users/aidanp/Projects/nanogamestreamer"
+      }
+    },
+    "nanoui": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796222117,
+        "narHash": "sha256-Z9wPUouDUk2Z+aWADBTVs6D+Bo3kwqzQBjtUPezvWNM=",
+        "owner": "justrach",
+        "repo": "nanoui",
+        "rev": "af7f6ff5b27add0b065ef26740bfd00d2c2e3d12",
+        "type": "github"
+      },
+      "original": {
+        "owner": "justrach",
+        "repo": "nanoui",
+        "rev": "af7f6ff5b27add0b065ef26740bfd00d2c2e3d12",
+        "type": "github"
+      }
+    },
+    "nixpkgs": {
+      "locked": {
+        "lastModified": 1796087880,
+        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixpkgs",
+        "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
+        "type": "github"
+      }
+    },
+    "root": {
+      "inputs": {
+        "nanogamestreamer": "nanogamestreamer"
+      }
+    }
   },
   "root": "root",
   "version": 7

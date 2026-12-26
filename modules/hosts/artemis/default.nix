@@ -6,6 +6,8 @@
 }: let
   inherit (config.nixos) modules;
 in {
+  flake.lib.nanoGameStreamerPort = 48120;
+
   flake.deploy.nodes.artemis = {
     hostname = "artemis.${self.lib.netbirdDnsDomain}";
     sshUser = self.lib.deployUser;
@@ -16,8 +18,28 @@ in {
     };
   };
 
-  nixos.configurations.artemis.module = {
-    imports = with modules; [base workstation impermanence gaming media artemis];
+  nixos.configurations.artemis.module = {config, ...}: let
+    user = self.lib.facts.userName;
+    home = config.users.users.${user}.home;
+    address = self.lib.netbirdPeers.artemis;
+    port = toString self.lib.nanoGameStreamerPort;
+  in {
+    imports =
+      (with modules; [base workstation impermanence gaming media artemis])
+      ++ [
+        inputs.nanogamestreamer.nixosModules.default
+      ];
+    services.nanogamestreamer = {
+      enable = true;
+      inherit user;
+      settings = {
+        bind = "${address}:${port}";
+        network = "mesh";
+        identity_dir = "${home}/.config/nanogamestreamer/identity";
+        render_node = "/dev/dri/by-path/pci-0000:03:00.0-render";
+        vulkan_device = "1002:7550";
+      };
+    };
   };
 
   nixos.modules.artemis = {
