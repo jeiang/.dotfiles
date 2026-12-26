@@ -21,8 +21,9 @@ on its `legion.services.<name>.node`.
   `.envrc` or `nix develop -c <cmd>`. A new worktree needs the gitignored
   `.pre-commit-config.yaml` symlink from the main checkout before the first
   commit; pi's `worktree` tool copies it.
-- Validate with `just fmt` and `just check`. Everything evaluates in pure
-  mode: never add `--impure`.
+- Validate with `just fmt` and `just check`. On the Mac that covers zakkart
+  only: compare a NixOS host with pi's `nix` `drv_diff`, and CI builds it.
+  Everything evaluates in pure mode: never add `--impure`.
 - Nix questions go through pi's `nix` tool: `eval`, option defaults, `drv_diff`,
   `dry_run`, `build`, and `log`.
 - `just prepush` pushes the changed host systems to garret (the Nix cache)
