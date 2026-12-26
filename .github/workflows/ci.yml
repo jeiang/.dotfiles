@@ -128,6 +128,51 @@ jobs:
           echo "::warning::system/${CHECK#toplevel-} was not published."
           printf '* **system/%s** was not published; the host will wait for a published system.\n' "${CHECK#toplevel-}" >>"$GITHUB_STEP_SUMMARY"
 
+  # What a Legion server would evaluate itself without a signature. artemis accepts none.
+  evaluate:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      systems: ${{ steps.evaluate.outputs.systems }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Nix
+        uses: $/.github/actions/install-nix
+
+      - name: Evaluate the Legion systems
+        id: evaluate
+        run: |
+          systems=$(nix eval --option allow-import-from-derivation false --json .#nixosConfigurations --apply \
+            'hosts: builtins.mapAttrs (_: host: host.config.system.build.toplevel.outPath) (removeAttrs hosts ["artemis"])')
+          printf 'systems=%s\n' "$systems" >>"$GITHUB_OUTPUT"
+
+  # The servers run what this key signs as root, so the job that holds it uses only the runner's own programs.
+  sign:
+    needs: evaluate
+    runs-on: ubuntu-latest
+    environment: systems
+    permissions:
+      statuses: write
+    steps:
+      # `resolveSystem` in modules/base/auto-upgrade.nix checks the same lines.
+      - name: Sign each system
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNING_KEY: ${{ secrets.SYSTEMS_SIGNING_KEY }}
+          SYSTEMS: ${{ needs.evaluate.outputs.systems }}
+        run: |
+          cd "$RUNNER_TEMP"
+          printf '%s\n' "$SIGNING_KEY" >key
+          jq -r 'to_entries[] | "\(.key) \(.value)"' <<<"$SYSTEMS" | while read -r host system; do
+            printf '%s\n' "$host" "$GITHUB_SHA" "$system" >message
+            openssl pkeyutl -sign -rawin -inkey key -in message -out signature
+            gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=success -f "context=signature/$host" -f "description=$(base64 --wrap=0 signature)" >/dev/null
+          done
+
   # Use one store for changed systems on PRs, without granting publish permissions.
   build-nixos:
     needs: discover

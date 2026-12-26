@@ -114,7 +114,8 @@ on its `legion.services.<name>.node`.
   boundaries, or host names as incidental cleanup. Never destroy or format
   a disk unless the user names the host.
 - A merge to `main` reaches every NixOS host as root. Never weaken branch
-  protection, the auto-upgrade checks, or garret signing.
+  protection, the auto-upgrade checks, the `systems` environment, or garret
+  signing.
 - Flag a change that would break a rollback to the previous generation.
 
 ### Code
@@ -230,6 +231,8 @@ on its `legion.services.<name>.node`.
 
 - `all-checks` is the only required status.
 - Only a `main` run pushes to garret; it then sets each host's
-  `system/<host>` commit status, which auto-upgrade reads.
+  `system/<host>` commit status, which auto-upgrade reads. It also signs each
+  Legion system as `signature/<host>`, which spares the server evaluating it.
+  artemis accepts no signature.
 - `dns.yml` previews DNS changes on a pull request and applies them on
   merge. `hcloud.yml` and `linode.yml` are advisory.
