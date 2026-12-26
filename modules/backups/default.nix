@@ -241,8 +241,21 @@ in {
     };
 
     # Any module registers persisted paths to back up; only artemis backs up /persist.
-    base = {lib, ...}: {
-      config.monitoredUnits = ["restic-backups-*.service" "restic-backups-*.timer" "restic-maintenance-*.service" "restic-maintenance-*.timer" "restic-copy-*.service"];
+    base = {
+      config,
+      lib,
+      ...
+    }: {
+      config = {
+        monitoredUnits = ["restic-backups-*.service" "restic-backups-*.timer" "restic-maintenance-*.service" "restic-maintenance-*.timer" "restic-copy-*.service"];
+
+        # A switch draws new delays for the timers, which starts a waiting backup at once, and it starts the units
+        # that backup has just stopped, which fails both. So a backup waits for the upgrade, and the upgrade must end.
+        systemd.services.auto-upgrade = {
+          before = lib.mapAttrsToList (name: _: "restic-backups-${name}.service") config.services.restic.backups;
+          serviceConfig.TimeoutStartSec = "1h";
+        };
+      };
 
       options.backups.persist = {
         paths = lib.mkOption {
