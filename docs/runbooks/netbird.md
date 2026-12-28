@@ -70,8 +70,7 @@ the mesh, since the peer is gone mid-run.
 ## Enroll an ESP32 router
 
 The boards run the firmware in `~/Projects/netbird-esp32`. They route `Home LAN`
-and `VPN via Trinidad` ahead of artemis: `esp32-1` is the first choice for the
-one, `esp32-2` for the other, and each stands in for the other. `just
+and `VPN via Trinidad` ahead of artemis, and each stands in for the other. `just
 netbird-apply` creates a setup key for each board, which works once, and writes it
 to `modules/base/sops/secrets.admin.yaml`; commit that file.
 

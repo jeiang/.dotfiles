@@ -38,18 +38,15 @@
     type = "subnet";
   };
 
-  # ESP32 boards at home that run netbird-esp32. Each one is a group of its own,
-  # because the metric that decides which router clients prefer belongs to a group.
+  # ESP32 boards at home that run netbird-esp32. They share a metric: a board with a
+  # better one would keep its clients for up to 90 s after a power cut, instead of 40.
   boards = ["esp32-1" "esp32-2"];
-  boardRouters = preferred:
-    lib.listToAttrs (lib.imap1 (i: board:
-        lib.nameValuePair board {
-          peer_groups = [board];
-          masquerade = true;
-          metric = 100 * i;
-          enabled = true;
-        })
-      preferred);
+  boardRouter = {
+    peer_groups = ["esp32"];
+    masquerade = true;
+    metric = 100;
+    enabled = true;
+  };
 
   # Location tags. Each zone's group routes its own exit, "VPN via <zone>".
   # A group, not a peer, is the router, so a router can be deleted and
@@ -69,7 +66,7 @@
     trinidad = {
       name = "Trinidad";
       peers = ["artemis"];
-      routers = boardRouters (lib.reverseList boards);
+      routers.esp32 = boardRouter;
       users = "vpn";
     };
   };
@@ -129,9 +126,9 @@
           vpn = {};
           members = {};
           zakkart_ssh = {};
+          # Assigned through the boards' setup keys; members are not declared.
+          esp32 = {};
         }
-        # Assigned through the boards' setup keys; members are not declared.
-        // lib.genAttrs boards (_: {})
         // lib.mapAttrs (_: z: {inherit (z) peers;}) zones;
 
       peers =
@@ -216,7 +213,7 @@
         # Whoever has one of these becomes a router, so each works only once.
         // lib.genAttrs boards (board: {
           type = "one-off";
-          auto_groups = [board];
+          auto_groups = ["esp32"];
           sink.command = ["sops" "set" "--value-stdin" "modules/base/sops/secrets.admin.yaml" ''["netbird"]["${board}-setup-key"]''];
         });
 
@@ -231,16 +228,13 @@
               description = "";
               enabled = true;
             };
-            routers =
-              {
-                artemis = {
-                  peer_groups = ["trinidad"];
-                  masquerade = true;
-                  metric = 9999;
-                  enabled = true;
-                };
-              }
-              // boardRouters boards;
+            routers.artemis = {
+              peer_groups = ["trinidad"];
+              masquerade = true;
+              metric = 9999;
+              enabled = true;
+            };
+            routers.esp32 = boardRouter;
           };
         }
         // lib.mapAttrs' (group: z:
