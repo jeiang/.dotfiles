@@ -199,6 +199,9 @@ group = "jeiang"
 url = "jeiang:tree-dir-view"
 group = "jeiang"
 
+[inputs.systemd-nix]
+url = "github:lucperkins/systemd.nix"
+
 [signers]
 aidan = "keys/aidan.asc"
 github = "keys/github.asc"
