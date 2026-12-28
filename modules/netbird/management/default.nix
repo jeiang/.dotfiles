@@ -38,6 +38,19 @@
     type = "subnet";
   };
 
+  # ESP32 boards at home that run netbird-esp32. Each one is a group of its own,
+  # because the metric that decides which router clients prefer belongs to a group.
+  boards = ["esp32-1" "esp32-2"];
+  boardRouters = preferred:
+    lib.listToAttrs (lib.imap1 (i: board:
+        lib.nameValuePair board {
+          peer_groups = [board];
+          masquerade = true;
+          metric = 100 * i;
+          enabled = true;
+        })
+      preferred);
+
   # Location tags. Each zone's group routes its own exit, "VPN via <zone>".
   # A group, not a peer, is the router, so a router can be deleted and
   # re-enrolled (a peer used as a router cannot be).
@@ -56,6 +69,7 @@
     trinidad = {
       name = "Trinidad";
       peers = ["artemis"];
+      routers = boardRouters (lib.reverseList boards);
       users = "vpn";
     };
   };
@@ -116,6 +130,8 @@
           members = {};
           zakkart_ssh = {};
         }
+        # Assigned through the boards' setup keys; members are not declared.
+        // lib.genAttrs boards (_: {})
         // lib.mapAttrs (_: z: {inherit (z) peers;}) zones;
 
       peers =
@@ -184,16 +200,25 @@
         client_id = config.pocketId.clients.netbird.id;
       };
 
-      setup_keys.legion = {
-        name = "Legion";
-        type = "reusable";
-        usage_limit = 0;
-        ephemeral = false;
-        revoked = false;
-        allow_extra_dns_labels = true;
-        auto_groups = ["Legion"];
-        sink.command = ["sops" "set" "--value-stdin" "modules/hosts/legion/secrets.yaml" ''["netbird"]["setup-key"]''];
-      };
+      setup_keys =
+        {
+          legion = {
+            name = "Legion";
+            type = "reusable";
+            usage_limit = 0;
+            ephemeral = false;
+            revoked = false;
+            allow_extra_dns_labels = true;
+            auto_groups = ["Legion"];
+            sink.command = ["sops" "set" "--value-stdin" "modules/hosts/legion/secrets.yaml" ''["netbird"]["setup-key"]''];
+          };
+        }
+        # Whoever has one of these becomes a router, so each works only once.
+        // lib.genAttrs boards (board: {
+          type = "one-off";
+          auto_groups = [board];
+          sink.command = ["sops" "set" "--value-stdin" "modules/base/sops/secrets.admin.yaml" ''["netbird"]["${board}-setup-key"]''];
+        });
 
       networks =
         {
@@ -206,12 +231,16 @@
               description = "";
               enabled = true;
             };
-            routers.artemis = {
-              peer_groups = ["trinidad"];
-              masquerade = true;
-              metric = 9999;
-              enabled = true;
-            };
+            routers =
+              {
+                artemis = {
+                  peer_groups = ["trinidad"];
+                  masquerade = true;
+                  metric = 9999;
+                  enabled = true;
+                };
+              }
+              // boardRouters boards;
           };
         }
         // lib.mapAttrs' (group: z:
@@ -224,12 +253,16 @@
               description = "";
               enabled = true;
             };
-            routers.exit = {
-              peer_groups = [group];
-              masquerade = true;
-              metric = 9999;
-              enabled = true;
-            };
+            routers =
+              {
+                exit = {
+                  peer_groups = [group];
+                  masquerade = true;
+                  metric = 9999;
+                  enabled = true;
+                };
+              }
+              // z.routers or {};
           })
         zones;
 
