@@ -343,9 +343,9 @@
     "type": "github",
     "owner": "jeiang",
     "repo": "mini-md-view",
-    "rev": "1e0ebf5df13335b789f40542acdd0374dccd77c6",
-    "narHash": "sha256-mLZlFxGOmp+oK8MZbArCc0mytQk19/Tnj4yuqwkY4+8=",
-    "lastModified": 1798169618,
+    "rev": "48cd36e0eae8d54918575782c1655014ce49b1c7",
+    "narHash": "sha256-gsex4uZdD7GuZ8C06ogOJdQUecZaZe9oQH/vogIyQ1c=",
+    "lastModified": 1798466370,
     "public": true,
     "signedBy": {
       "signer": "github",
