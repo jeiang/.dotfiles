@@ -39,6 +39,7 @@
     "rex": "https://pkgs.superlogical.com/rex/nix/snapshot.tar.gz",
     "ripper": "github:jeiang/ripper",
     "sops-nix": "github:Mic92/sops-nix",
+    "systemd-nix": "github:lucperkins/systemd.nix",
     "tack": "github:manic-systems/tack",
     "tree-dir-view": "github:jeiang/tree-dir-view",
     "treefmt-nix": "github:numtide/treefmt-nix",
@@ -512,6 +513,15 @@
     "rev": "031cadb3ecf121a36c6808fd920bc7475e4215e7",
     "narHash": "sha256-aE8NIdGrZ/b9c6htSyYU7kl9tEXyLayCduCYMewX1Yw=",
     "lastModified": 1796704025,
+    "public": true
+  },
+  "systemd-nix": {
+    "type": "github",
+    "owner": "lucperkins",
+    "repo": "systemd.nix",
+    "rev": "25083c5ebbec2ecc6932903f5fd0e66643919cfa",
+    "narHash": "sha256-w1cix/AXfDyAciV2R/qo27D9SplP6iQE4ce76NbKoYA=",
+    "lastModified": 1798473968,
     "public": true
   },
   "tack": {
