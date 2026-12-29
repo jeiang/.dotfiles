@@ -43,11 +43,11 @@ deploying the hosts it changes immediately after merge and CI.
 - zakkart activates itself: `just nh darwin switch`. Give the operator that
   command, not `darwin-rebuild`.
 - For Legion, use `just deploy <host> --skip-checks` from the Mac.
-  This only copies the realized deploy profile. If that profile is
-  missing, `just prepush <host>` builds it on artemis and publishes it
-  to garret; retry the deploy when it is available. The fleet form is
-  `just deploy-legion`; it passes `--skip-checks` itself. Check each node
-  after deployment.
+  This only copies the realized deploy profile, which CI publishes with the
+  system. If that profile is missing, `just prepush <host>` builds it on
+  artemis and publishes it to garret; retry the deploy when it is available.
+  The fleet form is `just deploy-legion`; it passes `--skip-checks` itself.
+  Check each node after deployment.
 - For artemis, `just deploy artemis --skip-checks --remote-build` keeps
   realization on artemis. Pass `--boot` when required below.
 - deploy-rs magic rollback protects only a live switch. On artemis,
