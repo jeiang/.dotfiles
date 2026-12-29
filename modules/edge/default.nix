@@ -237,6 +237,14 @@ in {
           "github.jeiang.dev".config = "redir https://github.com/jeiang{uri} 301";
         };
 
+      # The caddy module only formats the file, and that accepts a directive that does not exist.
+      system.checks = [
+        # Caddy fills the key in while it parses.
+        (pkgs.runCommand "caddy-adapt" {CROWDSEC_LAPI_KEY = "unused";} ''
+          ${lib.getExe config.services.caddy.package} adapt --adapter caddyfile --config ${config.services.caddy.configFile} >$out
+        '')
+      ];
+
       services.caddy = {
         enable = true;
         package = self.packages.${system}.caddy;
