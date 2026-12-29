@@ -99,9 +99,20 @@ in {
     '';
   };
 
-  nixos.modules.base = {
+  nixos.modules.base = {config, ...}: {
     imports = [inputs.sops-nix.nixosModules.sops];
     sops.useSystemdActivation = true;
+
+    # sops-nix restarts them only when the secret next changes, so a wrong name would wait until then.
+    assertions = let
+      units = lib.concatMap (s: s.restartUnits ++ s.reloadUnits) (lib.attrValues config.sops.secrets ++ lib.attrValues config.sops.templates);
+      unknown = lib.filter (unit: !(config.systemd.units ? ${unit})) units;
+    in [
+      {
+        assertion = unknown == [];
+        message = "sops secrets or templates restart units that do not exist: ${toString unknown}";
+      }
+    ];
   };
 
   darwin.modules.base.imports = [inputs.sops-nix.darwinModules.sops];

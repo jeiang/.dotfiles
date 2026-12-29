@@ -192,7 +192,6 @@ in {
               - "https://${domain}/nb-silent-auth"
             cliRedirectURIs:
               - "http://localhost:53000/"
-          dnsDomain: "${self.lib.netbirdDnsDomain}"
           store:
             engine: "sqlite"
             dsn: ""
@@ -261,20 +260,20 @@ in {
             after = ["network-online.target"];
             wants = ["network-online.target"];
             wantedBy = ["multi-user.target"];
-            environment = {
-              NB_LISTEN_ADDRESS = ":${toString relayPort}";
-              # Advertised address: peers reach the relay through the edge, not relayPort directly.
-              NB_EXPOSED_ADDRESS = relayAddress;
-              NB_ENABLE_STUN = "true";
-              NB_STUN_PORTS = toString stunPort;
-              NB_LOG_LEVEL = "info";
-              NB_METRICS_PORT = toString relayMetricsPort;
-              NB_HEALTH_LISTEN_ADDRESS = ":${toString relayHealthPort}";
-            };
             serviceConfig =
               self.lib.sandbox
               // {
-                ExecStart = lib.getExe relayPkg;
+                # Options, not NB_ variables: the relay ignores a variable it does not know.
+                ExecStart = "${lib.getExe relayPkg} ${lib.cli.toCommandLineShellGNU {} {
+                  listen-address = ":${toString relayPort}";
+                  # Advertised address: peers reach the relay through the edge, not relayPort directly.
+                  exposed-address = relayAddress;
+                  enable-stun = true;
+                  stun-ports = stunPort;
+                  log-level = "info";
+                  metrics-port = relayMetricsPort;
+                  health-listen-address = ":${toString relayHealthPort}";
+                }}";
                 EnvironmentFile = [config.sops.templates."netbird-relay.env".path];
                 Restart = "on-failure";
                 RestartSec = 5;

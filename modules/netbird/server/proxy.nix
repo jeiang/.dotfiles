@@ -6,7 +6,7 @@
   domain = "proxy.jeiang.dev";
   healthPort = 9002;
 
-  # One cluster: management groups proxies by NB_PROXY_DOMAIN and sends every
+  # One cluster: management groups proxies by their domain and sends every
   # service to each of them, and DNS lists every replica. Each replica keeps
   # its own token and CrowdSec bouncer key, so one can be revoked alone.
   replicas = {
@@ -157,41 +157,41 @@ in {
         after = ["network-online.target" "acme-${domain}.service"];
         wants = ["network-online.target" "acme-${domain}.service"];
         wantedBy = ["multi-user.target"];
-        environment = {
-          NB_PROXY_ADDRESS = ":443";
-          NB_PROXY_DOMAIN = domain;
-          # The wildcard bind lets lookout on zantark probe it over the mesh;
-          # the port is not open publicly.
-          NB_PROXY_HEALTH_ADDRESS = ":${toString healthPort}";
-          # The management connection MUST be TLS: gRPC refuses per-RPC
-          # credentials over plaintext.
-          NB_PROXY_MANAGEMENT_ADDRESS = "https://${self.lib.netbirdDomain}";
-          NB_PROXY_CERTIFICATE_DIRECTORY = acmeCertDir;
-          NB_PROXY_CERTIFICATE_FILE = "fullchain.pem";
-          NB_PROXY_CERTIFICATE_KEY_FILE = "key.pem";
-          # NB_PROXY_PROXY_PROTOCOL/NB_PROXY_TRUSTED_PROXIES must stay unset:
-          # clients connect directly, so no upstream sends the header.
-          NB_PROXY_ACME_CERTIFICATES = "false";
-          # Serves private services on the embedded peer's tunnel listener,
-          # which is what makes the cluster advertise the Private capability
-          # the dashboard's NetBird-Only Access option requires.
-          NB_PROXY_PRIVATE = "true";
-          # Enforcement is per-service in the NetBird dashboard; `observe`
-          # (or unset) always fails open, only `enforce` fails closed on an
-          # unreachable LAPI -- start new services in observe.
-          NB_PROXY_CROWDSEC_API_URL = self.lib.crowdsecLapiUrl config.networking.hostName;
-          NB_PROXY_LOG_LEVEL = "info";
-          # The default /var/lib/netbird/geolocation is the server's directory,
-          # which this user cannot write; without the GeoLite2 database every
-          # service with a country restriction denies all requests.
-          NB_PROXY_GEO_DATA_DIR = "/var/cache/netbird-proxy";
-          # 90 % of MemoryMax, which Go does not read.
-          GOMEMLIMIT = "345MiB";
-        };
+        # 90 % of MemoryMax, which Go does not read.
+        environment.GOMEMLIMIT = "345MiB";
         serviceConfig =
           self.lib.sandbox
           // {
-            ExecStart = lib.getExe proxyPkg;
+            # Options, not NB_PROXY_ variables: the proxy ignores a variable it does not know.
+            ExecStart = "${lib.getExe proxyPkg} ${lib.cli.toCommandLineShellGNU {explicitBool = true;} {
+              # proxy-protocol and trusted-proxies must stay unset:
+              # clients connect directly, so no upstream sends the header.
+              addr = ":443";
+              inherit domain;
+              # The wildcard bind lets lookout on zantark probe it over the mesh;
+              # the port is not open publicly.
+              health-addr = ":${toString healthPort}";
+              # The management connection MUST be TLS: gRPC refuses per-RPC
+              # credentials over plaintext.
+              mgmt = "https://${self.lib.netbirdDomain}";
+              cert-dir = acmeCertDir;
+              cert-file = "fullchain.pem";
+              cert-key-file = "key.pem";
+              acme-certs = false;
+              # Serves private services on the embedded peer's tunnel listener,
+              # which is what makes the cluster advertise the Private capability
+              # the dashboard's NetBird-Only Access option requires.
+              private = true;
+              # Enforcement is per-service in the NetBird dashboard; `observe`
+              # (or unset) always fails open, only `enforce` fails closed on an
+              # unreachable LAPI -- start new services in observe.
+              crowdsec-api-url = self.lib.crowdsecLapiUrl config.networking.hostName;
+              log-level = "info";
+              # The default /var/lib/netbird/geolocation is the server's directory,
+              # which this user cannot write; without the GeoLite2 database every
+              # service with a country restriction denies all requests.
+              geo-data-dir = "/var/cache/netbird-proxy";
+            }}";
             EnvironmentFile = [config.sops.templates."netbird-proxy.env".path];
             Restart = "on-failure";
             RestartSec = 5;

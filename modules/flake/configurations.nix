@@ -4,10 +4,16 @@
   config,
   ...
 }: let
-  modulesOption = lib.mkOption {
-    type = lib.types.lazyAttrsOf lib.types.deferredModule;
-    default = {};
-  };
+  # No machine imports an aspect outside `names`, so a misspelled one would drop its settings without a word.
+  modulesOption = names:
+    lib.mkOption {
+      type = lib.types.lazyAttrsOf lib.types.deferredModule;
+      default = {};
+      apply = modules: let
+        unknown = lib.subtractLists names (lib.attrNames modules);
+      in
+        assert lib.assertMsg (unknown == []) "no machine imports these aspects: ${toString unknown}"; modules;
+    };
   configurationsOption = lib.mkOption {
     type = lib.types.lazyAttrsOf (lib.types.submodule {
       options.module = lib.mkOption {
@@ -18,11 +24,13 @@
   };
 in {
   options = {
-    nixos.modules = modulesOption;
+    nixos.modules =
+      modulesOption (["artemis" "base" "gaming" "hetzner" "impermanence" "legion" "linode" "media" "workstation"]
+        ++ lib.catAttrs "module" (lib.attrValues config.legion.services));
     nixos.configurations = configurationsOption;
-    darwin.modules = modulesOption;
+    darwin.modules = modulesOption ["base" "workstation"];
     darwin.configurations = configurationsOption;
-    shared.modules = modulesOption;
+    shared.modules = modulesOption ["base" "workstation"];
   };
 
   config = {

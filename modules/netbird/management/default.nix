@@ -294,20 +294,25 @@
       # NetBird-only: management resolves these domains to the proxies' tunnel
       # addresses only for peers in access_groups, and denies everyone else.
       services =
-        lib.mapAttrs (name: s: {
+        lib.mapAttrs (name: {
+          port,
+          peer ? "artemis",
+          groups ? ["artemis_services"],
+          passHost ? false,
+        }: {
           domain = self.lib.netbirdProxyHost name;
           mode = "http";
           private = true;
-          access_groups = s.groups or ["artemis_services"];
+          access_groups = groups;
           targets = [
             {
-              target_id = s.peer or "artemis";
+              target_id = peer;
               target_type = "peer";
               protocol = "http";
-              inherit (s) port;
+              inherit port;
             }
           ];
-          pass_host_header = s.passHost or false;
+          pass_host_header = passHost;
         }) {
           media-organizer.port = self.lib.mediaOrganizerPort;
           mail-organizer = {

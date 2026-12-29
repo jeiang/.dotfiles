@@ -122,7 +122,7 @@ in {
             s.backupSet
             != []
             && s.volume != null
-            && lib.any (path: !(lib.hasPrefix s.volume.mountpoint path)) s.backupSet
+            && lib.any (path: !(lib.hasPrefix "${s.volume.mountpoint}/" "${path}/")) s.backupSet
         )
         named;
       # The Volume filesystem label is its service name; ext4 labels cap at 16 bytes.
