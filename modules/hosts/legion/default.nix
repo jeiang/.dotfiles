@@ -46,8 +46,17 @@
 
   nodeAddresses = builtins.filter (a: a != null) (lib.concatMap (node: [node.privateIPv4 node.publicIPv4 node.publicIPv6]) (builtins.attrValues inventory));
 
-  legionNodes = assert lib.assertMsg (builtins.length nodeAddresses == builtins.length (lib.unique nodeAddresses))
-  "Legion inventory must not reuse an IP address"; inventory;
+  octet = "(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])";
+  isAddress = a:
+    if lib.hasInfix ":" a
+    then (builtins.tryEval (lib.network.ipv6.fromString a).address).success
+    else builtins.match "${octet}([.]${octet}){3}" a != null;
+
+  legionNodes =
+    assert lib.assertMsg (builtins.length nodeAddresses == builtins.length (lib.unique nodeAddresses))
+    "Legion inventory must not reuse an IP address";
+    assert lib.assertMsg (lib.all isAddress nodeAddresses)
+    "Legion inventory has a malformed IP address: ${toString (lib.filter (a: !isAddress a) nodeAddresses)}"; inventory;
 
   # Hetzner nodes reach each other over the private network; every other pair goes over the mesh. Null while the target has no NetBird peer entry.
   legionAddress = from: to:
