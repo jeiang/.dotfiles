@@ -2,8 +2,8 @@
   perSystem = {pkgs, ...}: let
     inherit (pkgs) linux_6_18;
 
-    # tinyconfig with legion.config on top. An option whose conditions are not met disappears without a word, so this
-    # fails when the kernel does not take a line.
+    # tinyconfig with legion.config on top. An option whose conditions are not met disappears without a word, and so does
+    # one that does not exist, so this fails when the kernel does not take a line.
     configfile = pkgs.stdenv.mkDerivation {
       name = "legion.config";
       inherit (linux_6_18) src nativeBuildInputs;
@@ -14,7 +14,11 @@
         make olddefconfig
         missing=$(grep -E '^(# )?CONFIG_' ${./legion.config} | while read -r line; do
           case $line in
-            "#"*) ! grep -q "^$(echo "$line" | cut -d' ' -f2)=" .config || echo "still set: $line" ;;
+            "#"*)
+              option=$(echo "$line" | cut -d' ' -f2)
+              grep -rqE --include='Kconfig*' "^\s*(menu)?config\s+''${option#CONFIG_}(\s|$)" . || echo "no such option: $line"
+              ! grep -q "^$option=" .config || echo "still set: $line"
+              ;;
             *) grep -qxF -- "$line" .config || echo "not taken: $line" ;;
           esac
         done)
