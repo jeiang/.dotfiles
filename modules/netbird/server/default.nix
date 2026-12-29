@@ -192,7 +192,6 @@ in {
               - "https://${domain}/nb-silent-auth"
             cliRedirectURIs:
               - "http://localhost:53000/"
-          dnsDomain: "${self.lib.netbirdDnsDomain}"
           store:
             engine: "sqlite"
             dsn: ""
