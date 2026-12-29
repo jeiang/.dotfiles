@@ -67,6 +67,23 @@ every live peer named `<node>` and then enrolls over the node's public
 address, so the plan stays unambiguous. Reach the node over public SSH, never
 the mesh, since the peer is gone mid-run.
 
+## Enroll an ESP32 router
+
+The boards run the firmware in `~/Projects/netbird-esp32`. They route `Home LAN`
+and `VPN via Trinidad` ahead of artemis, and each stands in for the other. `just
+netbird-apply` creates a setup key for each board, which works once, and writes it
+to `modules/base/sops/secrets.admin.yaml`; commit that file.
+
+1. In `netbird-esp32`, copy `settings.example.txt` to `settings.<board>.txt` and
+    fill it in, with `<board>` as the `hostname`.
+2. Print its setup key with
+    `sops -d --extract '["netbird"]["<board>-setup-key"]' modules/base/sops/secrets.admin.yaml`.
+3. Connect the board by USB. In `netbird-esp32`, run
+    `just provision settings.<board>.txt`, then `just flash`.
+
+A replaced or erased board needs a new key: run `just netbird-forget <board>` and
+delete the used key in the dashboard. The next plan creates it again.
+
 ## Tokens
 
 | Service user | Role | Token | Lives in |

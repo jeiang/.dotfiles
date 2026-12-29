@@ -38,6 +38,16 @@
     type = "subnet";
   };
 
+  # ESP32 boards at home that run netbird-esp32. They share a metric: a board with a
+  # better one would keep its clients for up to 90 s after a power cut, instead of 40.
+  boards = ["esp32-1" "esp32-2"];
+  boardRouter = {
+    peer_groups = ["esp32"];
+    masquerade = true;
+    metric = 100;
+    enabled = true;
+  };
+
   # Location tags. Each zone's group routes its own exit, "VPN via <zone>".
   # A group, not a peer, is the router, so a router can be deleted and
   # re-enrolled (a peer used as a router cannot be).
@@ -56,6 +66,7 @@
     trinidad = {
       name = "Trinidad";
       peers = ["artemis"];
+      routers.esp32 = boardRouter;
       users = "vpn";
     };
   };
@@ -115,6 +126,8 @@
           vpn = {};
           members = {};
           zakkart_ssh = {};
+          # Assigned through the boards' setup keys; members are not declared.
+          esp32 = {};
         }
         // lib.mapAttrs (_: z: {inherit (z) peers;}) zones;
 
@@ -184,16 +197,25 @@
         client_id = config.pocketId.clients.netbird.id;
       };
 
-      setup_keys.legion = {
-        name = "Legion";
-        type = "reusable";
-        usage_limit = 0;
-        ephemeral = false;
-        revoked = false;
-        allow_extra_dns_labels = true;
-        auto_groups = ["Legion"];
-        sink.command = ["sops" "set" "--value-stdin" "modules/hosts/legion/secrets.yaml" ''["netbird"]["setup-key"]''];
-      };
+      setup_keys =
+        {
+          legion = {
+            name = "Legion";
+            type = "reusable";
+            usage_limit = 0;
+            ephemeral = false;
+            revoked = false;
+            allow_extra_dns_labels = true;
+            auto_groups = ["Legion"];
+            sink.command = ["sops" "set" "--value-stdin" "modules/hosts/legion/secrets.yaml" ''["netbird"]["setup-key"]''];
+          };
+        }
+        # Whoever has one of these becomes a router, so each works only once.
+        // lib.genAttrs boards (board: {
+          type = "one-off";
+          auto_groups = ["esp32"];
+          sink.command = ["sops" "set" "--value-stdin" "modules/base/sops/secrets.admin.yaml" ''["netbird"]["${board}-setup-key"]''];
+        });
 
       networks =
         {
@@ -212,6 +234,7 @@
               metric = 9999;
               enabled = true;
             };
+            routers.esp32 = boardRouter;
           };
         }
         // lib.mapAttrs' (group: z:
@@ -224,12 +247,16 @@
               description = "";
               enabled = true;
             };
-            routers.exit = {
-              peer_groups = [group];
-              masquerade = true;
-              metric = 9999;
-              enabled = true;
-            };
+            routers =
+              {
+                exit = {
+                  peer_groups = [group];
+                  masquerade = true;
+                  metric = 9999;
+                  enabled = true;
+                };
+              }
+              // z.routers or {};
           })
         zones;
 
