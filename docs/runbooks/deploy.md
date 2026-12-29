@@ -1,14 +1,19 @@
 # Runbook: deploying
 
-How systems reach the hosts, and what a manual deploy must do. The
+How systems reach the hosts, and what a deploy must do. The
 guardrails in [`AGENTS.md`](../../AGENTS.md) still apply: a deploy needs the
-user's approval for that action and target.
+user's approval for that action and target, and a change request approves
+deploying the hosts it changes immediately after merge and CI.
 
 ## Deploying
 
 - Deploy only after the pull request is merged and CI has published the
   system to garret.
-- Every NixOS host upgrades itself (`modules/base/auto-upgrade.nix`). A `main`
+- A change the user asked for is deployed now to every NixOS host it
+  changes, with the commands below. Auto-upgrade is for automatic updates
+  such as the nightly pin pulls.
+- Every NixOS host also upgrades itself (`modules/base/auto-upgrade.nix`) as
+  a fallback for changes nobody deployed by hand. A `main`
   run reports each host's system as the commit status `system/<host>` once
   garret holds it. `auto-upgrade.service` runs hourly, ten minutes apart
   per host. It evaluates the reported commit without builds, and stops if
@@ -31,7 +36,7 @@ user's approval for that action and target.
   the first that does not come back healthy. A node whose new kernel does not
   start stays down until the operator picks the previous entry in GRUB's menu
   on the provider's web console.
-- A manual deploy is for what the upgrade cannot do: artemis with `--boot`,
+- The upgrade cannot do these, so deploy them by hand: artemis with `--boot`,
   a host whose upgrade failed, and zakkart. The next run puts a host that
   runs anything else back on `main`; stop `auto-upgrade.timer` on the host
   to keep a test deploy.

@@ -109,8 +109,11 @@ on its `legion.services.<name>.node`.
   one-liners run over SSH in `bash -c '...'`.
 - Deploy, `clean-deploy`, `install`, `disko-format`, `just netbird-apply`,
   and any sops change need explicit approval for that action and target.
-  Deploy only after the pull request is merged and CI has pushed to garret;
-  read `docs/runbooks/deploy.md` first.
+  A request to change the NixOS configuration approves deploying the hosts
+  it changes immediately after the pull request is merged and CI has pushed
+  to garret; deploy them rather than waiting for auto-upgrade, which is for
+  automatic updates. `--boot`, a migration, or a reboot needs its own
+  approval. Read `docs/runbooks/deploy.md` first.
 - Never print, decrypt, move, or re-key secrets unless the task asks.
 - Never change disk layouts, host networking, deploy targets, module
   boundaries, or host names as incidental cleanup. Never destroy or format
