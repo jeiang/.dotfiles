@@ -101,6 +101,15 @@ jobs:
           fi
           nix build --keep-going --show-trace --no-link --print-out-paths ".#checks.x86_64-linux.$CHECK" >"$RUNNER_TEMP/garret-outputs"
 
+      # `just deploy` copies this wrapper of the system to a Legion host and cannot build it.
+      # Best-effort like the pushes: the system is published without it.
+      - name: Build the deploy profile
+        if: startsWith(matrix.check, 'toplevel-')
+        continue-on-error: true
+        env:
+          CHECK: ${{ matrix.check }}
+        run: nix build --no-link --print-out-paths ".#deploy.nodes.${CHECK#toplevel-}.profiles.system.path" >>"$RUNNER_TEMP/garret-outputs"
+
       # Also after a failed build, so the next run substitutes what this one built.
       - name: Push to garret what the watcher has not
         id: drain
@@ -118,7 +127,7 @@ jobs:
         env:
           CHECK: ${{ matrix.check }}
           GH_TOKEN: ${{ github.token }}
-        run: gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=success -f "context=system/${CHECK#toplevel-}" -f "description=$(cat "$RUNNER_TEMP/garret-outputs")" >/dev/null
+        run: gh api "repos/$GITHUB_REPOSITORY/statuses/$GITHUB_SHA" -f state=success -f "context=system/${CHECK#toplevel-}" -f "description=$(head -n 1 "$RUNNER_TEMP/garret-outputs")" >/dev/null
 
       - name: Report missing system publish
         if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(matrix.check, 'toplevel-') && steps.report.outcome != 'success'
