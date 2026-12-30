@@ -108,6 +108,13 @@ The key cannot leave the Secure Enclave, so a reset Mac needs a new one:
     [SSH keys on GitHub](https://github.com/settings/keys).
 3. Merge it. Each host accepts the key after its next upgrade.
 
+Deleting a key in Secretive removes only its own keychain entry: the key's
+Secure Enclave half stays in the Mac's keychain and is not removed by Secretive
+or the `security` tool. It is cleared only by resetting the Mac or its Secure
+Enclave (Erase All Content and Settings), so treat a deleted key as still
+present on the machine until then; remove its public key from GitHub and
+`sshAgentKey` as well.
+
 Until then, the key in Bitwarden opens every host and GitHub. Turn on the SSH
 agent in the settings of its app, and use its socket:
 
