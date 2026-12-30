@@ -113,7 +113,11 @@ on its `legion.services.<name>.node`.
   it changes immediately after the pull request is merged and CI has pushed
   to garret; deploy them rather than waiting for auto-upgrade, which is for
   automatic updates. `--boot`, a migration, or a reboot needs its own
-  approval. Read `docs/runbooks/deploy.md` first.
+  approval. Read `docs/runbooks/deploy.md` first. artemis's auto-upgrade
+  refuses any generation that changes the kernel, initrd, or persistence
+  entries, and fails hourly saying to deploy with `--boot` and reboot; apply
+  it with `just deploy artemis --skip-checks --remote-build --boot`, then
+  reboot artemis. Both `--boot` and the reboot need their own approval.
 - Never print, decrypt, move, or re-key secrets unless the task asks.
 - Never change disk layouts, host networking, deploy targets, module
   boundaries, or host names as incidental cleanup. Never destroy or format
