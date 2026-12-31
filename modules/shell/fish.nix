@@ -19,7 +19,7 @@
       # fish
       ''
         function fish_greeting
-          ${lib.optionalString (!pkgs.stdenv.hostPlatform.isDarwin) "nitch"}
+          ${lib.optionalString (!pkgs.stdenv.hostPlatform.isDarwin) "machine-report"}
         end
         ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
 
@@ -90,8 +90,7 @@
             jq
             zoxide
           ]
-          # nitch is Linux-only in the pinned nixpkgs.
-          ++ lib.optional (!pkgs.stdenv.hostPlatform.isDarwin) nitch;
+          ++ lib.optional (!pkgs.stdenv.hostPlatform.isDarwin) self'.packages.machine-report;
         flags = {
           "-C" = "source ${fishConf}";
         };
