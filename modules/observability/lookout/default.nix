@@ -90,6 +90,15 @@ in {
         };
 
         config = {
+          assertions = let
+            timed = map (t: lib.removeSuffix ".timer" t + ".service") (config.systemd.targets.timers or {wants = [];}).wants;
+            names = builtins.filter (n: !lib.hasInfix "@." n) (builtins.attrNames config.systemd.units ++ timed);
+          in
+            map (pattern: {
+              assertion = lib.hasInfix "*" pattern || builtins.elem pattern names;
+              message = "monitoredUnits: ${pattern} matches no systemd unit";
+            })
+            config.monitoredUnits;
           monitoredUnits = ["lookout*.service" "lookout*.socket"];
 
           services.lookout.agent = {
