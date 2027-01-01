@@ -24,6 +24,47 @@
     environment.PI_LSP_NIX = attr;
   };
 
+  # RouterPlus Pass counts usage at DeepSeek's peak list price; /login routerplus stores the key.
+  models = {
+    "$schema" = "https://pi.dev/schemas/models.schema.json";
+    providers.routerplus = {
+      name = "RouterPlus";
+      baseUrl = "https://api.routerplus.com/v1";
+      api = "openai-completions";
+      models = [
+        {
+          id = "deepseek/deepseek-v4.1-flash-1214";
+          name = "DeepSeek V4.1 Flash 1214";
+          input = ["text" "image"];
+          reasoning = true;
+          thinkingLevelMap = {
+            off = null;
+            minimal = null;
+            low = "low";
+            medium = null;
+            high = "high";
+            xhigh = null;
+            max = "max";
+          };
+          cost = {
+            input = 0.3;
+            output = 1.2;
+            cacheRead = 0.006;
+            cacheWrite = 0;
+          };
+          contextWindow = 1000000;
+          maxTokens = 384000;
+          compat = {
+            supportsStore = false;
+            supportsDeveloperRole = false;
+            maxTokensField = "max_tokens";
+            requiresReasoningContentOnAssistantMessages = true;
+          };
+        }
+      ];
+    };
+  };
+
   # pi rewrites settings.json when a session changes a setting, so it is a copy.
   settings = pkgs: {
     defaultProvider = "opencode-go";
@@ -43,9 +84,11 @@
       "opencode-go/glm-5.4"
       "opencode-go/kimi-k3.1-pro"
       "opencode-go/deepseek*"
+      "routerplus/deepseek/deepseek-v4.1-flash-1214"
     ];
     # DeepSeek V4.1 Flash's thinkingLevelMap offers low, high, and max only.
     modelThinkingLevels."opencode-go/deepseek-v4.1-flash" = "max";
+    modelThinkingLevels."routerplus/deepseek/deepseek-v4.1-flash-1214" = "max";
     # pi's own bash stays off; scripts run commands with run(). pi starts grep inactive.
     defaultTools = ["-bash" "+codemode" "+grep"];
     # The codemode extension in pi-extensions wraps the built-in one.
@@ -69,6 +112,7 @@
       "anthropic/claude-haiku-5-5"
       "anthropic/claude-fable-5-2"
       "opencode-go/deepseek-v4.1-flash"
+      "routerplus/deepseek/deepseek-v4.1-flash-1214"
     ] (_: {reserveTokens = 600000;});
     lsp = {
       # The first start of a catalog server can fetch it from the binary cache.
@@ -205,6 +249,7 @@ in {
           type = "copy";
           permissions = "0600";
         };
+        "${home}/models.json".source = json pkgs "pi-models.json" models;
         "${home}/check.json".source = json pkgs "check.json" check;
         # Answers the guards' clear cases. OpenCode's workspace settings must allow the model, else every case asks.
         "${home}/guards.json".source = json pkgs "guards.json" {judge = "opencode-go/jev-1.16";};
