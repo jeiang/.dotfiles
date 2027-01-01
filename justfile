@@ -78,6 +78,25 @@ clean-deploy system address *args:
   fi
   nix run github:nix-community/nixos-anywhere/1.14.0 -- ${facter[@]+"${facter[@]}"} --flake .#{{system}} --target-host root@{{address}} {{args}}
 
+# Build an installable on artemis and push it to garret; for long builds on the Mac
+remote-build installable=".#nixosConfigurations.artemis.config.system.build.toplevel":
+  #!/usr/bin/env bash
+  set -euo pipefail
+  host=$(nix eval --raw .#deploy.nodes.artemis.hostname)
+  push="https://$(nix eval --raw .#lib.cachePushHostname)"
+  garret="github:jeiang/garret/$(jq -r '.garret.rev' .tack/pins.lock.json)#garret"
+  out=$(nix build --eval-store auto --store "ssh-ng://$host" --no-link --print-out-paths {{quote(installable)}})
+  ssh "$host" bash -s <<EOF
+  set -euo pipefail
+  g=\$(nix build --no-link --print-out-paths '$garret')/bin/garret
+  \$g whoami >/dev/null 2>&1 || \$g login $push
+  \$g push $(echo $out)
+  EOF
+
+# Deploy artemis with --boot for kernel, initrd, or persistence changes; reboot it after
+deploy-boot:
+  just deploy artemis --skip-checks --remote-build --boot
+
 # Deploy a NixOS host; Legion profiles must already be available to copy
 [positional-arguments]
 deploy system *args:

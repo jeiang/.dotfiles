@@ -48,9 +48,7 @@ on its `legion.services.<name>.node`.
   `tack` comes from the devshell.
 - netbird is pinned ahead of nixpkgs in `modules/netbird/package.nix`: move it
   with `just bump-netbird <version>` on zakkart.
-- Long builds run on artemis:
-  `nix build --eval-store auto --store ssh-ng://artemis.jeiang.vpn <installable>`,
-  then `garret push` on artemis.
+- Long builds run on artemis with `just remote-build <installable>`.
 - A command that runs more than once becomes a `justfile` recipe.
 
 ## Layout
@@ -113,11 +111,9 @@ on its `legion.services.<name>.node`.
   it changes immediately after the pull request is merged and CI has pushed
   to garret; deploy them rather than waiting for auto-upgrade, which is for
   automatic updates. `--boot`, a migration, or a reboot needs its own
-  approval. Read `docs/runbooks/deploy.md` first. artemis's auto-upgrade
-  refuses any generation that changes the kernel, initrd, or persistence
-  entries, and fails hourly saying to deploy with `--boot` and reboot; apply
-  it with `just deploy artemis --skip-checks --remote-build --boot`, then
-  reboot artemis. Both `--boot` and the reboot need their own approval.
+  approval. Read `docs/runbooks/deploy.md` first; for artemis kernel, initrd,
+  or persistence changes use `just deploy-boot` and reboot as the runbook
+  says. Both `--boot` and the reboot need their own approval.
 - Never print, decrypt, move, or re-key secrets unless the task asks.
 - Never change disk layouts, host networking, deploy targets, module
   boundaries, or host names as incidental cleanup. Never destroy or format

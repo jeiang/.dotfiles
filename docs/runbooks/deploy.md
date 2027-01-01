@@ -50,6 +50,11 @@ deploying the hosts it changes immediately after merge and CI.
   Check each node after deployment.
 - For artemis, `just deploy artemis --skip-checks --remote-build` keeps
   realization on artemis. Pass `--boot` when required below.
+- An artemis auto-upgrade that finds a new kernel, initrd, or persistence
+  entry refuses the generation and fails hourly. Deploy it with
+  `just deploy-boot` (`just deploy artemis --skip-checks --remote-build --boot`),
+  then reboot artemis; both that deploy and the reboot need the operator's
+  approval.
 - deploy-rs magic rollback protects only a live switch. On artemis,
   removing a service that owns an impermanence bind mount cannot switch
   live: deploy with `--boot`, then reboot. Kernel and initrd changes also

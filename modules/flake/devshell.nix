@@ -65,6 +65,21 @@
             enable = true;
             package = config.treefmt.build.wrapper;
           };
+          topology = {
+            enable = true;
+            entry = "./scripts/check-topology.sh";
+            language = "system";
+            pass_filenames = false;
+            files = "^(modules/|docs/topology/|flake\\.nix|\\.tack/).*";
+          };
+          impure = {
+            enable = true;
+            entry = "./scripts/check-impure.sh";
+            language = "system";
+            pass_filenames = true;
+            files = "\\.(nix|sh|ya?ml|toml)$|(^|/)justfile$";
+            excludes = ["scripts/check-impure.sh"];
+          };
         };
       };
     };

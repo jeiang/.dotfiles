@@ -97,6 +97,18 @@
     };
 
     config = {
+      assertions =
+        map (entry: {
+          assertion =
+            builtins.length (
+              lib.filter (other: other.live != entry.live && (lib.hasPrefix "${entry.live}/" other.live || lib.hasPrefix "${other.live}/" entry.live))
+              config.persistence.entries
+            )
+            == 0;
+          message = "persistence: ${entry.live} is nested in another persistence entry (nested subvolume)";
+        })
+        config.persistence.entries;
+
       fileSystems."/persist".neededForBoot = true;
 
       sops.age.sshKeyPaths = ["/persist${self.lib.hostKeyPath}"];
