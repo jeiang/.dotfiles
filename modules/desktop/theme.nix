@@ -58,6 +58,6 @@ in {
   };
 
   shared.modules.workstation = {pkgs, ...}: {
-    fonts.packages = [pkgs.nerd-fonts.mononoki];
+    fonts.packages = [pkgs.nerd-fonts.mononoki pkgs.ibm-plex];
   };
 }
