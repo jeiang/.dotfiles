@@ -113,6 +113,38 @@ The weekly prune removes the last version 2 snapshot from S4, but
 5. `just deploy vida --skip-checks` starts all three units again. Sign in, then
     delete `/mnt/pocket-id/data-3`.
 
+## Portfolio
+
+The backup does not stop the site. Its snapshot has a copy of the database,
+`backup.db`, in place of `portfolio.db`; in a snapshot without `backup.db`,
+`portfolio.db` is the copy. To restore over the live path:
+
+1. Stop the site and its backup:
+
+    ```sh
+    ssh -t vida.svr.jeiang.dev sudo systemctl stop restic-backups-portfolio.timer portfolio
+    ```
+
+2. Move the live directory away. A write-ahead log left beside a restored
+    database corrupts it:
+
+    ```sh
+    ssh -t vida.svr.jeiang.dev sudo mv /var/lib/portfolio /var/lib/portfolio-old
+    ```
+
+3. Restore the snapshot and name its copy `portfolio.db`:
+
+    ```sh
+    ssh -t vida.svr.jeiang.dev "sudo restic-portfolio restore <snapshot-id> --target / && sudo mv /var/lib/portfolio/backup.db /var/lib/portfolio/portfolio.db"
+    ```
+
+4. Start both again. Once the site shows its posts, delete
+    `/var/lib/portfolio-old`:
+
+    ```sh
+    ssh -t vida.svr.jeiang.dev sudo systemctl start portfolio restic-backups-portfolio.timer
+    ```
+
 ## Minecraft worlds
 
 Minecraft on artemis selects its world with `level-name` in
