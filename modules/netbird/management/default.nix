@@ -279,6 +279,7 @@
         };
         # Never a search domain: clients would append jeiang.dev to every
         # single-label name, and the jeiang.dev wildcard record answers them all.
+        # Cloudflare second: Quad9 drops IPv4 UDP from artemis's shared CGNAT address on both of its addresses.
         quad9 = {
           name = "Quad9 DNS (jeiang.dev overrides)";
           description = "Quad9 DNS Servers";
@@ -287,7 +288,10 @@
           search_domains_enabled = false;
           enabled = true;
           groups = ["All"];
-          nameservers = map (ip: nameserver ip 53) self.lib.quad9;
+          nameservers = [
+            (nameserver (builtins.head self.lib.quad9) 53)
+            (nameserver "1.1.1.1" 53)
+          ];
         };
       };
 
