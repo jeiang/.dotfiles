@@ -125,6 +125,7 @@ url = "jeiang:pi-extensions"
 group = "jeiang"
 # Its build runs tests with time limits, which a busy CI runner misses; this way only its own moves run them.
 exclude_follow = ["nixpkgs"]
+frozen = "714a990410d22ba101cf03710c6cd1519a75cec7"
 
 [inputs.wrapper-modules]
 url = "github:nix-community/nix-wrapper-modules"

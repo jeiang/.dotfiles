@@ -216,7 +216,7 @@
   };
 
   # The agents in pi-extensions load their extensions by these names.
-  ownExtensions = ["appearance" "awake" "base" "browser" "check" "codemode" "exec" "fast" "files" "footer" "github" "guards" "hints" "history" "images" "lint" "loadout" "lsp" "mac-apps" "nix" "papercuts" "pause" "plan" "questionnaire" "recap" "retry" "runlog" "scratch" "server-compaction" "session-memory" "session-name" "sessions" "skill-mentions" "subagent" "triage" "turn-time" "usage" "worktree"];
+  ownExtensions = ["awake" "base" "browser" "check" "codemode" "exec" "fast" "files" "footer" "github" "guards" "hints" "history" "images" "lint" "loadout" "lsp" "mac-apps" "nix" "papercuts" "pause" "plan" "questionnaire" "recap" "retry" "runlog" "scratch" "server-compaction" "session-memory" "session-name" "sessions" "skill-mentions" "subagent" "triage" "turn-time" "usage" "worktree"];
 
   # Kept out of the model's tool list; scripts still call them.
   loadout.hidden = [
@@ -235,7 +235,7 @@ in {
         pi-web-access = "${piExtensions}/node_modules/pi-web-access";
         pi-context-view = "${piExtensions}/node_modules/pi-context-view";
       };
-    # The instructions, agents, pi's own skills, prompt templates, and themes live with the extensions they describe.
+    # The instructions, agents, pi's own skills, and the prompt templates live with the extensions they describe.
     own = kind: target:
       lib.mapAttrs' (name: _: lib.nameValuePair "${home}/${target}/${name}" {source = "${piExtensions}/${kind}/${name}";})
       (builtins.readDir "${inputs.pi-extensions}/${kind}");
@@ -273,7 +273,6 @@ in {
       // lib.mapAttrs' (name: source: lib.nameValuePair "${home}/extensions/${name}" {inherit source;}) extensions
       // own "agents" "agents"
       // own "skills" "skills"
-      // own "themes" "themes"
       # pi reads templates from prompts/, which in pi-extensions holds AGENTS.md.
       // own "templates" "prompts";
   };
