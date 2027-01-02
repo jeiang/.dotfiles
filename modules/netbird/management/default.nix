@@ -271,10 +271,10 @@
           # Not Legion: its hosts must resolve the NetBird domain through
           # public DNS before their tunnel is up.
           groups = ["members"];
-          # Quad9's primary address is the fallback when Blocky does not answer.
+          # Cloudflare is the fallback when Blocky does not answer; on artemis's network Quad9 does not work either.
           nameservers = [
             (nameserver peers.${blocky.node} blocky.ports.dns)
-            (nameserver (builtins.head self.lib.quad9) 53)
+            (nameserver (builtins.head self.lib.cloudflareDns) 53)
           ];
         };
         # Never a search domain: clients would append jeiang.dev to every
@@ -290,7 +290,7 @@
           groups = ["All"];
           nameservers = [
             (nameserver (builtins.head self.lib.quad9) 53)
-            (nameserver "1.1.1.1" 53)
+            (nameserver (builtins.head self.lib.cloudflareDns) 53)
           ];
         };
       };

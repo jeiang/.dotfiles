@@ -107,7 +107,7 @@ in {
         bootstrapDns = [
           {
             upstream = "tcp-tls:one.one.one.one:853";
-            ips = ["1.1.1.1" "1.0.0.1"];
+            ips = self.lib.cloudflareDns;
           }
           {
             upstream = "tcp-tls:dns.quad9.net:853";
