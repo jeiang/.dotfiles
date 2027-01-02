@@ -13,9 +13,10 @@
       mutableTaps = false;
       # Pin Homebrew itself rather than trusting nix-homebrew's bundled default.
       package = inputs.homebrew-brew;
-      taps."homebrew/homebrew-cask" = inputs.homebrew-cask;
-      # nix-homebrew sets this only beside a homebrew-core tap. Without it, brew takes casks from its live API and ignores the pinned tap.
-      extraEnv.HOMEBREW_NO_INSTALL_FROM_API = "1";
+      taps = {
+        "homebrew/homebrew-core" = inputs.homebrew-core;
+        "homebrew/homebrew-cask" = inputs.homebrew-cask;
+      };
     };
 
     homebrew = {

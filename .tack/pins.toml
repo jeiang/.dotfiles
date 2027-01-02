@@ -104,6 +104,10 @@ group = "homebrew"
 url = "github:Homebrew/brew"
 group = "homebrew"
 
+[inputs.homebrew-core]
+url = "github:Homebrew/homebrew-core"
+group = "homebrew"
+
 [inputs.homebrew-cask]
 url = "github:Homebrew/homebrew-cask"
 group = "homebrew"
