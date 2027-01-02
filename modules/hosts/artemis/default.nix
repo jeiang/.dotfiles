@@ -92,9 +92,13 @@ in {
         "amdgpu.gpu_recovery=1"
         # Raphael iGPU's PSP rejects SETUP_TMR (0x80000306) on some boots, killing the amdgpu probe and deadlocking udev; stubbing the display function (19:00.0 only) removes the trigger.
         "pci-stub.ids=1002:164e"
-        # A hung task does not stop PID 1 from feeding the watchdog; panic so the box reboots and spends its boot try.
+        # A hung task or a stuck CPU can leave PID 1 feeding the watchdog; panic so the box reboots and spends its boot try.
         "panic=10"
         "hung_task_panic=1"
+        "softlockup_panic=1"
+        "nmi_watchdog=panic"
+        # CachyOS builds this to start off; with it a panic leaves its log in the EFI variables, and the next boot moves it to the journal.
+        "efi_pstore.pstore_disable=0"
         # Initrd emergency mode panics instead of waiting at sulogin.
         "boot.panic_on_fail"
         # The SSD on the second port of this AHCI controller is dead and the kernel retries it without end; remove once it is unplugged.
@@ -143,7 +147,8 @@ in {
       services.nix-daemon.serviceConfig.ManagedOOMMemoryPressure = "kill";
       # BIOS must also be set to "Restore AC Power Loss: Power On" -- firmware setting, not expressible here.
       settings.Manager = {
-        RuntimeWatchdogSec = "30s";
+        # systemd feeds the watchdog every half of this time, and the kernel needs up to 28 seconds to panic on a stuck CPU; a reset before that loses the panic's log.
+        RuntimeWatchdogSec = "90s";
         RebootWatchdogSec = "10min";
       };
       targets = {
