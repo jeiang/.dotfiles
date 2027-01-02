@@ -14,6 +14,31 @@
     self',
     ...
   }: let
+    fishCompletions = pkgs.runCommand "fish-completions" {} ''
+      mkdir -p $out/share/fish/vendor_completions.d $out/share/fish-python
+      cp ${./completions}/*.fish $out/share/fish/vendor_completions.d/
+      cp ${./fish-python}/*.py $out/share/fish-python/
+    '';
+
+    runtimePkgs = with pkgs;
+      [
+        self'.packages.starship
+        self'.packages.atuin
+        eza
+        fzf
+        jq
+        zoxide
+        fishCompletions
+      ]
+      ++ lib.optionals (!pkgs.stdenv.hostPlatform.isDarwin) [
+        self'.packages.machine-report
+        bzip2
+        gzip
+        python3Minimal
+      ];
+
+    completionDirs = lib.concatMapStringsSep " " (pkg: "${pkg}/share/fish/vendor_completions.d") runtimePkgs;
+
     fishConf =
       pkgs.writeText "fishy-fishy"
       # fish
@@ -21,6 +46,8 @@
         function fish_greeting
           ${lib.optionalString (!pkgs.stdenv.hostPlatform.isDarwin) "machine-report"}
         end
+        # The wrapper's packages are on PATH without a profile, so their completions are not in XDG_DATA_DIRS.
+        set fish_complete_path $fish_complete_path[1..-2] ${completionDirs} $fish_complete_path[-1]
         ${lib.optionalString pkgs.stdenv.hostPlatform.isDarwin ''
 
           set -gx SSH_AUTH_SOCK $HOME/${self.lib.sshAgentSocket}
@@ -38,6 +65,22 @@
         status is-interactive; and begin
           # gpg's curses pinentry needs the terminal; NixOS only exports this through programs.fish, which this fish does not use.
           set -gx GPG_TTY (tty)
+
+          # The cache is wiped with impermanence and tracks the man pages of the current system profile.
+          if command -q python3
+              set -l stamp $__fish_cache_dir/generated_completions.system
+              set -l system (command readlink /run/current-system 2>/dev/null; or echo none)
+              set -l recorded (command cat $stamp 2>/dev/null)
+              if not test -d $__fish_cache_dir/generated_completions; or test "$recorded" != "$system"
+                  command mkdir -p $__fish_cache_dir
+                  printf %s $system > $stamp
+                  set -l stub ${fishCompletions}/share/fish-python
+                  set -q PYTHONPATH; and set stub $stub:$PYTHONPATH
+                  set -lx PYTHONPATH $stub
+                  set -g fish_update_completions_detach true
+                  fish_update_completions
+              end
+          end
 
           # Tells Rex that a command of 10 seconds or more is done or failed (OSC 7501), so it can mark the tab and notify.
           function __rex_command_done --on-event fish_postexec
@@ -81,16 +124,7 @@
       {
         inherit pkgs;
         package = pkgs.fish;
-        runtimePkgs = with pkgs;
-          [
-            self'.packages.starship
-            self'.packages.atuin
-            eza
-            fzf
-            jq
-            zoxide
-          ]
-          ++ lib.optional (!pkgs.stdenv.hostPlatform.isDarwin) self'.packages.machine-report;
+        inherit runtimePkgs;
         flags = {
           "-C" = "source ${fishConf}";
         };
