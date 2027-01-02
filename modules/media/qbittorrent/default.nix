@@ -48,6 +48,8 @@ in {
         WebUI = {
           LocalHostAuth = false;
           AuthSubnetWhitelistEnabled = false;
+          # Of a random password that nobody has: without one, every start prints a new password to the journal.
+          Password_PBKDF2 = "@ByteArray(4DxZeHn7rxwQvxFs9hf80w==:LaktkM8pcuuRArIZbi4wKa7++NTBSE6EcBxCom/a6YY9RPypZJaSVXMWxZm6JI5lk3yhY7BwMc6bDrBdJLrcQg==)";
         };
       };
     };

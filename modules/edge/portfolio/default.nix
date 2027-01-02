@@ -5,6 +5,7 @@
 }: let
   port = 4321;
   stateDir = "/var/lib/portfolio";
+  database = "${stateDir}/portfolio.db";
   siteHostname = "noelejoshua.com";
   blogHostname = "blog.noelejoshua.com";
   learnHostname = "learn.noelejoshua.com";
@@ -33,8 +34,6 @@ in {
     stateful = true;
     units = ["portfolio"];
     ports.app = port;
-    # The backup pauses the unit, so the SQLite database is never copied
-    # mid-write.
     backupSet = [stateDir];
   };
 
@@ -60,6 +59,7 @@ in {
 
   nixos.modules.portfolio = {
     config,
+    lib,
     pkgs,
     ...
   }: {
@@ -84,10 +84,20 @@ in {
       adminPasswordHashFile = config.sops.secrets."portfolio/admin-password-hash".path;
     };
 
-    backups.jobs.portfolio.schedule = {
-      onCalendar = "00/12:00";
-      randomizedDelaySec = "1h";
+    backups.jobs.portfolio = {
+      schedule = {
+        onCalendar = "00/12:00";
+        randomizedDelaySec = "1h";
+      };
+      # An online copy: after a restart the first visitor waits half a minute.
+      # mode=rw: a missing database is an error, not a new empty one.
+      pauseUnits = [];
+      prepareCommand = ''
+        rm -f ${stateDir}/backup.db
+        ${pkgs.util-linux}/bin/runuser -u ${config.services.portfolio.user} -- ${lib.getExe pkgs.sqlite} 'file:${database}?mode=rw' "VACUUM INTO '${stateDir}/backup.db'"
+      '';
     };
+    services.restic.backups.portfolio.exclude = ["${database}*"];
 
     # The site is its owner's unreviewed code: it answers the edge and reaches nothing else.
     systemd.services.portfolio.serviceConfig = {
